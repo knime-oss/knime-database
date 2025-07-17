@@ -222,7 +222,7 @@ public class DBJoinNodeModel extends WebUINodeModel<DBJoinNodeSettings> {
         final DBDataObject rightDBDataObject, final Pair<Map<String, String>, Map<String, String>> columnMappings,
         final DBJoinNodeSettings modelSettings) {
         final boolean matchAllJoinOnColumns = modelSettings.m_compositionMode == CompositionMode.MATCH_ALL;
-        final JoinType joinType = modelSettings.m_joinModeType.getJoinType();
+        final JoinType joinType = getJoinType(modelSettings);
         final String[] leftJoinOnColumns = Arrays.stream(modelSettings.m_matchingCriteria)
             .map(MatchingCriterion::getLeftTableColumn).toArray(String[]::new);
         final String[] rightJoinOnColumns = Arrays.stream(modelSettings.m_matchingCriteria)
@@ -231,6 +231,18 @@ public class DBJoinNodeModel extends WebUINodeModel<DBJoinNodeSettings> {
         return new DBJoinerQueryParameters(leftDBDataObject.getQuery(), rightDBDataObject.getQuery(),
             matchAllJoinOnColumns, joinType, columnMappings.getFirst(), columnMappings.getSecond(), leftJoinOnColumns,
             rightJoinOnColumns);
+    }
+
+    private static JoinType getJoinType(final DBJoinNodeSettings modelSettings) {
+        if (modelSettings.m_includeLeftUnmatchedInOutput && modelSettings.m_includeRightUnmatchedInOutput) {
+            return JoinType.FULL_OUTER_JOIN;
+        } else if (modelSettings.m_includeLeftUnmatchedInOutput && !modelSettings.m_includeRightUnmatchedInOutput) {
+            return JoinType.LEFT_OUTER_JOIN;
+        } else if (modelSettings.m_includeRightUnmatchedInOutput) {
+            return JoinType.RIGHT_OUTER_JOIN;
+        } else {
+            return JoinType.INNER_JOIN;
+        }
     }
 
     private static void validateDatabaseConnections(final DBDataPortObjectSpec inSpecLeft,

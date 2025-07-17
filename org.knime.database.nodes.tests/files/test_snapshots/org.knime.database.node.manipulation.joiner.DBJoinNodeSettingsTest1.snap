@@ -1,7 +1,8 @@
 {
   "data" : {
     "model" : {
-      "joinModeType" : "FULL_OUTER",
+      "includeLeftUnmatchedInOutput" : true,
+      "includeRightUnmatchedInOutput" : true,
       "compositionMode" : "MATCH_ALL",
       "matchingCriteria" : [ {
         "leftTableColumn" : "NAME",
@@ -56,13 +57,13 @@
           "compositionMode" : {
             "oneOf" : [ {
               "const" : "MATCH_ALL",
-              "title" : "Match all of the following"
+              "title" : "All of the following"
             }, {
               "const" : "MATCH_ANY",
-              "title" : "Match any of the following"
+              "title" : "Any of the following"
             } ],
             "title" : "Match",
-            "description" : "Defines the logic for the matching criteria:\n<ul>\n<li><b>Match all of the following</b>: A row of the top input table and a row of the bottom input table match if they match in all specified column pairs.\n</li>\n<li><b>Match any of the following</b>: A row of the top input table and a row of the bottom input table match if they match in at least one specified column pairs.\n</li>\n</ul>",
+            "description" : "Defines the logic for the matching criteria:\n<ul>\n<li><b>All of the following</b>: A row of the top input table and a row of the bottom input table match if they match in all specified column pairs.\n</li>\n<li><b>Any of the following</b>: A row of the top input table and a row of the bottom input table match if they match in at least one specified column pairs.\n</li>\n</ul>",
             "default" : "MATCH_ALL"
           },
           "filterJoinColumnsFromLeftTable" : {
@@ -83,35 +84,29 @@
               "title" : "Remove duplicates"
             }, {
               "const" : "APPEND_SUFFIX_AUTOMATIC",
-              "title" : "Append suffix (automatic)"
+              "title" : "Append automatic numeric suffix"
             }, {
               "const" : "APPEND_SUFFIX",
-              "title" : "Append custom suffix:"
+              "title" : "Append custom suffix"
             }, {
               "const" : "DO_NOT_EXECUTE",
               "title" : "Fail"
             } ],
-            "title" : "Duplicate column handling",
-            "description" : "The option allows you to change the behavior if the include lists of both input tables contain columns with the same name.\n\n<ul>\n<li><b>Remove duplicates</b>: Only the columns from the top input table will show up in the output table.\n</li>\n<li><b>Append suffix (automatic)</b>: Append a suffix to the duplicate column names from the bottom input table so that they also show up in the output table.\n</li>\n<li><b>Append custom suffix:</b>: Append a suffix to the duplicate column names from the bottom input table so that they also show up in the output table.\n</li>\n<li><b>Fail</b>: Don't allow to execute this node if there are duplicate column names in the include lists.\n</li>\n</ul>",
+            "title" : "If there are duplicate column names",
+            "description" : "The option allows you to change the behavior if the include lists of both input tables contain columns with the same name.\n\n<ul>\n<li><b>Remove duplicates</b>: Only the columns from the top input table will show up in the output table.\n</li>\n<li><b>Append automatic numeric suffix</b>: Append a suffix to the duplicate column names from the bottom input table so that they also show up in the output table.\n</li>\n<li><b>Append custom suffix</b>: Append a suffix to the duplicate column names from the bottom input table so that they also show up in the output table.\n</li>\n<li><b>Fail</b>: Don't allow to execute this node if there are duplicate column names in the include lists.\n</li>\n</ul>",
             "default" : "APPEND_SUFFIX_AUTOMATIC"
           },
-          "joinModeType" : {
-            "oneOf" : [ {
-              "const" : "INNER",
-              "title" : "JOIN"
-            }, {
-              "const" : "LEFT_OUTER",
-              "title" : "LEFT JOIN"
-            }, {
-              "const" : "RIGHT_OUTER",
-              "title" : "RIGHT JOIN"
-            }, {
-              "const" : "FULL_OUTER",
-              "title" : "FULL JOIN"
-            } ],
-            "title" : "Join mode",
-            "description" : "If a row from the top table cannot be joined with a row from the bottom table (and vice versa) there are several options of handling this situation. After an <b>(INNER) JOIN</b> only matching rows will show up in the output table. A <b>LEFT (OUTER) JOIN</b> will fill up the columns that come from the bottom table with missing values if no matching row exists in the bottom table. Likewise, a <b>RIGHT (OUTER) JOIN</b> will fill up the columns from the top table with missing values if no matching row in the top table exists. A <b>FULL (OUTER) JOIN</b> will fill up columns from both the top and bottom table with missing values if a row cannot be joined.\n",
-            "default" : "INNER"
+          "includeLeftUnmatchedInOutput" : {
+            "type" : "boolean",
+            "title" : "Left unmatched rows",
+            "description" : "Include rows from the left input table for which no matching row in the right input table is found.\n",
+            "default" : false
+          },
+          "includeRightUnmatchedInOutput" : {
+            "type" : "boolean",
+            "title" : "Right unmatched rows",
+            "description" : "Include rows from the right input table for which no matching row in the left input table is found.\n",
+            "default" : false
           },
           "leftColumnSelectionConfig" : {
             "type" : "object",
@@ -375,12 +370,6 @@
       "type" : "Section",
       "elements" : [ {
         "type" : "Control",
-        "scope" : "#/properties/model/properties/joinModeType",
-        "options" : {
-          "format" : "valueSwitch"
-        }
-      }, {
-        "type" : "Control",
         "scope" : "#/properties/model/properties/compositionMode",
         "options" : {
           "format" : "valueSwitch"
@@ -390,26 +379,42 @@
         "scope" : "#/properties/model/properties/matchingCriteria",
         "options" : {
           "detail" : [ {
-            "type" : "HorizontalLayout",
-            "elements" : [ {
-              "type" : "Control",
-              "scope" : "#/properties/leftTableColumn",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues" ]
-            }, {
-              "type" : "Control",
-              "scope" : "#/properties/rightTableColumn",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues" ]
-            } ]
+            "type" : "Control",
+            "scope" : "#/properties/leftTableColumn",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/rightTableColumn",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
           } ],
           "addButtonText" : "Add matching criterion",
-          "elementLayout" : "HORIZONTAL_SINGLE_LINE"
+          "arrayElementTitle" : "Criterion"
         }
+      } ]
+    }, {
+      "label" : "Include in Output",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "VennDiagram",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/includeLeftUnmatchedInOutput",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/includeRightUnmatchedInOutput",
+          "options" : {
+            "format" : "checkbox"
+          }
+        } ]
       } ]
     }, {
       "label" : "Output Columns",
@@ -423,11 +428,7 @@
           "emptyStateLabel" : "No columns in this list."
         },
         "providedOptions" : [ "possibleValues" ]
-      } ]
-    }, {
-      "label" : "",
-      "type" : "Section",
-      "elements" : [ {
+      }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/rightColumnSelectionConfig",
         "options" : {
@@ -436,11 +437,7 @@
           "emptyStateLabel" : "No columns in this list."
         },
         "providedOptions" : [ "possibleValues" ]
-      } ]
-    }, {
-      "label" : "",
-      "type" : "Section",
-      "elements" : [ {
+      }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/handlingMode",
         "options" : {
@@ -486,9 +483,18 @@
       "model" : {
         "type" : "object",
         "properties" : {
-          "joinModeType" : {
+          "includeLeftUnmatchedInOutput" : {
             "deprecatedConfigKeys" : [ {
               "deprecated" : [ [ "joinMode" ] ]
+            }, {
+              "deprecated" : [ [ "joinModeType" ] ]
+            } ]
+          },
+          "includeRightUnmatchedInOutput" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "joinMode" ] ]
+            }, {
+              "deprecated" : [ [ "joinModeType" ] ]
             } ]
           },
           "compositionMode" : {

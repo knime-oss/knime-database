@@ -54,6 +54,7 @@ import java.util.stream.IntStream;
 import org.knime.base.node.util.LegacyColumnFilterMigration;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.layout.CheckboxesWithVennDiagram;
 import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.node.util.AllDBColumnsProvider;
@@ -63,9 +64,7 @@ import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.WidgetGroup;
 import org.knime.node.parameters.array.ArrayWidget;
-import org.knime.node.parameters.array.ArrayWidget.ElementLayout;
 import org.knime.node.parameters.layout.After;
-import org.knime.node.parameters.layout.HorizontalLayout;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
 import org.knime.node.parameters.migration.ConfigMigration;
@@ -115,6 +114,7 @@ public class DBJoinNodeSettings implements NodeParameters {
         }
     }
 
+    @Deprecated
     enum JoinMode {
             @Label("JOIN")
             INNER(JoinType.INNER_JOIN), //
@@ -150,12 +150,12 @@ public class DBJoinNodeSettings implements NodeParameters {
     }
 
     enum CompositionMode {
-            @Label(value = "Match all of the following", description = """
+            @Label(value = "All of the following", description = """
                     A row of the top input table and a row of the bottom input table match if they match in all \
                     specified column pairs.
                     """)
             MATCH_ALL, //
-            @Label(value = "Match any of the following", description = """
+            @Label(value = "Any of the following", description = """
                     A row of the top input table and a row of the bottom input table match if they match in at \
                     least one specified column pairs.
                     """)
@@ -168,12 +168,12 @@ public class DBJoinNodeSettings implements NodeParameters {
                     Only the columns from the top input table will show up in the output table.
                     """)
             FILTER(DuplicateHandling.FILTER), //
-            @Label(value = "Append suffix (automatic)", description = """
+            @Label(value = "Append automatic numeric suffix", description = """
                     Append a suffix to the duplicate column names from the bottom input table so that they also \
                     show up in the output table.
                     """)
             APPEND_SUFFIX_AUTOMATIC(DuplicateHandling.APPEND_SUFFIX_AUTOMATIC), //
-            @Label(value = "Append custom suffix:", description = """
+            @Label(value = "Append custom suffix", description = """
                     Append a suffix to the duplicate column names from the bottom input table so that they also \
                     show up in the output table.
                     """)
@@ -211,39 +211,49 @@ public class DBJoinNodeSettings implements NodeParameters {
     interface JoinerSettingsSection {
     }
 
-    @Section(title = "Output Columns")
+    @Section(title = "Include in Output")
     @After(JoinerSettingsSection.class)
+    interface IncludeInOutputSection {
+
+        @CheckboxesWithVennDiagram
+        interface WithVennDiagram {
+
+            interface Matched {
+            }
+
+            @After(Matched.class)
+            interface LeftUnmatched {
+            }
+
+            @After(LeftUnmatched.class)
+            interface RightUnmatched {
+            }
+        }
+    }
+
+    @Section(title = "Output Columns")
+    @After(IncludeInOutputSection.class)
     interface ColumnSelectionSection {
     }
 
-    @Section
-    @After(ColumnSelectionSection.class)
-    interface RightColumnSelectionSection {
-    }
-
-    @Section
-    @After(RightColumnSelectionSection.class)
-    interface DuplicateSection {
-    }
-
     @Section(title = "Joining Columns Handling")
-    @After(DuplicateSection.class)
+    @After(ColumnSelectionSection.class)
     interface JoinSection {
     }
 
-    @Widget(title = "Join mode", description = """
-            If a row from the top table cannot be joined with a row from the bottom table (and vice versa) there \
-            are several options of handling this situation. After an <b>(INNER) JOIN</b> only matching rows will show \
-            up in the output table. A <b>LEFT (OUTER) JOIN</b> will fill up the columns that come from the bottom \
-            table with missing values if no matching row exists in the bottom table. Likewise, a \
-            <b>RIGHT (OUTER) JOIN</b> will fill up the columns from the top table with missing values if no matching \
-            row in the top table exists. A <b>FULL (OUTER) JOIN</b> will fill up columns from both the top and bottom \
-            table with missing values if a row cannot be joined.
+    @Widget(title = "Left unmatched rows", description = """
+            Include rows from the left input table for which no matching row in the right input table is found.
             """)
-    @ValueSwitchWidget
-    @Migration(JoinModeMigration.class)
-    @Layout(JoinerSettingsSection.class)
-    JoinMode m_joinModeType = JoinMode.INNER;
+    @Layout(IncludeInOutputSection.WithVennDiagram.LeftUnmatched.class)
+    @Migration(LeftIncludeMigration.class)
+    boolean m_includeLeftUnmatchedInOutput;
+
+    @Widget(title = "Right unmatched rows", description = """
+            Include rows from the right input table for which no matching row in the left input table is found.
+            """)
+    @Layout(IncludeInOutputSection.WithVennDiagram.RightUnmatched.class)
+    @Migration(RightIncludeMigration.class)
+    boolean m_includeRightUnmatchedInOutput;
 
     @Widget(title = "Match", description = "Defines the logic for the matching criteria:")
     @ValueSwitchWidget
@@ -256,7 +266,7 @@ public class DBJoinNodeSettings implements NodeParameters {
             used for joining. You must make sure, that the type of selected columns matches.
             """)
     @Layout(JoinerSettingsSection.class)
-    @ArrayWidget(elementLayout = ElementLayout.HORIZONTAL_SINGLE_LINE, addButtonText = "Add matching criterion")
+    @ArrayWidget(addButtonText = "Add matching criterion", elementTitle = "Criterion")
     @Migration(MatchingCriteriaMigration.class)
     MatchingCriterion[] m_matchingCriteria = new MatchingCriterion[]{};
 
@@ -269,24 +279,24 @@ public class DBJoinNodeSettings implements NodeParameters {
 
     @Widget(title = "Bottom input ('right' table)",
         description = "Select the right columns for the select clause in the join statement.")
-    @Layout(RightColumnSelectionSection.class)
+    @Layout(ColumnSelectionSection.class)
     @Migration(RightLegacyColumnFilterMigration.class)
     @ColumnFilterWidget(choicesProvider = RightTableChoices.class)
     ColumnFilter m_rightColumnSelectionConfig = new ColumnFilter();
 
-    @Widget(title = "Duplicate column handling", description = """
+    @Widget(title = "If there are duplicate column names", description = """
             The option allows you to change the behavior if the include lists of both input tables contain columns \
             with the same name.
             """)
     @RadioButtonsWidget
     @Migration(DuplicateHandlingModeMigration.class)
-    @Layout(DuplicateSection.class)
+    @Layout(ColumnSelectionSection.class)
     @ValueReference(DuplicateHandlingRef.class)
     DuplicateHandlingMode m_handlingMode = DuplicateHandlingMode.APPEND_SUFFIX_AUTOMATIC;
 
     @Widget(title = "Custom suffix", description = "The suffix to be added to the column name of the right table")
     @Effect(predicate = IsAppendSuffix.class, type = EffectType.SHOW)
-    @Layout(DuplicateSection.class)
+    @Layout(ColumnSelectionSection.class)
     @Persist(configKey = "customSuffix")
     String m_suffix = " (Right)";
 
@@ -342,17 +352,11 @@ public class DBJoinNodeSettings implements NodeParameters {
             }
         }
 
-        @HorizontalLayout
-        interface Horizontal {
-
-        }
-
         @ChoicesProvider(LeftTableChoices.class)
         @Widget(title = "Top input ('left' table)", description = """
                 Select the column from the top input table that should be used to compare with the column \
                 selected for the bottom input.
                 """)
-        @Layout(Horizontal.class)
         String m_leftTableColumn;
 
         @ChoicesProvider(RightTableChoices.class)
@@ -360,7 +364,6 @@ public class DBJoinNodeSettings implements NodeParameters {
                 Select the column from the bottom input table that should be used to compare with the column \
                 selected for the top input.
                 """)
-        @Layout(Horizontal.class)
         String m_rightTableColumn;
 
         /**
@@ -434,22 +437,63 @@ public class DBJoinNodeSettings implements NodeParameters {
         }
     }
 
-    private static final class JoinModeMigration implements NodeParametersMigration<JoinMode> {
+    abstract static class AbstractIncludeMigration implements NodeParametersMigration<Boolean> {
 
-        private static final String KEY = "joinMode";
+        private JoinType m_joinType;
 
-        private static JoinMode load(final NodeSettingsRO settings) throws InvalidSettingsException {
-            final var joinType = JoinType.forLabel(settings.getString(KEY, JoinType.INNER_JOIN.toString()));
-            return JoinMode.fromJoinType(joinType);
+        private JoinMode m_joinMode;
+
+        protected AbstractIncludeMigration(final JoinType joinType, final JoinMode joinMode) {
+            this.m_joinType = joinType;
+            this.m_joinMode = joinMode;
+        }
+
+        /**
+         * Config key before WebUI migration (before 5.5.0).
+         */
+        private static final String JOIN_MODE_CFG_KEY = "joinMode";
+
+        /**
+         * Config key after WebUI migration (5.5.0).
+         */
+        private static final String JOIN_MODE_TYPE_CFG_KEY = "joinModeType";
+
+        private boolean loadFromType(final NodeSettingsRO settings) {
+            final var joinType =
+                JoinType.forLabel(settings.getString(JOIN_MODE_CFG_KEY, JoinType.INNER_JOIN.toString()));
+            return joinType == this.m_joinType || joinType == JoinType.FULL_OUTER_JOIN;
+        }
+
+        private boolean loadFromMode(final NodeSettingsRO settings) throws InvalidSettingsException {
+            final var joinType = JoinMode.valueOf(settings.getString(JOIN_MODE_TYPE_CFG_KEY));
+            return joinType == this.m_joinMode || joinType == JoinMode.FULL_OUTER;
         }
 
         @Override
-        public List<ConfigMigration<JoinMode>> getConfigMigrations() {
+        public List<ConfigMigration<Boolean>> getConfigMigrations() {
             return List.of(//
-                ConfigMigration.builder(JoinModeMigration::load) //
-                    .withMatcher(settings -> settings.containsKey(KEY)) //
-                    .withDeprecatedConfigPath(KEY) //
+                ConfigMigration.builder(this::loadFromType) //
+                    .withDeprecatedConfigPath(JOIN_MODE_CFG_KEY) //
+                    .build(),
+                ConfigMigration.builder(this::loadFromMode) //
+                    .withDeprecatedConfigPath(JOIN_MODE_TYPE_CFG_KEY) //
                     .build());
+        }
+
+    }
+
+    static final class LeftIncludeMigration extends AbstractIncludeMigration {
+
+        LeftIncludeMigration() {
+            super(JoinType.LEFT_OUTER_JOIN, JoinMode.LEFT_OUTER);
+        }
+
+    }
+
+    static final class RightIncludeMigration extends AbstractIncludeMigration {
+
+        RightIncludeMigration() {
+            super(JoinType.RIGHT_OUTER_JOIN, JoinMode.RIGHT_OUTER);
         }
 
     }

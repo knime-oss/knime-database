@@ -54,14 +54,14 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.widget.choices.Label;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  *
@@ -91,7 +91,8 @@ public final class DBTypeMappingUtils {
             REGEX
     }
 
-    abstract static class ToTypeChoicesProvider<T1, T2 extends Reference<T1>> implements StringChoicesProvider {
+    abstract static class ToTypeChoicesProvider<T1, T2 extends ParameterReference<T1>>
+        implements StringChoicesProvider {
         ToTypeChoicesProvider(final Class<T2> ref) {
             this.m_ref = ref;
         }
@@ -107,7 +108,7 @@ public final class DBTypeMappingUtils {
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             final var dbType = getDBType(context);
             if (this.m_fromColType.get() == null || dbType.isEmpty()) {
                 return List.of();
@@ -119,11 +120,11 @@ public final class DBTypeMappingUtils {
 
         protected abstract List<StringChoice> getChoices(DBTypeMappingService<?, ?> mappingService, T1 fromColType);
 
-        protected abstract Optional<DBType> getDBType(DefaultNodeSettingsContext context);
+        protected abstract Optional<DBType> getDBType(NodeParametersInput context);
 
     }
 
-    abstract static class ToKnimeTypeChoicesProvider<T extends Reference<String>>
+    abstract static class ToKnimeTypeChoicesProvider<T extends ParameterReference<String>>
         extends ToTypeChoicesProvider<String, T> {
 
         ToKnimeTypeChoicesProvider(final Class<T> ref) {
@@ -146,7 +147,7 @@ public final class DBTypeMappingUtils {
         }
     }
 
-    abstract static class ToDBTypeChoicesProvider<T extends Reference<DataType>>
+    abstract static class ToDBTypeChoicesProvider<T extends ParameterReference<DataType>>
         extends ToTypeChoicesProvider<DataType, T> {
 
         ToDBTypeChoicesProvider(final Class<T> ref) {

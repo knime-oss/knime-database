@@ -58,7 +58,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.DBDataObject;
@@ -71,6 +70,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.parameters.NodeParameters;
 
 /**
  * Abstract base class for DBData nodes that are also WebUINodeModel.
@@ -80,7 +80,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * @since 5.5
  */
 @SuppressWarnings({"restriction", "deprecation"})
-public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extends WebUINodeModel<S> {
+public abstract class DBDataWebUINodeModel<S extends NodeParameters> extends WebUINodeModel<S> {
 
     private DBDataObject m_dataObject;
 
@@ -168,9 +168,14 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
     }
 
     /**
+<<<<<<< HEAD
      * Configure the node model. See {@link DBDataWebUINodeModel#configure(PortObjectSpec[], DefaultNodeSettings)}
      * for more details. Note that while child classes may override this method, in most cases it should not
      * be necessary.
+=======
+     * Configure the node model. See {@link DBDataNodeModel#configure(PortObjectSpec[], NodeParameters)} for more
+     * details. Note that while child classes may override this method, in most cases it should not be necessary.
+>>>>>>> 14b101e4 (Move to-be-published API to org.knime.node)
      *
      * @param inSpecs the input specs
      * @param settings the settings for the node

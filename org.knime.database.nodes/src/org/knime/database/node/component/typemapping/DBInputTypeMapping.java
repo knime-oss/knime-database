@@ -58,20 +58,8 @@ import java.util.stream.Stream;
 
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.TextInputWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
@@ -80,6 +68,19 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.typemapping.DBTypeMappingPersistorUtils.ProductionPathPersistor;
 import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.node.component.typemapping.DBTypeMappingUtils.ToKnimeTypeChoicesProvider;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.WidgetGroup;
+import org.knime.node.parameters.persistence.Persistable;
+import org.knime.node.parameters.persistence.Persistor;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
+import org.knime.node.parameters.widget.text.TextInputWidget;
 
 /**
  *
@@ -101,7 +102,7 @@ public final class DBInputTypeMapping {
     public abstract static class SQLTypeChoicesProvider implements StringChoicesProvider {
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             final var dbType = getDBType(context);
             if (dbType.isEmpty()) {
                 return List.of();
@@ -116,7 +117,7 @@ public final class DBInputTypeMapping {
          * @param context
          * @return the DB type optionally.
          */
-        protected abstract Optional<DBType> getDBType(DefaultNodeSettingsContext context);
+        protected abstract Optional<DBType> getDBType(NodeParametersInput context);
 
         /**
          * @param mappingService
@@ -127,7 +128,7 @@ public final class DBInputTypeMapping {
         }
     }
 
-    interface InputMappingSettings extends WidgetGroup, PersistableSettings {
+    interface InputMappingSettings extends WidgetGroup, Persistable {
         /**
          * @return the fromType
          */
@@ -202,14 +203,14 @@ public final class DBInputTypeMapping {
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        public interface FromColTypeRef extends Reference<String>, Modification.Reference {
+        public interface FromColTypeRef extends ParameterReference<String>, Modification.Reference {
         }
 
         /**
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        public interface FromColRef extends Reference<String> {
+        public interface FromColRef extends ParameterReference<String> {
 
         }
 
@@ -256,10 +257,10 @@ public final class DBInputTypeMapping {
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        public abstract static class ByNameInputMappingModification implements WidgetGroup.Modifier {
+        public abstract static class ByNameInputMappingModification implements Modification.Modifier {
 
             @Override
-            public void modify(final WidgetGroupModifier group) {
+            public void modify(final Modification.WidgetGroupModifier group) {
                 final var fromChoices = getFromColTypeChoicesProvider();
                 if (fromChoices.isPresent()) {
                     group.find(FromColTypeRef.class).addAnnotation(ChoicesProvider.class).withValue(fromChoices.get())
@@ -344,7 +345,7 @@ public final class DBInputTypeMapping {
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        public interface FromColTypeRef extends Reference<String>, Modification.Reference {
+        public interface FromColTypeRef extends ParameterReference<String>, Modification.Reference {
         }
 
         /**
@@ -375,10 +376,10 @@ public final class DBInputTypeMapping {
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        public abstract static class ByTypeInputMappingModification implements WidgetGroup.Modifier {
+        public abstract static class ByTypeInputMappingModification implements Modification.Modifier {
 
             @Override
-            public void modify(final WidgetGroupModifier group) {
+            public void modify(final Modification.WidgetGroupModifier group) {
                 final var fromChoices = getFromColTypeChoicesProvider();
                 if (fromChoices.isPresent()) {
                     group.find(FromColTypeRef.class).addAnnotation(ChoicesProvider.class).withValue(fromChoices.get())

@@ -52,16 +52,10 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.Credentials;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.EnumChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeSettings.DescriptionModification;
@@ -70,6 +64,12 @@ import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
+import org.knime.node.parameters.widget.credentials.Credentials;
 
 /**
  *
@@ -132,7 +132,7 @@ public class MSSQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
     }
 
     @Layout(AuthenticationSection.class)
-    @WidgetGroup.Modification(ChangeAvailableAuthenticationModification.class)
+    @Modification(ChangeAvailableAuthenticationModification.class)
     AuthenticationSettings m_authentication = new AuthenticationSettings(AuthenticationType.NONE, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
@@ -148,7 +148,7 @@ public class MSSQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
             AuthenticationSettings.AuthenticationType.KERBEROS);
 
         @Override
-        public List<AuthenticationType> choices(final DefaultNodeSettingsContext context) {
+        public List<AuthenticationType> choices(final NodeParametersInput context) {
             return TYPES;
         }
     }
@@ -180,7 +180,7 @@ public class MSSQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
         }
 
         @Override
-        public MSSQLDBConnectorNodeAdditionalSettings computeState(final DefaultNodeSettingsContext context) {
+        public MSSQLDBConnectorNodeAdditionalSettings computeState(final NodeParametersInput context) {
             final var settings = new MSSQLDBConnectorNodeAdditionalSettings();
             settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(MSSQLServer.DB_TYPE,
                 this.m_dbDialect.get(), this.m_dbDriver.get(), this.m_useLatestDriver.get()));

@@ -51,18 +51,7 @@ package org.knime.database.extension.h2.node.connector;
 import java.util.function.Supplier;
 
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Predicate;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.PredicateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.node.connector.DBConnectorAdditionalSettings;
@@ -72,6 +61,18 @@ import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverCh
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
 import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.EffectPredicate;
+import org.knime.node.parameters.updates.EffectPredicateProvider;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 
 /**
  *
@@ -122,22 +123,22 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
         }
     }
 
-    interface LocationTypeRef extends Reference<LocationType> {
+    interface LocationTypeRef extends ParameterReference<LocationType> {
     }
 
-    static final class IsPathLocation implements PredicateProvider {
+    static final class IsPathLocation implements EffectPredicateProvider {
 
         @Override
-        public Predicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final PredicateInitializer i) {
             return i.getEnum(LocationTypeRef.class).isOneOf(LocationType.PATH);
         }
 
     }
 
-    static final class IsInMemoryLocation implements PredicateProvider {
+    static final class IsInMemoryLocation implements EffectPredicateProvider {
 
         @Override
-        public Predicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final PredicateInitializer i) {
             return i.getEnum(LocationTypeRef.class).isOneOf(LocationType.IN_MEMORY);
         }
 
@@ -184,7 +185,7 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
         }
 
         @Override
-        public H2DBConnectorNodeAdditionalSettings computeState(final DefaultNodeSettingsContext context) {
+        public H2DBConnectorNodeAdditionalSettings computeState(final NodeParametersInput context) {
             final var settings = new H2DBConnectorNodeAdditionalSettings();
             settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(H2.DB_TYPE, this.m_dbDialect.get(),
                 this.m_dbDriver.get(), this.m_useLatestDriver.get()));

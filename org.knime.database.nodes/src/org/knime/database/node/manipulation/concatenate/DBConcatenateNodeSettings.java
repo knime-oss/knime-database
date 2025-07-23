@@ -51,12 +51,12 @@ package org.knime.database.node.manipulation.concatenate;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsPersistor;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.NodeParametersPersistor;
+import org.knime.node.parameters.persistence.Persistor;
+import org.knime.node.parameters.widget.choices.Label;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 
 /**
  * The settings for the "DB Concatenate" node.
@@ -64,7 +64,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-public class DBConcatenateNodeSettings implements DefaultNodeSettings {
+public class DBConcatenateNodeSettings implements NodeParameters {
 
     enum ColumnSetOperation {
             @Label("Union")
@@ -107,7 +107,7 @@ public class DBConcatenateNodeSettings implements DefaultNodeSettings {
     @Persistor(RowStrategyPersistor.class)
     RowStrategy m_strategy = RowStrategy.KEEP_ALL;
 
-    private static final class ColumnSetOperationPersistor implements NodeSettingsPersistor<ColumnSetOperation> {
+    private static final class ColumnSetOperationPersistor implements NodeParametersPersistor<ColumnSetOperation> {
 
         private static final String KEY = "intersectionOfColumns";
 
@@ -131,7 +131,7 @@ public class DBConcatenateNodeSettings implements DefaultNodeSettings {
         }
     }
 
-    private static final class RowStrategyPersistor implements NodeSettingsPersistor<RowStrategy> {
+    private static final class RowStrategyPersistor implements NodeParametersPersistor<RowStrategy> {
 
         private static final String KEY = "unionOfRows";
 

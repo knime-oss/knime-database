@@ -48,9 +48,9 @@
  */
 package org.knime.database.node.utility.extractor;
 
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.Persist;
 
 /**
  * Settings for the DB Query Extractor node.
@@ -58,7 +58,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-final class DBQueryExtractorNodeSettings implements DefaultNodeSettings {
+final class DBQueryExtractorNodeSettings implements NodeParameters {
 
     @Widget(title = "Output flow variable name", description = """
             "The name of the output flow variable that holds the SQL \

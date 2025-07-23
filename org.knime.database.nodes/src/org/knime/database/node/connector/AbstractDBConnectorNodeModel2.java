@@ -88,7 +88,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.core.node.workflow.VariableType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.DBType;
@@ -129,7 +129,7 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  * @since 5.5
  */
 @SuppressWarnings("restriction")
-public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSettings> extends WebUINodeModel<S> {
+public abstract class AbstractDBConnectorNodeModel2<S extends NodeParameters> extends WebUINodeModel<S> {
 
     private class NodeModelVariableContext implements VariableContext {
 
@@ -500,16 +500,16 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
     /**
      * Creates a {@linkplain DBConnectionController} from the given arguments.
      * <p>
-     * The default implementation of this method calls {@link #createConnectionController(DefaultNodeSettings)} with the
+     * The default implementation of this method calls {@link #createConnectionController(NodeParameters)} with the
      * 2nd argument received.
      * </p>
      *
      * @param inObjects the unmodifiable list of the objects received through the in-ports.
-     * @param sessionSettings the {@link DefaultNodeSettings} with data for the connection controller to be created.
+     * @param sessionSettings the {@link NodeParameters} with data for the connection controller to be created.
      * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
      * @return a {@link DBConnectionController} object.
      * @throws InvalidSettingsException if the settings are not valid.
-     * @see #createConnectionController(DefaultNodeSettings)
+     * @see #createConnectionController(NodeParameters)
      */
     protected DBConnectionController createConnectionController(final List<PortObject> inObjects,
         final S sessionSettings, final ExecutionMonitor monitor) throws InvalidSettingsException {

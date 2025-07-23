@@ -67,7 +67,8 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.util.Pair;
 import org.knime.core.util.proxy.URLConnectionFactory;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSelection;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
@@ -106,7 +107,7 @@ import org.knime.workflow.migration.util.NodeSettingsMigrationVariablesUtilities
  * @since 5.5
  */
 @SuppressWarnings("restriction")
-public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNodeSettings, T2 extends DBSessionSettings>
+public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParameters, T2 extends DBSessionSettings>
     extends NodeMigrationRule {
 
     /**
@@ -168,7 +169,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
         // Settings
         final var pair = performMigration(migrationNode);
         final var newModelSettings = getNewNodeModelSettings(migrationNode);
-        DefaultNodeSettings.saveSettings(pair.getFirst().getClass(), pair.getFirst(), newModelSettings);
+        NodeParametersUtil.saveSettings(pair.getFirst().getClass(), pair.getFirst(), newModelSettings);
         pair.getSecond().copyTo(getNewNodeVariableSettings(migrationNode));
     }
 

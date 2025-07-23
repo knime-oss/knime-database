@@ -57,19 +57,20 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsPersistor;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
 import org.knime.database.node.manipulation.sorter.DBSortNodeSettings.SortingCriterionSettings.SortingOrder;
 import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.persistence.NodeParametersPersistor;
+import org.knime.node.parameters.persistence.Persistor;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.Label;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 
 /**
  * The settings for the "DB Sorter" node.
@@ -77,12 +78,12 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-public class DBSortNodeSettings implements DefaultNodeSettings {
+public class DBSortNodeSettings implements NodeParameters {
 
     DBSortNodeSettings() {
     }
 
-    DBSortNodeSettings(final DefaultNodeSettingsContext context) {
+    DBSortNodeSettings(final NodeParametersInput context) {
         m_sortingCriteria = new SortingCriterionSettings[]{new SortingCriterionSettings(context)};
     }
 
@@ -96,7 +97,7 @@ public class DBSortNodeSettings implements DefaultNodeSettings {
     @ArrayWidget(elementTitle = "Criterion", addButtonText = "Add sorting criterion", showSortButtons = true)
     SortingCriterionSettings[] m_sortingCriteria = new SortingCriterionSettings[]{};
 
-    static final class SortingCriterionSettings implements DefaultNodeSettings {
+    static final class SortingCriterionSettings implements NodeParameters {
 
         private SortingCriterionSettings(final String column, final SortingOrder sortingOrder) {
             m_column = column;
@@ -107,8 +108,8 @@ public class DBSortNodeSettings implements DefaultNodeSettings {
             this((DataColumnSpec)null);
         }
 
-        SortingCriterionSettings(final DefaultNodeSettingsContext context) {
-            this(context.getPortObjectSpec(0).flatMap(SortingCriterionSettings::getFirstColumnSpec).orElse(null));
+        SortingCriterionSettings(final NodeParametersInput context) {
+            this(context.getInPortSpec(0).flatMap(SortingCriterionSettings::getFirstColumnSpec).orElse(null));
         }
 
         SortingCriterionSettings(final DataColumnSpec colSpec) {
@@ -152,7 +153,8 @@ public class DBSortNodeSettings implements DefaultNodeSettings {
         SortingOrder m_sortingOrder = SortingOrder.ASCENDING;
     }
 
-    static final class SortingCriterionSettingsPersistor implements NodeSettingsPersistor<SortingCriterionSettings[]> {
+    static final class SortingCriterionSettingsPersistor
+        implements NodeParametersPersistor<SortingCriterionSettings[]> {
 
         @Override
         public void save(final SortingCriterionSettings[] obj, final NodeSettingsWO settings) {

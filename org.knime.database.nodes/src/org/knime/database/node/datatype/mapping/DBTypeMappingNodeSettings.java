@@ -55,20 +55,8 @@ import java.util.function.Supplier;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.configmapping.ConfigMigration;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Migration;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsMigration;
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -86,6 +74,20 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.migration.ConfigMigration;
+import org.knime.node.parameters.migration.Migration;
+import org.knime.node.parameters.migration.NodeParametersMigration;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  *
@@ -93,7 +95,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 @SuppressWarnings("restriction")
 @Migration(DBTypeMappingNodeMigration.class)
-final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
+final class DBTypeMappingNodeSettings implements NodeParameters {
 
     @Section(title = "Input mapping by name (Excluding Defaults)")
     interface MappingByName {
@@ -124,7 +126,7 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return this.m_dbType.get();
         }
 
@@ -160,13 +162,13 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return this.m_dbType.get();
         }
 
     }
 
-    interface ByTypeRef extends Reference<ByTypeInputMappingSettings[]> {
+    interface ByTypeRef extends ParameterReference<ByTypeInputMappingSettings[]> {
     }
 
     @Widget(title = "Type",
@@ -196,7 +198,7 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return this.m_dbType.get();
         }
 
@@ -236,7 +238,7 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return this.m_dbType.get();
         }
 
@@ -256,8 +258,8 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public String computeState(final DefaultNodeSettingsContext context) throws StateComputationFailureException {
-            final var spec = context.getPortObjectSpec(0);
+        public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
+            final var spec = context.getInPortSpec(0);
             if (spec.isPresent() && spec.get() instanceof DBDataPortObjectSpec dbSpec && dbSpec.isSessionExists()) {
                 final DBSession session = dbSpec.getDBSession();
 
@@ -296,8 +298,8 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public String computeState(final DefaultNodeSettingsContext context) throws StateComputationFailureException {
-            final var spec = context.getPortObjectSpec(0);
+        public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
+            final var spec = context.getInPortSpec(0);
             if (spec.isPresent() && spec.get() instanceof DBDataPortObjectSpec dbSpec && dbSpec.isSessionExists()) {
                 final DBSession session = dbSpec.getDBSession();
 
@@ -334,9 +336,9 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public Optional<DBType> computeState(final DefaultNodeSettingsContext context)
+        public Optional<DBType> computeState(final NodeParametersInput context)
             throws StateComputationFailureException {
-            final var spec = context.getPortObjectSpec(0);
+            final var spec = context.getInPortSpec(0);
             if (spec.isPresent() && spec.get() instanceof DBDataPortObjectSpec dbSpec && dbSpec.isSessionExists()) {
                 return Optional.of(dbSpec.getDBSession().getDBType());
             }
@@ -345,7 +347,7 @@ final class DBTypeMappingNodeSettings implements DefaultNodeSettings {
 
     }
 
-    static final class DBTypeMappingNodeMigration implements NodeSettingsMigration<DBTypeMappingNodeSettings> {
+    static final class DBTypeMappingNodeMigration implements NodeParametersMigration<DBTypeMappingNodeSettings> {
 
         private static DBTypeMappingNodeSettings load(final NodeSettingsRO settings) throws InvalidSettingsException {
             final var newSettings = new DBTypeMappingNodeSettings();

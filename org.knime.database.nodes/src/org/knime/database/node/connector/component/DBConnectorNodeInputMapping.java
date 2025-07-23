@@ -52,18 +52,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -78,6 +68,17 @@ import org.knime.database.node.component.typemapping.DBInputTypeMapping.SQLTypeC
 import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.NullStringProvider;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.WidgetGroup;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.persistence.Persistable;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  * Input type mapping {@link WidgetGroup} that can be used to define mapping from SQL types to Knime {@link DataType}.
@@ -86,7 +87,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * @since 5.6
  */
 @SuppressWarnings("restriction")
-public final class DBConnectorNodeInputMapping implements WidgetGroup, PersistableSettings {
+public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistable {
 
     /**
      * Default constructor.
@@ -126,7 +127,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
     @ValueReference(RefreshRef.class)
     Void m_refresh;
 
-    interface RefreshRef extends Reference<Void> {
+    interface RefreshRef extends ParameterReference<Void> {
     }
 
     @Widget(title = "Name", description = """
@@ -173,7 +174,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
 
@@ -222,7 +223,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
 
@@ -262,7 +263,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    interface ByTypeRef extends Reference<ByTypeInputMappingSettings[]> {
+    interface ByTypeRef extends ParameterReference<ByTypeInputMappingSettings[]> {
     }
 
     static final class ByNameInputToColTypeValueProvider implements NullStringProvider {
@@ -293,7 +294,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
     }
@@ -318,7 +319,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
 
         @Override
-        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+        protected Optional<DBType> getDBType(final NodeParametersInput context) {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
 

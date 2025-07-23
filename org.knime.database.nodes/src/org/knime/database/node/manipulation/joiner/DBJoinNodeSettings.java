@@ -54,36 +54,37 @@ import java.util.stream.IntStream;
 import org.knime.base.node.util.LegacyColumnFilterMigration;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.configmapping.ConfigMigration;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.HorizontalLayout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Migration;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsMigration;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.ColumnFilter;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget.ElementLayout;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.RadioButtonsWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnFilterWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Predicate;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.PredicateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.WidgetGroup;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.array.ArrayWidget.ElementLayout;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.HorizontalLayout;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.migration.ConfigMigration;
+import org.knime.node.parameters.migration.Migration;
+import org.knime.node.parameters.migration.NodeParametersMigration;
+import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.persistence.Persistable;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.EffectPredicate;
+import org.knime.node.parameters.updates.EffectPredicateProvider;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.Label;
+import org.knime.node.parameters.widget.choices.RadioButtonsWidget;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
+import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
+import org.knime.node.parameters.widget.choices.filter.ColumnFilterWidget;
 
 /**
  * The settings for the "DB Joiner" node.
@@ -91,15 +92,15 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-public class DBJoinNodeSettings implements DefaultNodeSettings {
+public class DBJoinNodeSettings implements NodeParameters {
 
     DBJoinNodeSettings() {
 
     }
 
-    DBJoinNodeSettings(final DefaultNodeSettingsContext context) {
-        final var leftTable = context.getPortObjectSpec(0);
-        final var rightTable = context.getPortObjectSpec(1);
+    DBJoinNodeSettings(final NodeParametersInput context) {
+        final var leftTable = context.getInPortSpec(0);
+        final var rightTable = context.getInPortSpec(1);
         if (leftTable.isPresent() && rightTable.isPresent() //
             && leftTable.get() instanceof DBDataPortObjectSpec leftDBSpec //
             && rightTable.get() instanceof DBDataPortObjectSpec rightDBSpec) {
@@ -305,17 +306,17 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
     @Persist(configKey = "filterRightJoinOnColumns")
     boolean m_filterJoinColumnsFromRightTable = true;
 
-    static final class IsAppendSuffix implements PredicateProvider {
+    static final class IsAppendSuffix implements EffectPredicateProvider {
         @Override
-        public Predicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final PredicateInitializer i) {
             return i.getEnum(DuplicateHandlingRef.class).isOneOf(DuplicateHandlingMode.APPEND_SUFFIX);
         }
     }
 
-    interface DuplicateHandlingRef extends Reference<DuplicateHandlingMode> {
+    interface DuplicateHandlingRef extends ParameterReference<DuplicateHandlingMode> {
     }
 
-    static class MatchingCriterion implements PersistableSettings, WidgetGroup {
+    static class MatchingCriterion implements Persistable, WidgetGroup {
 
         MatchingCriterion() {
             this("", "");
@@ -326,9 +327,9 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
             m_rightTableColumn = rightColumnName;
         }
 
-        MatchingCriterion(final DefaultNodeSettingsContext context) {
-            final var leftTable = context.getPortObjectSpec(0);
-            final var rightTable = context.getPortObjectSpec(1);
+        MatchingCriterion(final NodeParametersInput context) {
+            final var leftTable = context.getInPortSpec(0);
+            final var rightTable = context.getInPortSpec(1);
             if (leftTable.isPresent() && rightTable.isPresent() //
                 && leftTable.get() instanceof DBDataPortObjectSpec leftDBSpec //
                 && rightTable.get() instanceof DBDataPortObjectSpec rightDBSpec) {
@@ -389,7 +390,8 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
         }
     }
 
-    private static final class DuplicateHandlingModeMigration implements NodeSettingsMigration<DuplicateHandlingMode> {
+    private static final class DuplicateHandlingModeMigration
+        implements NodeParametersMigration<DuplicateHandlingMode> {
 
         private static final String KEY = "duplicateHandling";
 
@@ -409,7 +411,7 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
         }
     }
 
-    private static class MatchingCriteriaMigration implements NodeSettingsMigration<MatchingCriterion[]> {
+    private static class MatchingCriteriaMigration implements NodeParametersMigration<MatchingCriterion[]> {
         private static final String LEFT_KEY = "leftJoinOnColumns";
 
         private static final String RIGHT_KEY = "rightJoinOnColumns";
@@ -432,7 +434,7 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
         }
     }
 
-    private static final class JoinModeMigration implements NodeSettingsMigration<JoinMode> {
+    private static final class JoinModeMigration implements NodeParametersMigration<JoinMode> {
 
         private static final String KEY = "joinMode";
 
@@ -452,7 +454,7 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
 
     }
 
-    private static final class CompositionModeMigration implements NodeSettingsMigration<CompositionMode> {
+    private static final class CompositionModeMigration implements NodeParametersMigration<CompositionMode> {
 
         private static final String KEY = "andComposition";
 

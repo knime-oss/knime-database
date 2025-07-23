@@ -52,11 +52,13 @@ import java.util.List;
 
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType.StringType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.FlowVariableChoicesProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersInputImpl;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.FlowVariableChoicesProvider;
 
 /**
  * The settings for the "DB Query Injector" node.
@@ -64,7 +66,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.Fl
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-public class DBQueryInjectorNodeSettings implements DefaultNodeSettings {
+public class DBQueryInjectorNodeSettings implements NodeParameters {
 
     @Widget(title = "SQL Query", description = "The name of the flow variable which contains the SQL query.")
     @ChoicesProvider(StringFlowVariablesChoicesProvider.class)
@@ -74,8 +76,9 @@ public class DBQueryInjectorNodeSettings implements DefaultNodeSettings {
     static final class StringFlowVariablesChoicesProvider implements FlowVariableChoicesProvider {
 
         @Override
-        public List<FlowVariable> flowVariableChoices(final DefaultNodeSettingsContext context) {
-            return context.getAvailableInputFlowVariables(StringType.INSTANCE).values().stream().toList();
+        public List<FlowVariable> flowVariableChoices(final NodeParametersInput context) {
+            return ((NodeParametersInputImpl)context).getAvailableInputFlowVariables(StringType.INSTANCE).values()
+                .stream().toList();
         }
     }
 }

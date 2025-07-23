@@ -54,14 +54,14 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  *
@@ -77,8 +77,9 @@ public final class DBConnectorNodeMappingUtils {
 
 
 
-    abstract static class ToTypeChoicesProvider<T1, T2 extends Reference<T1>> implements StringChoicesProvider {
-        ToTypeChoicesProvider(final Class<T2> ref, final Class<? extends Reference<Void>> refreshRef) {
+    abstract static class ToTypeChoicesProvider<T1, T2 extends ParameterReference<T1>>
+        implements StringChoicesProvider {
+        ToTypeChoicesProvider(final Class<T2> ref, final Class<? extends ParameterReference<Void>> refreshRef) {
             this.m_ref = ref;
             this.m_refreshRef = refreshRef;
         }
@@ -89,7 +90,7 @@ public final class DBConnectorNodeMappingUtils {
 
         private Class<T2> m_ref;
 
-        private Class<? extends Reference<Void>> m_refreshRef;
+        private Class<? extends ParameterReference<Void>> m_refreshRef;
 
         @Override
         public void init(final StateProviderInitializer initializer) {
@@ -100,7 +101,7 @@ public final class DBConnectorNodeMappingUtils {
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             final var dbType = DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
             if (this.m_fromColType.get() == null || dbType.isEmpty()) {
                 return List.of();
@@ -114,10 +115,10 @@ public final class DBConnectorNodeMappingUtils {
 
     }
 
-    abstract static class ToKnimeTypeChoicesProvider<T extends Reference<String>>
+    abstract static class ToKnimeTypeChoicesProvider<T extends ParameterReference<String>>
         extends ToTypeChoicesProvider<String, T> {
 
-        ToKnimeTypeChoicesProvider(final Class<T> ref, final Class<? extends Reference<Void>> refreshRef) {
+        ToKnimeTypeChoicesProvider(final Class<T> ref, final Class<? extends ParameterReference<Void>> refreshRef) {
             super(ref, refreshRef);
         }
 
@@ -137,10 +138,10 @@ public final class DBConnectorNodeMappingUtils {
         }
     }
 
-    abstract static class ToDBTypeChoicesProvider<T extends Reference<DataType>>
+    abstract static class ToDBTypeChoicesProvider<T extends ParameterReference<DataType>>
         extends ToTypeChoicesProvider<DataType, T> {
 
-        ToDBTypeChoicesProvider(final Class<T> ref, final Class<? extends Reference<Void>> refreshRef) {
+        ToDBTypeChoicesProvider(final Class<T> ref, final Class<? extends ParameterReference<Void>> refreshRef) {
             super(ref, refreshRef);
         }
 
@@ -166,7 +167,7 @@ public final class DBConnectorNodeMappingUtils {
     interface NullStringProvider extends StateProvider<String> {
 
         @Override
-        default String computeState(final DefaultNodeSettingsContext context) {
+        default String computeState(final NodeParametersInput context) {
             return null;
         }
     }

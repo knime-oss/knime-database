@@ -49,18 +49,18 @@
 package org.knime.database.node.utility.specextractor;
 
 import org.knime.core.data.util.DataTableSpecExtractor.TypeNameFormat;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.DefaultProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Migration;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.migration.DefaultProvider;
+import org.knime.node.parameters.migration.Migration;
+import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 
 /**
  * @author Jasper Krauter, KNIME GmbH, Konstanz, Germany
  */
 @SuppressWarnings("restriction") // WebUI not API yet
-final class DBDataSpecExtractorNodeSettings implements DefaultNodeSettings {
+final class DBDataSpecExtractorNodeSettings implements NodeParameters {
 
     // Added as part of AP-23571
     @Widget(title = "Format of KNIME Type Names", description = """

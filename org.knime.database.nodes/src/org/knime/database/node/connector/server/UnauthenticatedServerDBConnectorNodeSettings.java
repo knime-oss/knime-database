@@ -50,13 +50,13 @@ package org.knime.database.node.connector.server;
 
 import java.util.Locale;
 
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.NumberInputWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.NumberInputWidgetValidation;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.widget.number.NumberInputWidget;
+import org.knime.node.parameters.widget.number.NumberInputWidgetValidation;
 
 /**
  * Base settings for a server based DB Connector node.
@@ -79,10 +79,10 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
     /**
      * Use this modification to modify the descriptions of the host and port settings in the server settings dialog.
      */
-    protected abstract static class ServerSettingsDescriptionModification implements WidgetGroup.Modifier {
+    protected abstract static class ServerSettingsDescriptionModification implements Modification.Modifier {
 
         @Override
-        public void modify(final WidgetGroupModifier group) {
+        public void modify(final Modification.WidgetGroupModifier group) {
             group.find(HostRef.class).modifyAnnotation(Widget.class).withProperty("description",
                 String.format(HostRef.HOST_DESCRIPTION, HostRef.getAOrAnDBType(getDBTypeName()))).modify();
             group.find(PortRef.class).modifyAnnotation(Widget.class)

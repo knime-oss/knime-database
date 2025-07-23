@@ -51,10 +51,10 @@ package org.knime.database.node.component.typemapping;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsPersistor;
 import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
 import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
 import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.node.parameters.persistence.NodeParametersPersistor;
 
 /**
  *
@@ -140,7 +140,7 @@ public final class DBTypeMappingPersistorUtils {
     }
 
 
-    abstract static class PathPersistor implements NodeSettingsPersistor<String> {
+    abstract static class PathPersistor implements NodeParametersPersistor<String> {
 
         PathPersistor(final String fromKey, final String toKey) {
             this.m_fromKey = fromKey;

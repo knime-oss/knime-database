@@ -52,28 +52,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Advanced;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.EnumChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.BooleanReference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -84,6 +66,25 @@ import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeStateProvider;
+import org.knime.node.parameters.Advanced;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.util.BooleanReference;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  * The settings for the "DB Connector" node.
@@ -91,7 +92,7 @@ import org.knime.database.node.connector.component.DBTypeUtils.DBTypeStateProvid
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-final class DBConnectorNodeSettings implements DefaultNodeSettings {
+final class DBConnectorNodeSettings implements NodeParameters {
     DBConnectorNodeSettings() {
         this.m_dbType = DBType.DEFAULT.getId();
         this.m_dbDialect = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DBType.DEFAULT).getId();
@@ -193,7 +194,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];
 
     @Layout(AuthenticationSection.class)
-    @WidgetGroup.Modification(ChangeAvailableAuthenticationModification.class)
+    @Modification(ChangeAvailableAuthenticationModification.class)
     AuthenticationSettings m_authentication = new AuthenticationSettings();
 
     static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
@@ -213,23 +214,23 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
             AuthenticationSettings.AuthenticationType.NONE);
 
         @Override
-        public List<AuthenticationType> choices(final DefaultNodeSettingsContext context) {
+        public List<AuthenticationType> choices(final NodeParametersInput context) {
             return TYPES;
         }
     }
 
-    interface DBDialectRef extends Reference<String> {
+    interface DBDialectRef extends ParameterReference<String> {
     }
 
     static final class DBLatestDriverRef implements BooleanReference {
     }
 
-    interface DBDriverRef extends Reference<String> {
+    interface DBDriverRef extends ParameterReference<String> {
     }
 
     static final class DBTypeChoicesProvider implements StringChoicesProvider {
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             return DBTypeRegistry.getInstance().getRegisteredDBTypes().stream()
                 .map(type -> new StringChoice(type.getId(), type.getName())).sorted((p1, p2) -> {
                     if (p1.id().equals(DBType.DEFAULT.getId())) {
@@ -248,7 +249,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         private Supplier<Optional<DBType>> m_dbType;
 
         @Override
-        public String computeState(final DefaultNodeSettingsContext context) {
+        public String computeState(final NodeParametersInput context) {
             final var dbType = this.m_dbType.get();
             if (dbType.isPresent()) {
                 return DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType.get()).getId();
@@ -272,7 +273,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             final var dbType = this.m_dbType.get();
             if (dbType.isPresent()) {
                 return DBSQLDialectRegistry.getInstance().getFactoriesFor(dbType.get()).stream()
@@ -292,7 +293,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public String computeState(final DefaultNodeSettingsContext context) {
+        public String computeState(final NodeParametersInput context) {
             final var driver = DBDriverRegistry.getInstance().getDriver(this.m_dbDriver.get());
             if (driver.isEmpty()) {
                 return "";
@@ -311,7 +312,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public String computeState(final DefaultNodeSettingsContext context) {
+        public String computeState(final NodeParametersInput context) {
             final var dbType = this.m_dbType.get();
             if (dbType.isPresent()) {
                 final var dbDriver = DBDriverRegistry.getInstance().getLatestDriver(dbType.get());
@@ -331,7 +332,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             final var dbType = this.m_dbType.get();
             if (dbType.isPresent()) {
                 return DBDriverRegistry.getInstance().getDrivers(dbType.get()).stream()
@@ -367,7 +368,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public DBConnectorNodeAdditionalDBSettings computeState(final DefaultNodeSettingsContext context) {
+        public DBConnectorNodeAdditionalDBSettings computeState(final NodeParametersInput context) {
             final var settings = new DBConnectorNodeAdditionalDBSettings();
             if (this.m_dbType.get().isPresent()) {
                 settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(this.m_dbType.get().get(),
@@ -396,7 +397,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public DBConnectorNodeInputMapping computeState(final DefaultNodeSettingsContext context) {
+        public DBConnectorNodeInputMapping computeState(final NodeParametersInput context) {
             final var dbType = this.m_dbType.get();
             if (dbType.isPresent()) {
                 return new DBConnectorNodeInputMapping(dbType.get());
@@ -415,7 +416,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public DBConnectorNodeOutputMapping computeState(final DefaultNodeSettingsContext context) {
+        public DBConnectorNodeOutputMapping computeState(final NodeParametersInput context) {
             final var dbType = this.m_dbType.get();
             if (dbType.isPresent()) {
                 return new DBConnectorNodeOutputMapping(dbType.get());

@@ -51,11 +51,11 @@ package org.knime.database.node.connector.component;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
 
 /**
  * Utility class for DBType fields.
@@ -75,7 +75,7 @@ public final class DBTypeUtils {
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    public interface DBTypeRef extends Reference<String> {
+    public interface DBTypeRef extends ParameterReference<String> {
     }
 
     /**
@@ -96,7 +96,7 @@ public final class DBTypeUtils {
         }
 
         @Override
-        public Optional<DBType> computeState(final DefaultNodeSettingsContext context) {
+        public Optional<DBType> computeState(final NodeParametersInput context) {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
 

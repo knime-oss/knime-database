@@ -18,7 +18,31 @@
         <filter id="338792546">
             <message_arguments>
                 <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="configure(DBDataPortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="configure(DataTableSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="configure(PortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
                 <message_argument value="createDataObject(ConfigureExecutionMonitor, DBSession, DBDataObject, DataTypeMappingConfiguration&lt;SQLType&gt;, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="execute(BufferedDataTable[], ExecutionContext, S)"/>
             </message_arguments>
         </filter>
         <filter id="338792546">
@@ -27,10 +51,42 @@
                 <message_argument value="execute(DBDataPortObject[], S)"/>
             </message_arguments>
         </filter>
-        <filter id="421572723">
+        <filter id="338792546">
             <message_arguments>
                 <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="execute(PortObject[], ExecutionContext, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="438399040">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="S"/>
+                <message_argument value="org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
                 <message_argument value="configure(DBDataPortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="configure(DataTableSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="configure(PortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="execute(BufferedDataTable[], ExecutionContext, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="execute(PortObject[], ExecutionContext, S)"/>
             </message_arguments>
         </filter>
     </resource>
@@ -38,7 +94,116 @@
         <filter id="336695337">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="createNewSettings()"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
                 <message_argument value="migrateAdditionalSettings(T1, T2, DBType, Map&lt;String,? extends Serializable&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateAuthentication(T1, T2, NodeSettingsWO)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateConnectionInfo(T1, T2)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateJDBCParameters(T1, T2, NodeSettingsWO, Map&lt;String,? extends Serializable&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="createNewSettings()"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateAuthentication(T1, T2, NodeSettingsWO)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateConnectionInfo(T1, T2)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateJDBCParameters(T1, T2, NodeSettingsWO, Map&lt;String,? extends Serializable&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="438399040">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="T1"/>
+                <message_argument value="org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="createNewSettings()"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrateAuthentication(T1, T2, NodeSettingsWO)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrateConnectionInfo(T1, T2)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrateJDBCParameters(T1, T2, NodeSettingsWO, Map&lt;String,? extends Serializable&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
             </message_arguments>
         </filter>
     </resource>
@@ -46,7 +211,177 @@
         <filter id="336695337">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="createConnectionController(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getAttributeValues(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getDBTypeId(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getDialectId(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getDriverId(DBType, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
                 <message_argument value="getJDBCParameters(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getMapping(S, DataTypeMappingDirection)"/>
+            </message_arguments>
+        </filter>
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="validateSessionInfoSettings(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="configure(PortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="createConnectionController(List&lt;PortObject&gt;, S, ExecutionMonitor)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="createConnectionController(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="execute(PortObject[], ExecutionContext, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getAttributeValues(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getDBTypeId(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getDialectId(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getDriverId(DBType, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getMapping(S, DataTypeMappingDirection)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="validateSessionInfoSettings(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="validateSettings(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="438399040">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="S"/>
+                <message_argument value="org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="configure(PortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="createConnectionController(List&lt;PortObject&gt;, S, ExecutionMonitor)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="createConnectionController(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="execute(PortObject[], ExecutionContext, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getAttributeValues(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getDBTypeId(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getDialectId(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getDriverId(DBType, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getMapping(S, DataTypeMappingDirection)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="validateSessionInfoSettings(S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="validateSettings(S)"/>
             </message_arguments>
         </filter>
     </resource>
@@ -68,6 +403,25 @@
             <message_arguments>
                 <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeModel"/>
                 <message_argument value="org.knime.database.nodes_5.6.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/util/AllDBColumnsProvider.java" type="org.knime.database.node.util.AllDBColumnsProvider">
+        <filter id="337682486">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.util.AllDBColumnsProvider"/>
+                <message_argument value="org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesStateProvider,org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider,org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.InputTableIndexHolder,org.knime.core.webui.node.dialog.defaultdialog.widget.choices.TypedStringChoicesProvider,org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnChoicesProvider"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.util.AllDBColumnsProvider"/>
+                <message_argument value="columnChoices(DefaultNodeSettings.DefaultNodeSettingsContext)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="columnChoices(NodeParametersInput)"/>
             </message_arguments>
         </filter>
     </resource>

@@ -48,9 +48,10 @@
  */
 package org.knime.database.node.manipulation.sampling.partition;
 
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup.Modification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeSettings;
 import org.knime.database.node.manipulation.sampling.partition.DBPartitionNodeSettings.PartitionModification;
+import org.knime.node.parameters.NodeParametersInput;
 
 /**
  *
@@ -67,7 +68,7 @@ final class DBPartitionNodeSettings extends AbstractDBSamplingNodeSettings {
     }
 
 
-    DBPartitionNodeSettings(final DefaultNodeSettingsContext context) {
+    DBPartitionNodeSettings(final NodeParametersInput context) {
         super(context);
         this.m_percentage = DEFAULT_PERCENTAGE;
     }
@@ -77,7 +78,7 @@ final class DBPartitionNodeSettings extends AbstractDBSamplingNodeSettings {
         private static final String DESCRIPTION = "description";
 
         @Override
-        public void modify(final WidgetGroupModifier group) {
+        public void modify(final Modification.WidgetGroupModifier group) {
             getCountModeWidgetModifier(group).withProperty("title", "First partition type")
                 .withProperty(DESCRIPTION, """
                         Defines how the size of the first partition is specified: as a percentage of total rows \

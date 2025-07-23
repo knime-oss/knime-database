@@ -59,10 +59,9 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBSchema;
@@ -71,13 +70,14 @@ import org.knime.database.node.hiddentestnode.DBHiddenTestNodeSettings.TestDBAda
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.node.parameters.Widget;
 
 /**
  *
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @DBTableAdapterProvider(TestDBAdapter.class)
-final class DBHiddenTestNodeSettings implements DefaultNodeSettings {
+final class DBHiddenTestNodeSettings implements NodeParameters {
 
     @Widget(title = "Database Table Selection", description = "Select a database table to use in this node.")
     DBTableSelection m_dbTableSelection = new DBTableSelection("", "", "");

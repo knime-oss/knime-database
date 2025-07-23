@@ -53,19 +53,20 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.HorizontalLayout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.TextInputWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.TextInputWidgetValidation;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.HorizontalLayout;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
+import org.knime.node.parameters.widget.text.TextInputWidget;
+import org.knime.node.parameters.widget.text.TextInputWidgetValidation;
 
 /**
  * The settings for the "DB Rename Column" node.
@@ -73,7 +74,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-public final class DBRenameColumn2NodeSettings implements DefaultNodeSettings {
+public final class DBRenameColumn2NodeSettings implements NodeParameters {
 
     @Widget(title = "Renamings", description = "Allows to define new names for columns.")
     @ArrayWidget(elementLayout = ArrayWidget.ElementLayout.HORIZONTAL_SINGLE_LINE, addButtonText = "Add column",
@@ -81,7 +82,7 @@ public final class DBRenameColumn2NodeSettings implements DefaultNodeSettings {
     @ValueReference(RenamingsRef.class)
     Renaming[] m_renamings = new Renaming[0];
 
-    static final class Renaming implements DefaultNodeSettings {
+    static final class Renaming implements NodeParameters {
 
         Renaming() {
         }
@@ -121,12 +122,12 @@ public final class DBRenameColumn2NodeSettings implements DefaultNodeSettings {
             return m_newName;
         }
 
-        interface OldNameRef extends Reference<String> {
+        interface OldNameRef extends ParameterReference<String> {
         }
 
     }
 
-    interface RenamingsRef extends Reference<Renaming[]> {
+    interface RenamingsRef extends ParameterReference<Renaming[]> {
     }
 
     private static final class DBColumnNamePatternValidation extends TextInputWidgetValidation.PatternValidation {
@@ -148,12 +149,12 @@ public final class DBRenameColumn2NodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public Renaming computeState(final DefaultNodeSettingsContext context) {
+        public Renaming computeState(final NodeParametersInput context) {
             final var renamings = this.m_renamings.get();
             final var selectedColumns = this.m_renamings.get() != null
                 ? Arrays.stream(renamings).map(Renaming::getOldName).filter(name -> name != null).toList() : List.of();
             final var nextName =
-                context.getPortObjectSpec(0).flatMap(spec -> ((DBDataPortObjectSpec)spec).getDataTableSpec().stream()
+                context.getInPortSpec(0).flatMap(spec -> ((DBDataPortObjectSpec)spec).getDataTableSpec().stream()
                     .filter(colSpec -> !selectedColumns.contains(colSpec.getName())).findFirst());
             if (nextName.isPresent()) {
                 return new Renaming(nextName.get().getName(), "");
@@ -175,9 +176,9 @@ public final class DBRenameColumn2NodeSettings implements DefaultNodeSettings {
         }
 
         @Override
-        public List<DataColumnSpec> columnChoices(final DefaultNodeSettingsContext context) {
+        public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
             final var selectedColumns = Arrays.stream(this.m_renamings.get()).map(Renaming::getOldName).toList();
-            return context.getPortObjectSpec(0)
+            return context.getInPortSpec(0)
                 .map(spec -> ((DBDataPortObjectSpec)spec).getDataTableSpec().stream()
                     .filter(colSpec -> !selectedColumns.contains(colSpec.getName())
                         || colSpec.getName().equals(this.m_oldName.get()))

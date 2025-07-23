@@ -52,10 +52,10 @@ import java.util.Collections;
 import java.util.List;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.InputTableIndexHolder;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
+import org.knime.node.parameters.widget.choices.util.InputTableIndexHolder;
 
 /**
  * Offers as options all column from the input DB data port at a given index. By default, the first input table is used.
@@ -67,8 +67,8 @@ import org.knime.database.port.DBDataPortObjectSpec;
 public class AllDBColumnsProvider implements ColumnChoicesProvider, InputTableIndexHolder {
 
     @Override
-    public List<DataColumnSpec> columnChoices(final DefaultNodeSettingsContext context) {
-        var spec = context.getPortObjectSpec(getInputTableIndex());
+    public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
+        var spec = context.getInPortSpec(getInputTableIndex());
 
         if (spec.isEmpty()) {
             return Collections.emptyList();

@@ -59,9 +59,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
@@ -73,6 +71,8 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.util.DerivableProperties;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  * Utility class for creating DB Connector settings.
@@ -171,7 +171,7 @@ public final class DBConnectorNodeSettingsUtils {
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             return DBSQLDialectRegistry.getInstance().getFactoriesFor(m_dbType).stream()
                 .filter(d -> !m_filterSQL92 || !SQL92DBSQLDialect.ID.equals(d.getId()))
                 .map(factory -> new StringChoice(factory.getId(), factory.getName()))
@@ -201,7 +201,7 @@ public final class DBConnectorNodeSettingsUtils {
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
+        public List<StringChoice> computeState(final NodeParametersInput context) {
             return DBDriverRegistry.getInstance().getDrivers(m_dbType).stream()
                 .map(driver -> new StringChoice(driver.getDriverDefinition().getId(),
                     driver.getDriverDefinition().getName()))

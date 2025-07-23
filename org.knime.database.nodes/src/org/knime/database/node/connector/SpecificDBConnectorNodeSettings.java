@@ -52,21 +52,9 @@ import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Advanced;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.BooleanReference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -76,6 +64,18 @@ import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
+import org.knime.node.parameters.Advanced;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.util.BooleanReference;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
 
 /**
  *
@@ -83,7 +83,7 @@ import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
  * @since 5.6
  */
 @SuppressWarnings("restriction")
-public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSettings {
+public abstract class SpecificDBConnectorNodeSettings implements NodeParameters {
 
     /**
      * @return the additional settings for the specific database connector node
@@ -192,7 +192,7 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    protected interface DBDialectRef extends Reference<String>, Modification.Reference {
+    protected interface DBDialectRef extends ParameterReference<String>, Modification.Reference {
     }
 
     /**
@@ -208,7 +208,7 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    protected interface DBDriverRef extends Reference<String>, Modification.Reference {
+    protected interface DBDriverRef extends ParameterReference<String>, Modification.Reference {
     }
 
     /**
@@ -279,10 +279,10 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    protected abstract static class ChoicesProviderModification implements WidgetGroup.Modifier {
+    protected abstract static class ChoicesProviderModification implements Modification.Modifier {
 
         @Override
-        public void modify(final WidgetGroupModifier group) {
+        public void modify(final Modification.WidgetGroupModifier group) {
             group.find(DBDialectRef.class).addAnnotation(ChoicesProvider.class).withValue(getDialectProvider())
                 .modify();
             group.find(DBDriverRef.class).addAnnotation(ChoicesProvider.class).withValue(getDriverProvider()).modify();

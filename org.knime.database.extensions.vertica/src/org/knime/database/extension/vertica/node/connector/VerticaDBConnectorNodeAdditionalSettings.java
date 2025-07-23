@@ -58,11 +58,7 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.Attribute;
@@ -70,6 +66,10 @@ import org.knime.database.attribute.Attribute.InvalidValueAction;
 import org.knime.database.attribute.EditableAttribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.node.connector.DBConnectorAdditionalSettings;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
 
 /**
  *
@@ -78,7 +78,7 @@ import org.knime.database.node.connector.DBConnectorAdditionalSettings;
  */
 //TODO Should be replaced by Dynamic Settings (UIEXT-2592)
 @SuppressWarnings("restriction")
-final class VerticaDBConnectorNodeAdditionalSettings implements DefaultNodeSettings, DBConnectorAdditionalSettings {
+final class VerticaDBConnectorNodeAdditionalSettings implements NodeParameters, DBConnectorAdditionalSettings {
 
     void setAttributes(final Collection<Attribute<?>> attributes) {
         final var groupAttributes = groupAttributes(attributes);
@@ -226,7 +226,7 @@ final class VerticaDBConnectorNodeAdditionalSettings implements DefaultNodeSetti
         }
     }
 
-    private abstract static class AttributeSetting implements DefaultNodeSettings {
+    private abstract static class AttributeSetting implements NodeParameters {
         protected int getIntegerAttribute(final Map<String, Attribute<? extends Serializable>> attributes,
             final Attribute<Integer> attribute) {
             return attributes.containsKey(attribute.getId()) ? (Integer)attributes.get(attribute.getId()).getValue()

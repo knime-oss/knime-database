@@ -56,7 +56,7 @@ import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.node.DBDataNodeModel;
@@ -71,7 +71,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * @author David Hickey, TNG Technology Consulting GmbH
  * @param <S> the type of the node settings
  */
-public abstract class DBSessionWebUiNodeModel<S extends DefaultNodeSettings> extends WebUINodeModel<S> {
+public abstract class DBSessionWebUiNodeModel<S extends NodeParameters> extends WebUINodeModel<S> {
 
     protected DBSessionWebUiNodeModel(final WebUINodeConfiguration configuration, final Class<S> modelSettingsClass) {
         super(configuration, modelSettingsClass);
@@ -133,7 +133,7 @@ public abstract class DBSessionWebUiNodeModel<S extends DefaultNodeSettings> ext
     public abstract PortObject[] execute(DBSessionPortObject[] inData, S settings) throws Exception;
 
     /**
-     * Configure the node model. See {@link DBDataNodeModel#configure(PortObjectSpec[], DefaultNodeSettings)} for more
+     * Configure the node model. See {@link DBDataNodeModel#configure(PortObjectSpec[], NodeParameters)} for more
      * details. Note that while child classes may override this method, in most cases it should not be necessary.
      *
      * @param inSpecs the input specs

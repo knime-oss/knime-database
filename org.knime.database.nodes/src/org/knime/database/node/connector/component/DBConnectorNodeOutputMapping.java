@@ -55,22 +55,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.knime.core.data.DataType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.TextInputWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.DataTypeChoicesStateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -81,6 +66,21 @@ import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.N
 import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.ToDBTypeChoicesProvider;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.WidgetGroup;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.persistence.Persistable;
+import org.knime.node.parameters.persistence.Persistor;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.DataTypeChoicesProvider;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
+import org.knime.node.parameters.widget.text.TextInputWidget;
 
 /**
  * Output type mapping {@link WidgetGroup} that can be used to define mapping from Knime {@link DataType} to SQL types.
@@ -89,7 +89,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * @since 5.6
  */
 @SuppressWarnings("restriction")
-public final class DBConnectorNodeOutputMapping implements WidgetGroup, PersistableSettings {
+public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persistable {
 
     /**
      * Default constructors.
@@ -129,7 +129,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
     @ValueReference(RefreshRef.class)
     Void m_refresh;
 
-    interface RefreshRef extends Reference<Void> {
+    interface RefreshRef extends ParameterReference<Void> {
     }
 
     @Widget(title = "Name", description = """
@@ -176,14 +176,14 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
         return m_byTypeSettings;
     }
 
-    interface ByTypeRef extends Reference<ByTypeOutputMappingSettings[]> {
+    interface ByTypeRef extends ParameterReference<ByTypeOutputMappingSettings[]> {
     }
 
     /**
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    public static final class ByNameOutputMappingSettings implements WidgetGroup, PersistableSettings {
+    public static final class ByNameOutputMappingSettings implements WidgetGroup, Persistable {
 
         ByNameOutputMappingSettings() {
 
@@ -216,7 +216,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
         @Persistor(ConsumptionPathPersistor.class)
         String m_toColType;
 
-        interface FromColTypeRef extends Reference<DataType> {
+        interface FromColTypeRef extends ParameterReference<DataType> {
         }
 
         /**
@@ -253,7 +253,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    public static final class ByTypeOutputMappingSettings implements WidgetGroup, PersistableSettings {
+    public static final class ByTypeOutputMappingSettings implements WidgetGroup, Persistable {
 
         ByTypeOutputMappingSettings() {
 
@@ -275,7 +275,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
         @Persistor(ConsumptionPathPersistor.class)
         String m_toType;
 
-        interface FromColTypeRef extends Reference<DataType> {
+        interface FromColTypeRef extends ParameterReference<DataType> {
         }
 
         /**
@@ -294,7 +294,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
 
     }
 
-    static class KnimeTypeChoicesProvider implements DataTypeChoicesStateProvider {
+    static class KnimeTypeChoicesProvider implements DataTypeChoicesProvider {
         protected Supplier<String> m_dbType;
 
         @Override
@@ -305,7 +305,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
         }
 
         @Override
-        public List<DataType> choices(final DefaultNodeSettingsContext context) {
+        public List<DataType> choices(final NodeParametersInput context) {
             final var dbType = DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
             if (dbType.isEmpty()) {
                 return List.of();
@@ -321,7 +321,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
     }
 
     //TODO Should be removed when UIEXT-1596 is Done
-    static final class DynamicKnimeTypeChoicesProvider implements DataTypeChoicesStateProvider {
+    static final class DynamicKnimeTypeChoicesProvider implements DataTypeChoicesProvider {
 
         private Supplier<String> m_dbType;
 
@@ -339,7 +339,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
         }
 
         @Override
-        public List<DataType> choices(final DefaultNodeSettingsContext context) {
+        public List<DataType> choices(final NodeParametersInput context) {
             final var dbType = DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
             if (dbType.isEmpty()) {
                 return List.of();

@@ -56,7 +56,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.util.Pair;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings.Renaming;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
@@ -94,7 +94,7 @@ public class DBRenameColumn2NodeMigrationRule extends NodeMigrationRule {
         // Settings
         final var pair = performMigration(migrationNode);
         final var newModelSettings = getNewNodeModelSettings(migrationNode);
-        DefaultNodeSettings.saveSettings(pair.getFirst().getClass(), pair.getFirst(), newModelSettings);
+        NodeParametersUtil.saveSettings(pair.getFirst().getClass(), pair.getFirst(), newModelSettings);
         pair.getSecond().copyTo(getNewNodeVariableSettings(migrationNode));
     }
 

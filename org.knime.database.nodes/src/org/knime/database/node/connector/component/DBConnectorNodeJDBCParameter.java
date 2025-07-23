@@ -60,19 +60,6 @@ import java.util.Optional;
 import org.apache.commons.io.FilenameUtils;
 import org.knime.core.util.FileUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSelection;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.Credentials;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.credentials.PasswordWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.credentials.UsernameWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Predicate;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.PredicateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.filehandling.core.connections.FSConnection;
@@ -84,6 +71,19 @@ import org.knime.filehandling.core.connections.uriexport.URIExporter;
 import org.knime.filehandling.core.connections.uriexport.URIExporterFactory;
 import org.knime.filehandling.core.connections.uriexport.URIExporterIDs;
 import org.knime.filehandling.core.connections.uriexport.noconfig.NoConfigURIExporterFactory;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.WidgetGroup;
+import org.knime.node.parameters.persistence.Persistable;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.EffectPredicate;
+import org.knime.node.parameters.updates.EffectPredicateProvider;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.widget.choices.Label;
+import org.knime.node.parameters.widget.credentials.Credentials;
+import org.knime.node.parameters.widget.credentials.PasswordWidget;
+import org.knime.node.parameters.widget.credentials.UsernameWidget;
 
 /**
  *
@@ -91,7 +91,7 @@ import org.knime.filehandling.core.connections.uriexport.noconfig.NoConfigURIExp
  * @since 5.6
  */
 @SuppressWarnings("restriction")
-public final class DBConnectorNodeJDBCParameter implements WidgetGroup, PersistableSettings {
+public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persistable {
 
     /**
      * JDBC property type.
@@ -194,10 +194,10 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
     @Effect(predicate = IsFile.class, type = EffectType.SHOW)
     FileSelection m_file = new FileSelection();
 
-    interface TypeRef extends Reference<PropertyType> {
+    interface TypeRef extends ParameterReference<PropertyType> {
     }
 
-    abstract static class IsPropertyType implements PredicateProvider {
+    abstract static class IsPropertyType implements EffectPredicateProvider {
 
         private final PropertyType[] m_types;
 
@@ -206,7 +206,7 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
         }
 
         @Override
-        public Predicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final PredicateInitializer i) {
             return i.getEnum(TypeRef.class).isOneOf(m_types);
         }
     }

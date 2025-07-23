@@ -49,6 +49,7 @@
 package org.knime.database.node.manipulation.sampling.sampling;
 
 import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeSettings;
+import org.knime.node.parameters.NodeParametersInput;
 
 /**
  * Settings for the "DB Row Sampler".
@@ -61,7 +62,7 @@ final class DBSampleNodeSettings extends AbstractDBSamplingNodeSettings {
     DBSampleNodeSettings() {
     }
 
-    DBSampleNodeSettings(final DefaultNodeSettingsContext context) {
+    DBSampleNodeSettings(final NodeParametersInput context) {
         super(context);
     }
 }

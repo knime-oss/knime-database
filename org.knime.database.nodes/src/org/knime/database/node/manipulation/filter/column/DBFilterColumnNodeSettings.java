@@ -48,14 +48,15 @@
  */
 package org.knime.database.node.manipulation.filter.column;
 
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.ColumnFilter;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.LegacyColumnFilterPersistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnFilterWidget;
 import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.Persistor;
+import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
+import org.knime.node.parameters.widget.choices.filter.ColumnFilterWidget;
 
 /**
  * The settings for the "DB Column Filter" node.
@@ -63,13 +64,13 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-final class DBFilterColumnNodeSettings implements DefaultNodeSettings {
+final class DBFilterColumnNodeSettings implements NodeParameters {
 
     DBFilterColumnNodeSettings() {
     }
 
-    DBFilterColumnNodeSettings(final DefaultNodeSettingsContext context) {
-        var spec = context.getPortObjectSpec(0);
+    DBFilterColumnNodeSettings(final NodeParametersInput context) {
+        var spec = context.getInPortSpec(0);
 
         if (spec.isEmpty()) {
             return;

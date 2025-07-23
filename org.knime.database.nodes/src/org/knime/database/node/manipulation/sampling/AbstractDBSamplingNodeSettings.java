@@ -57,34 +57,35 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataValue;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.configmapping.ConfigMigration;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Migrate;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Migration;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsMigration;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.DefaultValueProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.NumberInputWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.OptionalWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.CompatibleColumnsProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.BooleanReference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Predicate;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.PredicateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.NumberInputWidgetValidation;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.migration.ConfigMigration;
+import org.knime.node.parameters.migration.Migrate;
+import org.knime.node.parameters.migration.Migration;
+import org.knime.node.parameters.migration.NodeParametersMigration;
+import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.EffectPredicate;
+import org.knime.node.parameters.updates.EffectPredicateProvider;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.util.BooleanReference;
+import org.knime.node.parameters.widget.OptionalWidget;
+import org.knime.node.parameters.widget.OptionalWidget.DefaultValueProvider;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.Label;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
+import org.knime.node.parameters.widget.choices.util.CompatibleColumnsProvider;
+import org.knime.node.parameters.widget.number.NumberInputWidget;
+import org.knime.node.parameters.widget.number.NumberInputWidgetValidation;
 
 /**
  * This class is a base to define common settings of DB sampling nodes. They can be implemented by nodes, while slight
@@ -94,7 +95,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @since 5.5
  */
 @SuppressWarnings("restriction")
-public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSettings {
+public abstract class AbstractDBSamplingNodeSettings implements NodeParameters {
 
     /**
      * Default constructor.
@@ -107,8 +108,8 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
      *
      * @param context to retrieve the data table spec from
      */
-    protected AbstractDBSamplingNodeSettings(final DefaultNodeSettingsContext context) {
-        final var firstCol = context.getPortObjectSpec(0).stream() //
+    protected AbstractDBSamplingNodeSettings(final NodeParametersInput context) {
+        final var firstCol = context.getInPortSpec(0).stream() //
             .flatMap(port -> ((DBDataPortObjectSpec)port).getDataTableSpec().stream())
             .filter(spec -> spec.getType().isCompatible(DataValue.class)).findFirst();
         if (firstCol.isPresent()) {
@@ -138,10 +139,10 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        static final class IsRelative implements PredicateProvider {
+        static final class IsRelative implements EffectPredicateProvider {
 
             @Override
-            public Predicate init(final PredicateInitializer init) {
+            public EffectPredicate init(final PredicateInitializer init) {
                 return init.getEnum(CountModeRef.class).isOneOf(CountMode.RELATIVE);
             }
         }
@@ -151,10 +152,10 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        static final class IsAbsolute implements PredicateProvider {
+        static final class IsAbsolute implements EffectPredicateProvider {
 
             @Override
-            public Predicate init(final PredicateInitializer init) {
+            public EffectPredicate init(final PredicateInitializer init) {
                 return init.getEnum(CountModeRef.class).isOneOf(CountMode.ABSOLUTE);
             }
         }
@@ -164,7 +165,7 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          *
          * @author Martin Sillye, TNG Technology Consulting GmbH
          */
-        interface CountModeRef extends Reference<CountMode> {
+        interface CountModeRef extends ParameterReference<CountMode> {
         }
     }
 
@@ -299,8 +300,8 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
         }
 
         @Override
-        public Boolean computeState(final DefaultNodeSettingsContext context) throws StateComputationFailureException {
-            final var spec = context.getPortObjectSpec(0);
+        public Boolean computeState(final NodeParametersInput context) throws StateComputationFailureException {
+            final var spec = context.getInPortSpec(0);
             if (spec.isPresent() && spec.get() instanceof DBDataPortObjectSpec dbSpec && dbSpec.isSessionExists()) {
                 return dbSpec.getDBSession().getAttributeValues()
                     .get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED);
@@ -313,21 +314,21 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
     interface IsSeedSupportedRef extends BooleanReference {
     };
 
-    interface SamplingStrategyRef extends Reference<SamplingMode>, Modification.Reference {
+    interface SamplingStrategyRef extends ParameterReference<SamplingMode>, Modification.Reference {
     }
 
-    static final class UseGroupColumn implements PredicateProvider {
+    static final class UseGroupColumn implements EffectPredicateProvider {
 
         @Override
-        public Predicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final PredicateInitializer i) {
             return i.getEnum(SamplingStrategyRef.class).isOneOf(SamplingMode.STRATIFIED);
         }
     }
 
-    static final class UseSeed implements PredicateProvider {
+    static final class UseSeed implements EffectPredicateProvider {
 
         @Override
-        public Predicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final PredicateInitializer i) {
             return i.getEnum(SamplingStrategyRef.class).isOneOf(SamplingMode.STRATIFIED, SamplingMode.RANDOM)
                 .and(i.getBoolean(IsSeedSupportedRef.class).isTrue());
         }
@@ -340,8 +341,8 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
         }
 
         @Override
-        public List<DataColumnSpec> columnChoices(final DefaultNodeSettingsContext context) {
-            return context.getPortObjectSpec(0).stream() //
+        public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
+            return context.getInPortSpec(0).stream() //
                 .flatMap(port -> ((DBDataPortObjectSpec)port).getDataTableSpec().stream().filter(this::isIncluded)) //
                 .toList();
         }
@@ -376,7 +377,7 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
 
     static final class SeedDefaultProvider implements DefaultValueProvider<Long> {
         @Override
-        public Long computeState(final DefaultNodeSettingsContext context) throws StateComputationFailureException {
+        public Long computeState(final NodeParametersInput context) throws StateComputationFailureException {
             return DEFAULT_SEED;
         }
     }
@@ -389,13 +390,14 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    protected abstract static class SamplingModification implements WidgetGroup.Modifier {
+    protected abstract static class SamplingModification implements Modification.Modifier {
 
         /**
          * @param group to find reference in.
          * @return a modifier for the {@link Widget} annotation of the field.
          */
-        protected AnnotationModifier getCountModeWidgetModifier(final WidgetGroupModifier group) {
+        protected Modification.AnnotationModifier
+            getCountModeWidgetModifier(final Modification.WidgetGroupModifier group) {
             return group.find(ModeWidgetRef.class).modifyAnnotation(Widget.class);
         }
 
@@ -403,7 +405,8 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          * @param group to find reference in.
          * @return a modifier for the {@link Widget} annotation of the field.
          */
-        protected AnnotationModifier getPercentageWidgetModifier(final WidgetGroupModifier group) {
+        protected Modification.AnnotationModifier
+            getPercentageWidgetModifier(final Modification.WidgetGroupModifier group) {
             return group.find(PercentageWidgetRef.class).modifyAnnotation(Widget.class);
         }
 
@@ -411,7 +414,8 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          * @param group to find reference in.
          * @return a modifier for the {@link Widget} annotation of the field.
          */
-        protected AnnotationModifier getRowCountWidgetModifier(final WidgetGroupModifier group) {
+        protected Modification.AnnotationModifier
+            getRowCountWidgetModifier(final Modification.WidgetGroupModifier group) {
             return group.find(CountWidgetRef.class).modifyAnnotation(Widget.class);
         }
 
@@ -419,7 +423,8 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          * @param group to find reference in.
          * @return a modifier for the {@link Widget} annotation of the field.
          */
-        protected AnnotationModifier getSamplingModeWidgetModifier(final WidgetGroupModifier group) {
+        protected Modification.AnnotationModifier
+            getSamplingModeWidgetModifier(final Modification.WidgetGroupModifier group) {
             return group.find(SamplingStrategyRef.class).modifyAnnotation(Widget.class);
         }
 
@@ -427,12 +432,13 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
          * @param group to find reference in.
          * @return a modifier for the {@link Widget} annotation of the field.
          */
-        protected AnnotationModifier getClassColumnWidgetModifier(final WidgetGroupModifier group) {
+        protected Modification.AnnotationModifier
+            getClassColumnWidgetModifier(final Modification.WidgetGroupModifier group) {
             return group.find(ClassColumnRef.class).modifyAnnotation(Widget.class);
         }
     }
 
-    static final class PartitioningModeMigration implements NodeSettingsMigration<CountMode> {
+    static final class PartitioningModeMigration implements NodeParametersMigration<CountMode> {
 
         private static final String KEY = "method";
 
@@ -458,7 +464,7 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
         }
     }
 
-    static final class SamplingModeMigration implements NodeSettingsMigration<SamplingMode> {
+    static final class SamplingModeMigration implements NodeParametersMigration<SamplingMode> {
 
         private static final String METHOD_KEY = "samplingMethod";
 
@@ -487,7 +493,7 @@ public abstract class AbstractDBSamplingNodeSettings implements DefaultNodeSetti
         }
     }
 
-    static final class SeedMigration implements NodeSettingsMigration<Optional<Long>> {
+    static final class SeedMigration implements NodeParametersMigration<Optional<Long>> {
 
         private static final String KEY = "seedingValue";
 

@@ -17,4 +17,8 @@ xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
             Additional DB Connections to close.
         </dynInPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

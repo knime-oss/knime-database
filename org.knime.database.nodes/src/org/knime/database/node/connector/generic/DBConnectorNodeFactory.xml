@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="db_jdbc_connector.png" type="Source"
-xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
     <name>DB Connector</name>
     <shortDescription>
         Create a database connection to any JDBC database.
@@ -76,7 +76,10 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
              </description>
-             <option name=""></option>
+             <option name="JDBC Parameters">
+                For more information about the supported driver properties see the documentation of the selected 
+                database.
+             </option>
         </tab>
         <tab name="Advanced">
             <description>
@@ -84,7 +87,10 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 advanced SQL dialect settings or logging options. The available properties depend on the selected
                 database type and driver.
             </description>
-            <option name=""></option>
+            <option name="Advanced Parameters">
+                For more information about the supported parameters see the 
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab">KNIME Database Extension Guide.</a>
+            </option>
         </tab>
         <tab name="Input Type Mapping">
             <description>
@@ -115,4 +121,8 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <ports>
         <outPort index="0" name="DB Connection">DB Connection to the database.</outPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

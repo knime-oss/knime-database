@@ -67,6 +67,7 @@ public class DBDataSpecExtractorNodeFactory extends WebUINodeFactory<DBDataSpecE
         .modelSettingsClass(DBDataSpecExtractorNodeSettings.class)//
         .addInputPort("DB Data", DBDataPortObject.TYPE, "DB Data with the database query to extract.")//
         .addOutputTable("DB Data Specification", "The DB data specification from the input DB Data port.")//
+        .keywords("database", "db")
         .build();
 
     /**

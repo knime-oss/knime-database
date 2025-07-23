@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="./db_reader.png" type="Source"
-xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
     <name>DB Reader</name>
     <shortDescription>
         Executes the input query in the database and retrieves the result into a KNIME data table.
@@ -23,5 +23,9 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
         <inPort index="0" name="DB Data">DB Data connection with the query to execute.</inPort>
         <outPort index="0" name="KNIME data table">KNIME data table with the result form the database query.</outPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>
 

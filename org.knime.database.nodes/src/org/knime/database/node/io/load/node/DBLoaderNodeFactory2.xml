@@ -65,4 +65,8 @@
             Input DB Connection that can be changed to DB Data referencing the selected database table.
         </outPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <knimeNode icon="db_pivot-icon.png" type="Manipulator"
-xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
     <name>DB Pivot</name>
     <shortDescription>
         The Database Pivot node allows to pivot and group the input DB Data table by the selected columns for pivoting 
@@ -80,4 +80,8 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
         <inPort index="0" name="DB Data">DB Data to apply pivoting.</inPort>
         <outPort index="0" name="Pivoted DB Data">DB Data with pivoted rows.</outPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

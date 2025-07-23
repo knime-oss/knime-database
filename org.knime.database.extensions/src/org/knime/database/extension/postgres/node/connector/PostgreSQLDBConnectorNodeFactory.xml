@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode type="Source" icon="postgresql_connector.png"
-xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
     <name>PostgreSQL Connector</name>
     <shortDescription>Create a database connection to PostgreSQL.</shortDescription>
     <fullDescription>
@@ -71,17 +71,21 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
              <description>
                 This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
-                For more information about the supported driver properties see the 
-                    <a href="https://jdbc.postgresql.org/documentation/head/connect.html">PostgreSQL documentation</a>.
              </description>
-             <option name=""></option>
+             <option name="JDBC Parameters">
+                For more information about the supported driver properties see the 
+                <a href="https://jdbc.postgresql.org/documentation/head/connect.html">PostgreSQL documentation</a>.
+             </option>
         </tab>
         <tab name="Advanced">
             <description>
                 This tab allows you to define KNIME framework properties such as connection handling,
                 advanced SQL dialect settings or logging options.
             </description>
-            <option name=""></option>
+            <option name="Advanced Parameters">
+                For more information about the supported parameters see the 
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab">KNIME Database Extension Guide.</a>
+            </option>
         </tab>
         <tab name="Input Type Mapping">
             <description>
@@ -112,4 +116,8 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <ports>
         <outPort index="0" name="DB Connection">PostgreSQL DB Connection.</outPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

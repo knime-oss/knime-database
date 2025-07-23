@@ -181,4 +181,8 @@
         </dynInPort>
         <outPort index="0" name="DB Connection">Microsoft SQL Server DB Connection.</outPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

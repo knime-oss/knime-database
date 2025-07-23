@@ -98,6 +98,6 @@ public class DBQueryExtractorNodeFactory extends WebUINodeFactory<DBQueryExtract
             DBDataPortObject.TYPE, //
             "The database query as a string cell in a table with 1 row and 1 column." //
         ) //
-        .keywords("database", "filter", "column", "exclude", "include", "table") //
+        .keywords("database", "filter", "column", "exclude", "include", "table", "sql") //
         .build();
 }

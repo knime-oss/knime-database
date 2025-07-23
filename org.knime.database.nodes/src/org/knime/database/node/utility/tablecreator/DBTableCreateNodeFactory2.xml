@@ -161,4 +161,8 @@
             The unaltered input KNIME data table to be used in subsequent nodes.
         </dynOutPort>
     </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
 </knimeNode>

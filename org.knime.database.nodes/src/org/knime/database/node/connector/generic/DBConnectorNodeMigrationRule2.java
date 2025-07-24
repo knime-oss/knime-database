@@ -156,8 +156,8 @@ public final class DBConnectorNodeMigrationRule2
     }
 
     @Override
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree,
-        final NodeSettingsRO tree) throws InvalidSettingsException {
+    protected void migrateFlowVariables(final NodeSettingsRO tree, final NodeSettingsWO variablesTree)
+        throws InvalidSettingsException {
         if (tree.containsKey(SESSION_INFO_KEY)) {
             final var session = tree.getNodeSettings(SESSION_INFO_KEY);
             if (session.containsKey(DB_TYPE_OLD_KEY)) {

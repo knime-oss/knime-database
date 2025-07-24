@@ -66,7 +66,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.util.Pair;
 import org.knime.core.util.proxy.URLConnectionFactory;
-import org.knime.node.parameters.NodeParameters;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSelection;
 import org.knime.database.DBType;
@@ -91,6 +90,7 @@ import org.knime.database.util.DerivableProperties.Value;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.connections.FSLocation;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationRule;
@@ -218,7 +218,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
 
             migrateOutputMapping(newSettings, origModelSettings, mappingService);
 
-            migrateFlowVariables(origVariableSettings, variablesTree);
+            migrateFlowVariables(toVariableTree(origVariableSettings), variablesTree);
 
         } catch (IllegalArgumentException ex) {
             throw new MigrationException("Cannot migrate settings", ex);
@@ -267,30 +267,13 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
         Map<String, ? extends Serializable> attributes);
 
     /**
-     * @param origVariableSettings
-     * @param variablesTree
-     * @throws InvalidSettingsException
-     */
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree)
-        throws InvalidSettingsException {
-        NodeSettingsRO tree;
-        if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
-            tree = origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
-        } else {
-            tree = origVariableSettings;
-        }
-        migrateFlowVariables(origVariableSettings, variablesTree, tree);
-    }
-
-    /**
-     * @param origVariableSettings
-     * @param variablesTree
      * @param origVariableTree
+     * @param variablesTree
      * @throws InvalidSettingsException
      * @since 5.6
      */
-    protected abstract void migrateFlowVariables(NodeSettingsRO origVariableSettings, NodeSettingsWO variablesTree,
-        NodeSettingsRO origVariableTree) throws InvalidSettingsException;
+    protected abstract void migrateFlowVariables(NodeSettingsRO origVariableTree, NodeSettingsWO variablesTree)
+        throws InvalidSettingsException;
 
     /**
      * @param newSettings
@@ -490,6 +473,15 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
         final String variableName) {
         NodeSettingsMigrationVariablesUtilities
             .addFlowVariable(settings.addConfig(Integer.toString(index)).addConfig("file"), "path", variableName);
+    }
+
+    private static NodeSettingsRO toVariableTree(final NodeSettingsRO origVariableSettings)
+        throws InvalidSettingsException {
+        if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
+            return origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
+        } else {
+            return origVariableSettings;
+        }
     }
 
 }

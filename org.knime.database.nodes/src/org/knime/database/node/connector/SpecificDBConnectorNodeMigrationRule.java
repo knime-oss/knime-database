@@ -92,8 +92,8 @@ public abstract class SpecificDBConnectorNodeMigrationRule<T1 extends SpecificDB
     }
 
     @Override
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree,
-        final NodeSettingsRO tree) throws InvalidSettingsException {
+    protected void migrateFlowVariables(final NodeSettingsRO tree, final NodeSettingsWO variablesTree)
+        throws InvalidSettingsException {
         if (tree.containsKey(SESSION_INFO_KEY)) {
             final var session = tree.getNodeSettings(SESSION_INFO_KEY);
             if (session.containsKey(DB_DIALECT_OLD_KEY)) {

@@ -125,9 +125,9 @@ public class MSSQLDBConnectorNodeMigrationRule2
     }
 
     @Override
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree,
-        final NodeSettingsRO tree) throws InvalidSettingsException {
-        super.migrateFlowVariables(origVariableSettings, variablesTree, tree);
+    protected void migrateFlowVariables(final NodeSettingsRO tree, final NodeSettingsWO variablesTree)
+        throws InvalidSettingsException {
+        super.migrateFlowVariables(tree, variablesTree);
         if (tree.containsKey(CONNECTION_KEY)) {
             final var connection = tree.getNodeSettings(CONNECTION_KEY);
             if (connection.containsKey(CONNECTION_HOST_KEY)) {

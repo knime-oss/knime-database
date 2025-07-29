@@ -109,6 +109,7 @@
         <module name="ParameterNumber">
             <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Method parameter list"/>
             <property name="tokens" value="METHOD_DEF"/>
+            <property name="max" value="8"/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="format" value="[^\x00-\x7F]"/>

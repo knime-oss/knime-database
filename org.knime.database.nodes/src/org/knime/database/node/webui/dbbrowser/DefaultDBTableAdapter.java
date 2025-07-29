@@ -94,7 +94,7 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
         return new ExecutionMonitor();
     }
 
-    DefaultDBTableAdapter(final Supplier<PortObjectSpec[]> inputPortSpecSupplier) {
+    protected DefaultDBTableAdapter(final Supplier<PortObjectSpec[]> inputPortSpecSupplier) {
         super(inputPortSpecSupplier);
     }
 

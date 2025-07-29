@@ -46,14 +46,18 @@
  * History
  *   Jun 26, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-package org.knime.database.node.component.typemapping;
+package org.knime.database.node.webui.typemapping;
 
+import org.apache.commons.lang3.StringUtils;
+import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
-import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByNameOutputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.node.parameters.persistence.NodeParametersPersistor;
 
 /**
@@ -87,14 +91,14 @@ public final class DBTypeMappingPersistorUtils {
 
     private static final String PRODUCER_KEY = "production_path_producer";
 
-    private static final String CONVERTER_KEY = "production_path_converter";
+    private static final String PRODUCTION_CONVERTER_KEY = "production_path_converter";
 
     /**
      * @param settings
      * @return an array of loaded (by name) input mappings from the settings.
      * @throws InvalidSettingsException
      */
-    public static ByNameInputMappingSettings[] loadByNameSettings(final NodeSettingsRO settings)
+    public static ByNameInputMappingSettings[] loadByNameInputSettings(final NodeSettingsRO settings)
         throws InvalidSettingsException {
         final var inputMapping = settings.getConfig(INPUT_MAPPING_KEY);
         if (inputMapping.containsKey(NAME_KEY)) {
@@ -107,7 +111,7 @@ public final class DBTypeMappingPersistorUtils {
                     inputNameRules[i] = new ByNameInputMappingSettings(
                         rule.getBoolean(REGEX_KEY) ? FilterType.REGEX : FilterType.MANUAL, rule.getString(COL_NAME_KEY),
                         rule.getString(EXTERNAL_TYPE_KEY),
-                        String.format("%s;%s", rule.getString(PRODUCER_KEY), rule.getString(CONVERTER_KEY)));
+                        String.format("%s;%s", rule.getString(PRODUCER_KEY), rule.getString(PRODUCTION_CONVERTER_KEY)));
                 }
             }
             return inputNameRules;
@@ -120,7 +124,7 @@ public final class DBTypeMappingPersistorUtils {
      * @return an array of loaded (by type) input mappings from the settings.
      * @throws InvalidSettingsException
      */
-    public static ByTypeInputMappingSettings[] loadByTypeSettings(final NodeSettingsRO settings)
+    public static ByTypeInputMappingSettings[] loadByTypeInputSettings(final NodeSettingsRO settings)
         throws InvalidSettingsException {
         final var inputMapping = settings.getConfig(INPUT_MAPPING_KEY);
         if (inputMapping.containsKey(TYPE_KEY)) {
@@ -131,7 +135,7 @@ public final class DBTypeMappingPersistorUtils {
                 if (typeConfig.containsKey(key)) {
                     final var rule = typeConfig.getConfig(key);
                     inputTypeRules[i] = new ByTypeInputMappingSettings(rule.getString(EXTERNAL_TYPE_KEY),
-                        String.format("%s;%s", rule.getString(PRODUCER_KEY), rule.getString(CONVERTER_KEY)));
+                        String.format("%s;%s", rule.getString(PRODUCER_KEY), rule.getString(PRODUCTION_CONVERTER_KEY)));
                 }
             }
             return inputTypeRules;
@@ -139,6 +143,67 @@ public final class DBTypeMappingPersistorUtils {
         return new ByTypeInputMappingSettings[0];
     }
 
+    /**
+     * Key of the settings for Knime to External (Output) mapping.
+     */
+    public static final String OUTPUT_MAPPING_KEY = "knime_to_external_mapping";
+
+    private static final String KNIME_TYPE_KEY = "type";
+
+    private static final String CONSUMER_KEY = "consumption_path_consumer";
+
+    private static final String CONSUMPTION_CONVERTER_KEY = "consumption_path_converter";
+
+    /**
+     * @param settings
+     * @return an array of loaded (by name) input mappings from the settings.
+     * @throws InvalidSettingsException
+     */
+    public static ByNameOutputMappingSettings[] loadByNameOutputSettings(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
+        final var inputMapping = settings.getConfig(OUTPUT_MAPPING_KEY);
+        if (inputMapping.containsKey(NAME_KEY)) {
+            final var nameConfig = inputMapping.getConfig(NAME_KEY);
+            final var inputNameRules = new ByNameOutputMappingSettings[nameConfig.getChildCount()];
+            for (int i = 0; i < inputNameRules.length; i++) {
+                final var key = String.format(NAME_RULE_TEMPLATE, i);
+                if (nameConfig.containsKey(key)) {
+                    final var rule = nameConfig.getConfig(key);
+                    inputNameRules[i] = new ByNameOutputMappingSettings(
+                        rule.getBoolean(REGEX_KEY) ? FilterType.REGEX : FilterType.MANUAL, rule.getString(COL_NAME_KEY),
+                        DataType.load(rule.getConfig(KNIME_TYPE_KEY)), String.format("%s;%s",
+                            rule.getString(CONSUMPTION_CONVERTER_KEY), rule.getString(CONSUMER_KEY)));
+                }
+            }
+            return inputNameRules;
+        }
+        return new ByNameOutputMappingSettings[0];
+    }
+
+    /**
+     * @param settings
+     * @return an array of loaded (by type) input mappings from the settings.
+     * @throws InvalidSettingsException
+     */
+    public static ByTypeOutputMappingSettings[] loadByTypeOutputSettings(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
+        final var inputMapping = settings.getConfig(OUTPUT_MAPPING_KEY);
+        if (inputMapping.containsKey(TYPE_KEY)) {
+            final var typeConfig = inputMapping.getConfig(TYPE_KEY);
+            final var inputTypeRules = new ByTypeOutputMappingSettings[typeConfig.getChildCount()];
+            for (int i = 0; i < inputTypeRules.length; i++) {
+                final var key = String.format(TYPE_RULE_TEMPLATE, i);
+                if (typeConfig.containsKey(key)) {
+                    final var rule = typeConfig.getConfig(key);
+                    inputTypeRules[i] =
+                        new ByTypeOutputMappingSettings(DataType.load(rule.getConfig(KNIME_TYPE_KEY)), String
+                            .format("%s;%s", rule.getString(CONSUMPTION_CONVERTER_KEY), rule.getString(CONSUMER_KEY)));
+                }
+            }
+            return inputTypeRules;
+        }
+        return new ByTypeOutputMappingSettings[0];
+    }
 
     abstract static class PathPersistor implements NodeParametersPersistor<String> {
 
@@ -153,8 +218,11 @@ public final class DBTypeMappingPersistorUtils {
 
         @Override
         public String load(final NodeSettingsRO settings) throws InvalidSettingsException {
-            final var from = settings.getString(m_fromKey);
-            final var to = settings.getString(m_toKey);
+            final var from = settings.getString(m_fromKey, "");
+            final var to = settings.getString(m_toKey, "");
+            if (StringUtils.isBlank(from) && StringUtils.isBlank(to)) {
+                return "";
+            }
             return String.format("%s;%s", from, to);
         }
 

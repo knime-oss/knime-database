@@ -46,7 +46,7 @@
  * History
  *   Jun 25, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-package org.knime.database.node.component.typemapping;
+package org.knime.database.node.webui.typemapping;
 
 import java.sql.SQLType;
 import java.util.Arrays;
@@ -59,15 +59,15 @@ import java.util.stream.Stream;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.component.typemapping.DBTypeMappingPersistorUtils.ProductionPathPersistor;
-import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
-import org.knime.database.node.component.typemapping.DBTypeMappingUtils.ToKnimeTypeChoicesProvider;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.ProductionPathPersistor;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.ToKnimeTypeChoicesProvider;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.WidgetGroup;
 import org.knime.node.parameters.persistence.Persistable;
@@ -92,8 +92,6 @@ public final class DBInputTypeMapping {
     private DBInputTypeMapping() {
         // Utility class
     }
-
-
 
     /**
      *
@@ -180,21 +178,22 @@ public final class DBInputTypeMapping {
             this.m_toColType = toColType;
         }
 
-        @Widget(title = "Column selection type", description = "") //TODO add description
+        @Widget(title = "Column selection type",
+            description = "The option allows you to select how the column is matched.")
         @ValueSwitchWidget
         FilterType m_filterType = FilterType.MANUAL;
 
-        @Widget(title = "Column name", description = "") //TODO add description
+        @Widget(title = "Column name", description = "The name or regex expression.")
         @TextInputWidget
         @ValueReference(FromColRef.class)
         String m_fromColName = "";
 
-        @Widget(title = "Database type", description = "") //TODO add description
+        @Widget(title = "Database type", description = "SQL type to map from.")
         @Modification.WidgetReference(FromColTypeRef.class)
         @ValueReference(FromColTypeRef.class)
         String m_fromColType;
 
-        @Widget(title = "Mapping to", description = "") //TODO add description
+        @Widget(title = "Mapping to", description = "Datatype to map to.")
         @Modification.WidgetReference(ToColTypeRef.class)
         @Persistor(ProductionPathPersistor.class)
         String m_toColType;
@@ -331,12 +330,12 @@ public final class DBInputTypeMapping {
             this.m_toType = toType;
         }
 
-        @Widget(title = "From type", description = "") //TODO add description
+        @Widget(title = "From type", description = "SQL type to map from.")
         @ValueReference(FromColTypeRef.class)
         @Modification.WidgetReference(FromColTypeRef.class)
         String m_fromType;
 
-        @Widget(title = "To type", description = "") //TODO add description
+        @Widget(title = "To type", description = "Datatype to map to.")
         @Persistor(ProductionPathPersistor.class)
         @Modification.WidgetReference(ToColTypeRef.class)
         String m_toType;

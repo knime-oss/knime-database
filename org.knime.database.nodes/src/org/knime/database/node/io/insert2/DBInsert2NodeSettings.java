@@ -42,56 +42,42 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jun 16, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
+package org.knime.database.node.io.insert2;
 
-package org.knime.database.node.io.insert;
-
-import java.sql.SQLType;
-
-import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.agent.writer.InputData;
-import org.knime.database.agent.writer.InsertParameters;
-import org.knime.database.agent.writer.UIParameters;
-import org.knime.database.agent.writer.dml.DMLResult;
-import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.model.DBTable;
-import org.knime.database.node.io.DBManipulationConfig;
-import org.knime.database.node.io.DBManipulationNodeModel;
-import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.database.node.io.DBManipulation2NodeSettings;
+import org.knime.database.node.io.DBManipulation2NodeSettings.ManipulationDBTableAdapter;
+import org.knime.database.node.io.insert2.DBInsert2NodeSettings.DBInsertModification;
+import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
 
 /**
- * Node model class for Database Writer node.
  *
- * @author Tobias Koetter, KNIME
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBInsertNodeModel extends DBManipulationNodeModel<InsertParameters> {
+@SuppressWarnings("restriction")
+@DBTableAdapterProvider(ManipulationDBTableAdapter.class)
+@Modification(DBInsertModification.class)
+final class DBInsert2NodeSettings extends DBManipulation2NodeSettings {
 
-    /**
-     * Constructor for DBInsertNodeModel.
-     *
-     * @param config the {@link DBManipulationConfig} validation, save and load logic
-     * @param statusColumnPrefix represent a prefix for status column's title
-     *
-     */
-    public DBInsertNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
-        super(config, statusColumnPrefix);
+    private static final boolean ALLOW_SET = true;
+
+    private static final boolean ALLOW_WHERE = false;
+
+    DBInsert2NodeSettings() {
+        super(ALLOW_SET, ALLOW_WHERE, "Insert Status", "Insert Error");
+        this.m_setDataColumns = (new ColumnFilter()).withIncludeUnknownColumns();
     }
 
-    @Override
-    protected InsertParameters createParameters(final UIParameters uiParameters, final InputData inputData,
-        final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
-        return statusListener == null // Forced line break.
-            ? new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal)
-            : new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal, statusListener);
-    }
+    static final class DBInsertModification extends DBManipulationModification {
 
-    @Override
-    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
-        final InsertParameters params, final DBTable table) throws Exception {
-        return writer.insert(exec, table, params);
-    }
+        protected DBInsertModification() {
+            super(ALLOW_SET, ALLOW_WHERE);
+        }
 
+    }
 }

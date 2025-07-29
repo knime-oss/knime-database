@@ -74,20 +74,13 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.Attribute.InvalidValueAction;
 import org.knime.database.attribute.EditableAttribute;
 import org.knime.database.connection.DBConnectionManagerAttributes;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.component.typemapping.DBTypeMappingPersistorUtils;
-import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter.PropertyType;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
-import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByNameOutputMappingSettings;
-import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByTypeOutputMappingSettings;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.Value;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.connections.FSLocation;
 import org.knime.node.parameters.NodeParameters;
@@ -212,11 +205,9 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
 
             migrateAdditionalSettings(newSettings, settings, dbType.get(), attributes);
 
-            final var mappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
+            migrateInputMapping(newSettings, origModelSettings);
 
-            migrateInputMapping(newSettings, origModelSettings, mappingService);
-
-            migrateOutputMapping(newSettings, origModelSettings, mappingService);
+            migrateOutputMapping(newSettings, origModelSettings);
 
             migrateFlowVariables(toVariableTree(origVariableSettings), variablesTree);
 
@@ -278,20 +269,20 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
     /**
      * @param newSettings
      * @param origModelSettings
-     * @param mappingService
      * @throws InvalidSettingsException
+     * @since 5.6
      */
-    protected abstract void migrateOutputMapping(T1 newSettings, NodeSettingsRO origModelSettings,
-        DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException;
+    protected abstract void migrateOutputMapping(T1 newSettings, NodeSettingsRO origModelSettings)
+        throws InvalidSettingsException;
 
     /**
      * @param newSettings
      * @param origModelSettings
-     * @param mappingService
      * @throws InvalidSettingsException
+     * @since 5.6
      */
-    protected abstract void migrateInputMapping(T1 newSettings, NodeSettingsRO origModelSettings,
-        DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException;
+    protected abstract void migrateInputMapping(T1 newSettings, NodeSettingsRO origModelSettings)
+        throws InvalidSettingsException;
 
     private static boolean containsMappingOverride(final NodeSettingsRO variableSettings)
         throws InvalidSettingsException {
@@ -409,42 +400,27 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
 
     /**
      * @param origModelSettings
-     * @param mappingService
      * @return the migrated input mapping
      * @throws InvalidSettingsException
+     * @since 5.6
      */
-    protected static DBConnectorNodeInputMapping getInputMapping(final NodeSettingsRO origModelSettings,
-        final DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException {
-        final var inputNameRules = DBTypeMappingPersistorUtils.loadByNameSettings(origModelSettings);
-        final var inputTypeRules = DBTypeMappingPersistorUtils.loadByTypeSettings(origModelSettings);
+    protected static DBConnectorNodeInputMapping getInputMapping(final NodeSettingsRO origModelSettings)
+        throws InvalidSettingsException {
+        final var inputNameRules = DBTypeMappingPersistorUtils.loadByNameInputSettings(origModelSettings);
+        final var inputTypeRules = DBTypeMappingPersistorUtils.loadByTypeInputSettings(origModelSettings);
         return new DBConnectorNodeInputMapping(inputNameRules, inputTypeRules);
     }
 
     /**
      * @param origModelSettings
-     * @param mappingService
      * @return the migrated output mapping
      * @throws InvalidSettingsException
+     * @since 5.6
      */
-    protected static DBConnectorNodeOutputMapping getOutputMapping(final NodeSettingsRO origModelSettings,
-        final DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException {
-        final var outputMapping =
-            new SettingsModelDatabaseDataTypeMapping(KNIME_MAPPING_KEY, DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        outputMapping.loadSettingsFrom(origModelSettings);
-
-        final var outputMappingConfig = outputMapping.getDataTypeMappingConfiguration(mappingService);
-        final var outputNameRules = outputMappingConfig.getNameRules().stream()
-            .map(rule -> new ByNameOutputMappingSettings(rule.isRegex() ? FilterType.REGEX : FilterType.MANUAL, //
-                rule.getColumnName(), //
-                rule.getKnimeType(),
-                String.format("%s;%s", rule.getConsumptionPath().getConverterFactory().getIdentifier(),
-                    rule.getConsumptionPath().getConsumerFactory().getIdentifier())))
-            .toArray(ByNameOutputMappingSettings[]::new);
-        final var outputTypeRules = outputMappingConfig.getTypeRules().stream()
-            .map(rule -> new ByTypeOutputMappingSettings(rule.getKnimeType(),
-                String.format("%s;%s", rule.getConsumptionPath().getConverterFactory().getIdentifier(),
-                    rule.getConsumptionPath().getConsumerFactory().getIdentifier())))
-            .toArray(ByTypeOutputMappingSettings[]::new);
+    protected static DBConnectorNodeOutputMapping getOutputMapping(final NodeSettingsRO origModelSettings)
+        throws InvalidSettingsException {
+        final var outputNameRules = DBTypeMappingPersistorUtils.loadByNameOutputSettings(origModelSettings);
+        final var outputTypeRules = DBTypeMappingPersistorUtils.loadByTypeOutputSettings(origModelSettings);
         return new DBConnectorNodeOutputMapping(outputNameRules, outputTypeRules);
     }
 

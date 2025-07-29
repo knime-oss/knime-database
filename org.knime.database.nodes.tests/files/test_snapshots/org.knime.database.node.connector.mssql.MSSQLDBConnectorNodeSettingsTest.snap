@@ -17,8 +17,8 @@
       "additionalSettings" : {
         "attributes" : {
           "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-          "knime-db-connection-metadata-query-flatten" : false,
           "knime-db-capability-multi-dbs" : false,
+          "knime-db-connection-metadata-query-flatten" : false,
           "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
         }
       },
@@ -50,8 +50,8 @@
             "default" : {
               "attributes" : {
                 "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-                "knime-db-capability-multi-dbs" : false,
                 "knime-db-connection-metadata-query-flatten" : false,
+                "knime-db-capability-multi-dbs" : false,
                 "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
               }
             }
@@ -157,20 +157,24 @@
                         "title" : "Regex"
                       } ],
                       "title" : "Column selection type",
+                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
                       "default" : "MANUAL"
                     },
                     "fromColName" : {
                       "type" : "string",
                       "title" : "Column name",
+                      "description" : "The name or regex expression.",
                       "default" : ""
                     },
                     "fromColType" : {
                       "type" : "string",
-                      "title" : "Database type"
+                      "title" : "Database type",
+                      "description" : "SQL type to map from."
                     },
                     "toColType" : {
                       "type" : "string",
-                      "title" : "Mapping to"
+                      "title" : "Mapping to",
+                      "description" : "Datatype to map to."
                     }
                   }
                 },
@@ -185,11 +189,13 @@
                   "properties" : {
                     "fromType" : {
                       "type" : "string",
-                      "title" : "From type"
+                      "title" : "From type",
+                      "description" : "SQL type to map from."
                     },
                     "toType" : {
                       "type" : "string",
-                      "title" : "To type"
+                      "title" : "To type",
+                      "description" : "Datatype to map to."
                     }
                   }
                 },
@@ -324,20 +330,24 @@
                         "title" : "Regex"
                       } ],
                       "title" : "Column selection type",
+                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
                       "default" : "MANUAL"
                     },
                     "fromColName" : {
                       "type" : "string",
                       "title" : "Column name",
+                      "description" : "The name or regex expression.",
                       "default" : ""
                     },
                     "fromColType" : {
                       "type" : "string",
-                      "title" : "Source type"
+                      "title" : "Source type",
+                      "description" : "Datatype to map from."
                     },
                     "toColType" : {
                       "type" : "string",
-                      "title" : "Mapping to"
+                      "title" : "Mapping to",
+                      "description" : "SQL type to map to."
                     }
                   }
                 },
@@ -352,11 +362,13 @@
                   "properties" : {
                     "fromType" : {
                       "type" : "string",
-                      "title" : "From type"
+                      "title" : "From type",
+                      "description" : "Datatype to map from."
                     },
                     "toType" : {
                       "type" : "string",
-                      "title" : "To type"
+                      "title" : "To type",
+                      "description" : "SQL type to map to."
                     }
                   }
                 },
@@ -436,18 +448,18 @@
         "options" : {
           "validation" : {
             "max" : {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             },
             "min" : {
-              "errorMessage" : "The value must be at least 1.",
               "parameters" : {
                 "min" : 1.0,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least 1."
             }
           }
         }
@@ -469,8 +481,8 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/authentication/properties/credentials",
         "options" : {
-          "passwordLabel" : "Password",
           "usernameLabel" : "Username",
+          "passwordLabel" : "Password",
           "format" : "credentials"
         },
         "providedOptions" : [ "hasPassword", "hasUsername" ],
@@ -540,8 +552,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "hasUsername" : false,
               "passwordLabel" : "Password",
+              "hasUsername" : false,
               "format" : "credentials"
             },
             "rule" : {

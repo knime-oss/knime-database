@@ -118,7 +118,7 @@
         <filter id="336695337">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+                <message_argument value="migrateInputMapping(T1, NodeSettingsRO)"/>
             </message_arguments>
         </filter>
         <filter id="336695337">
@@ -130,13 +130,25 @@
         <filter id="336695337">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO)"/>
             </message_arguments>
         </filter>
         <filter id="338792546">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
                 <message_argument value="createNewSettings()"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="getInputMapping(NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="getOutputMapping(NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
             </message_arguments>
         </filter>
         <filter id="338792546">
@@ -193,17 +205,7 @@
         </filter>
         <filter id="1143996420">
             <message_arguments>
-                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-        <filter id="1143996420">
-            <message_arguments>
                 <message_argument value="migrateJDBCParameters(T1, T2, NodeSettingsWO, Map&lt;String,? extends Serializable&gt;)"/>
-            </message_arguments>
-        </filter>
-        <filter id="1143996420">
-            <message_arguments>
-                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
             </message_arguments>
         </filter>
     </resource>
@@ -417,11 +419,6 @@
             <message_arguments>
                 <message_argument value="org.knime.database.node.util.AllDBColumnsProvider"/>
                 <message_argument value="columnChoices(DefaultNodeSettings.DefaultNodeSettingsContext)"/>
-            </message_arguments>
-        </filter>
-        <filter id="1143996420">
-            <message_arguments>
-                <message_argument value="columnChoices(NodeParametersInput)"/>
             </message_arguments>
         </filter>
     </resource>

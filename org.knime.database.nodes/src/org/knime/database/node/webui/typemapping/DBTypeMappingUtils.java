@@ -46,7 +46,7 @@
  * History
  *   Jun 25, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-package org.knime.database.node.component.typemapping;
+package org.knime.database.node.webui.typemapping;
 
 import java.sql.SQLType;
 import java.util.List;
@@ -93,6 +93,7 @@ public final class DBTypeMappingUtils {
 
     abstract static class ToTypeChoicesProvider<T1, T2 extends ParameterReference<T1>>
         implements StringChoicesProvider {
+
         ToTypeChoicesProvider(final Class<T2> ref) {
             this.m_ref = ref;
         }
@@ -147,10 +148,13 @@ public final class DBTypeMappingUtils {
         }
     }
 
-    abstract static class ToDBTypeChoicesProvider<T extends ParameterReference<DataType>>
+    public abstract static class ToDBTypeChoicesProvider<T extends ParameterReference<DataType>>
         extends ToTypeChoicesProvider<DataType, T> {
 
-        ToDBTypeChoicesProvider(final Class<T> ref) {
+        /**
+         * @param ref {@link ParameterReference} class for the From type field.
+         */
+        protected ToDBTypeChoicesProvider(final Class<T> ref) {
             super(ref);
         }
 

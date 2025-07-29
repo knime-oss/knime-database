@@ -46,54 +46,54 @@
 
 package org.knime.database.node.io.insert;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import java.sql.SQLType;
+
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InputData;
+import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.UIParameters;
+import org.knime.database.agent.writer.dml.DMLResult;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.model.DBTable;
 import org.knime.database.node.io.DBManipulationConfig;
-import org.knime.database.node.io.DBManipulationNodeDialog;
+import org.knime.database.node.io.DBManipulationNodeModel;
+import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
- * Factory class for the Database Writer node.
+ * Node model class for Database Writer node.
+ * @deprecated
  *
- * @author Tobias Koetter
+ * @author Tobias Koetter, KNIME
  */
-public class DBInsertNodeFactory extends NodeFactory<DBInsertNodeModel> {
+@Deprecated
+public class DBInsertNodeModel extends DBManipulationNodeModel<InsertParameters> {
 
-    private static final String TYPE = "Insert";
-
-    private static final boolean CONTAINS_SET_COLUMNS = true;
-
-    private static final boolean CONTAINS_WHERE_COLUMNS = false;
-
-    private static final boolean ENABLE_SET_COLUMNS_ENFORCE_INCLUSION = false;
-
-    private static DBManipulationConfig createConfig() {
-        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS,
-            ENABLE_SET_COLUMNS_ENFORCE_INCLUSION);
+    /**
+     * Constructor for DBInsertNodeModel.
+     *
+     * @param config the {@link DBManipulationConfig} validation, save and load logic
+     * @param statusColumnPrefix represent a prefix for status column's title
+     *
+     */
+    public DBInsertNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
+        super(config, statusColumnPrefix);
     }
 
     @Override
-    public DBInsertNodeModel createNodeModel() {
-        return new DBInsertNodeModel(createConfig(), TYPE);
+    protected InsertParameters createParameters(final UIParameters uiParameters, final InputData inputData,
+        final String[] setColumns, final String[] whereColumns,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
+        return statusListener == null // Forced line break.
+            ? new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal)
+            : new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal, statusListener);
     }
 
     @Override
-    public int getNrNodeViews() {
-        return 0;
+    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
+        final InsertParameters params, final DBTable table) throws Exception {
+        return writer.insert(exec, table, params);
     }
 
-    @Override
-    public NodeView<DBInsertNodeModel> createNodeView(final int viewIndex, final DBInsertNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBManipulationNodeDialog(createConfig(), TYPE);
-    }
 }

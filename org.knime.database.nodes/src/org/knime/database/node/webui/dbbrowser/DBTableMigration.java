@@ -42,75 +42,47 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jul 29, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
+package org.knime.database.node.webui.dbbrowser;
 
-package org.knime.database.node.connector.tablewriter;
+import java.util.List;
 
-import org.knime.core.node.util.ButtonGroupEnumInterface;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
+import org.knime.node.parameters.migration.ConfigMigration;
+import org.knime.node.parameters.migration.NodeParametersMigration;
 
 /**
+ * Default migration for Table Selection.
  *
- * Enum to store what to do if the configured tablee already exist in DB.
- *
- * @author Gal_Rubinstein
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public enum DBConnectorTableWriterExistingTableOption implements ButtonGroupEnumInterface {
+@SuppressWarnings("restriction")
+public class DBTableMigration implements NodeParametersMigration<DBTableSelection> {
 
-        /**
-         * Overwrite option.
-         */
-        OVERWRITE("Overwrite", "Overwrite the table, replacing data"),
-        /**
-         * Append to existing option.
-         */
-        APPEND("Append", "Append the table with new data"),
-        /**
-         * Fail if table exist option.
-         */
-        FAIL("Fail", "Fail execution if table exists");
+    private static final String PARENT_KEY = "dbTable";
 
-    private final String m_label;
+    private static final String TABLE_KEY = "table";
 
-    private final String m_toolTip;
+    private static final String SCHEMA_KEY = "schema";
 
-    /**
-     * Constructor for {@link DBConnectorTableWriterExistingTableOption}.
-     *
-     * @param label label of option.
-     * @param toolTip tooltip for option.
-     */
-    DBConnectorTableWriterExistingTableOption(final String label, final String toolTip) {
-        m_label = label;
-        m_toolTip = toolTip;
+    private static final String DATABASE_KEY = "database";
+
+    private DBTableSelection load(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final var config = settings.getConfig(PARENT_KEY);
+        return new DBTableSelection(config.getString(DATABASE_KEY, ""), config.getString(SCHEMA_KEY),
+            config.getString(TABLE_KEY));
     }
 
     @Override
-    public String getText() {
-        return m_label;
-    }
-
-    @Override
-    public String getActionCommand() {
-        return name();
-    }
-
-    @Override
-    public String getToolTip() {
-        return m_toolTip;
-    }
-
-    @Override
-    public boolean isDefault() {
-        return FAIL.equals(this);
-    }
-
-    /**
-     * Static access to retrieve an enum. member.
-     *
-     * @param name name of enum. member.
-     * @return enum member if found <code>null</code> otherwise.
-     */
-    public static DBConnectorTableWriterExistingTableOption getByName(final String name) {
-        return valueOf(name);
+    public List<ConfigMigration<DBTableSelection>> getConfigMigrations() {
+        return List.of(//
+            ConfigMigration.builder(this::load) //
+                .withDeprecatedConfigPath(PARENT_KEY) //
+                .build());
     }
 }

@@ -137,7 +137,7 @@ void collectCoverageData(String dbName) {
 }
 
 void inMemoryDbTest() {
-  node('maven && java17') {
+  node('maven && java21') {
     try {
       // Run verification
       stage('Testing in memory databases') {
@@ -169,7 +169,7 @@ void inMemoryDbTest() {
 }
 
 def dbTest(Map args = [:]) {
-  node('maven && java17') {
+  node('maven && java21') {
     def sidecars = dockerTools.createSideCarFactory()
 
     try {

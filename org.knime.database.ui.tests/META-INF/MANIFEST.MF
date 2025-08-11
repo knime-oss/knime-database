@@ -12,5 +12,5 @@ Require-Bundle: org.knime.testing;bundle-version="[5.6.0,6.0.0)",
   org.hamcrest.library;bundle-version="[2.2.0,3.0.0)",
   org.mockito.mockito-core;bundle-version="1.10.19",
   org.objenesis;bundle-version="2.1.0"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: org.knime.database.ui.tests

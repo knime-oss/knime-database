@@ -271,7 +271,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
             final var mappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
             final var existingTypes =
                 Arrays.stream(this.m_byTypeOutputSettings.get()).map(setting -> setting.getFromType())
-                    .filter(type -> !type.equals(this.m_fromType.get())).collect(Collectors.toSet());
+                    .filter(type -> type != null && !type.equals(this.m_fromType.get())).collect(Collectors.toSet());
             return getDataTypes(mappingService).filter(t -> !existingTypes.contains(t))
                 .sorted((t1, t2) -> t1.getIdentifier().compareTo(t2.getIdentifier())).toList();
         }

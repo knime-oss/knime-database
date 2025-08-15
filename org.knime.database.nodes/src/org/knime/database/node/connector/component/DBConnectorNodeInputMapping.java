@@ -53,21 +53,21 @@ import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.NullStringProvider;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
-import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
-import org.knime.database.node.webui.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.AbstractByNameToColChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.ByNameInputMappingModification;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.AbstractByTypeToColChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.ByTypeInputMappingModification;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.DynamicSQLTypeChoicesProvider;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.WidgetGroup;
 import org.knime.node.parameters.array.ArrayWidget;
@@ -108,6 +108,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
     /**
      * @param byName array of byName rules
      * @param byType array of byType rules
+     * @since 5.6
      */
     public DBConnectorNodeInputMapping(final ByNameInputMappingSettings[] byName,
         final ByTypeInputMappingSettings[] byType) {
@@ -247,6 +248,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
     /**
      * @return the byNameSettings
+     * @since 5.6
      */
     public ByNameInputMappingSettings[] getByNameSettings() {
         return m_byNameSettings;
@@ -254,6 +256,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
     /**
      * @return the byTypeSettings
+     * @since 5.6
      */
     public ByTypeInputMappingSettings[] getByTypeSettings() {
         return m_byTypeSettings;

@@ -110,12 +110,18 @@ public abstract class SpecificDBConnectorNodeMigrationRule<T1 extends SpecificDB
         }
     }
 
+    /**
+     * @since 5.6
+     */
     @Override
     protected void migrateOutputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings)
         throws InvalidSettingsException {
         newSettings.m_outputMapping = getOutputMapping(origModelSettings);
     }
 
+    /**
+     * @since 5.6
+     */
     @Override
     protected void migrateInputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings)
         throws InvalidSettingsException {

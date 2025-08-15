@@ -81,6 +81,7 @@ import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.updates.StateProvider;
 
 /**
@@ -97,8 +98,8 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
         @Override
         public AdditionalSettings computeState(final NodeParametersInput context)
             throws StateComputationFailureException {
-            return new AdditionalSettings(getAttributes().stream()
-                .collect(Collectors.toMap(Attribute::getId, Attribute::getDefaultValue)));
+            return new AdditionalSettings(
+                getAttributes().stream().collect(Collectors.toMap(Attribute::getId, Attribute::getDefaultValue)));
         }
 
         protected abstract List<Attribute<? extends Serializable>> getAttributes();
@@ -279,6 +280,13 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
         /**
          * Attribute values.
          */
+        @Widget(title = "Additional settings", description = """
+                This tab allows you to define KNIME framework properties such as connection handling, advanced SQL \
+                dialect settings or logging options. The available properties depend on the selected database type \
+                and driver.
+                For more information about the supported parameters see the <a href="https://docs.knime.com/latest/\
+                db_extension_guide/index.html#advanced_tab">KNIME Database Extension Guide.</a>
+                """)
         @DotToDashMapKeyConverter
         @Modification.WidgetReference(AttributesRef.class)
         public Map<String, Object> m_attributes;

@@ -54,7 +54,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeSettings.ConnectorModification;
@@ -92,6 +91,15 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
             return MSAccessDBDriverChoicesProvider.class;
         }
 
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="http://ucanaccess.\
+                    sourceforge.net/site.html">UCanAccess JDBC driver documentation</a>.
+                    """;
+        }
     }
 
     static final class MSAccessDBDialectChoicesProvider extends DBDialectChoicesProvider {
@@ -120,7 +128,7 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
     @Modification(ChangeAvailableAuthenticationModification.class)
     AuthenticationSettings m_authentication = new AuthenticationSettings(AuthenticationType.NONE, new Credentials());
 
-    static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
+    static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override
         protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
             return AvailableAuthenticationTypesProvider.class;

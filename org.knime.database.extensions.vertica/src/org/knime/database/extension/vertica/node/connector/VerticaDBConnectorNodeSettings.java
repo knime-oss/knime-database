@@ -53,7 +53,6 @@ import java.util.List;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.vertica.Vertica;
 import org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeSettings.ConnectorModification;
@@ -91,6 +90,17 @@ public final class VerticaDBConnectorNodeSettings extends UnauthenticatedServerD
         @Override
         protected Class<? extends DBDriverChoicesProvider> getDriverProvider() {
             return VerticaDBDriverChoicesProvider.class;
+        }
+
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="https://www.vertica.\
+                    com/docs/latest/HTML/Content/Authoring/ConnectingToVertica/ClientJDBC/JDBCConnectionProperties.\
+                    htm">Vertica documentation</a>.
+                    """;
         }
 
     }
@@ -135,7 +145,7 @@ public final class VerticaDBConnectorNodeSettings extends UnauthenticatedServerD
     AuthenticationSettings m_authentication =
         new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
 
-    static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
+    static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override
         protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
             return AvailableAuthenticationTypesProvider.class;

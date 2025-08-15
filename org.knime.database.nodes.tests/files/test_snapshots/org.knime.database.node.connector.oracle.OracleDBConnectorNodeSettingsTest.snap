@@ -43,6 +43,8 @@
             "properties" : {
               "attributes" : {
                 "type" : "object",
+                "title" : "Additional settings",
+                "description" : "This tab allows you to define KNIME framework properties such as connection handling, advanced SQL dialect settings or logging options. The available properties depend on the selected database type and driver.\nFor more information about the supported parameters see the <a href=\"https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab\">KNIME Database Extension Guide.</a>\n",
                 "default" : { }
               }
             },
@@ -99,7 +101,7 @@
                   "title" : "Kerberos"
                 } ],
                 "title" : "Authentication type",
-                "description" : "The type of the used authentication.\n<ul>\n<li><b>None</b>: No authentication is required.</li>\n<li><b>Username</b>: Username-based authentication. No password required.</li>\n<li><b>Username and Password</b>: Username and password based authentication.</li>\n<li><b>Password</b>: Password based authentication. No username required.</li>\n<li><b>Kerberos</b>: Kerberos ticket based authentication</li>\n</ul>",
+                "description" : "The type of the used authentication. Available options may vary depending on the database type.\n<ul>\n<li><b>None</b>: No authentication is required.</li>\n<li><b>Username</b>: Username-based authentication. No password required.</li>\n<li><b>Username and Password</b>: Username and password based authentication.</li>\n<li><b>Password</b>: Password based authentication. No username required.</li>\n<li><b>Kerberos</b>: Kerberos ticket based authentication</li>\n</ul>",
                 "default" : "NONE"
               }
             },
@@ -309,6 +311,7 @@
               }
             },
             "title" : "JDBC parameters",
+            "description" : "This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a constant, credential user, credential password or KNIME URL.\nFor more information about the supported driver properties see the <a href=\"https://docs.oracle.com/cd/E11882_01/appdev.112/e13995/oracle/jdbc/OracleDriver.html\">Oracle documentation</a>.\n",
             "default" : [ ]
           },
           "outputMapping" : {
@@ -446,18 +449,18 @@
         "options" : {
           "validation" : {
             "max" : {
+              "errorMessage" : "The value must not exceed 2147483647.",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              },
-              "errorMessage" : "The value must not exceed 2147483647."
+              }
             },
             "min" : {
+              "errorMessage" : "The value must be at least 1.",
               "parameters" : {
                 "min" : 1.0,
                 "isExclusive" : false
-              },
-              "errorMessage" : "The value must be at least 1."
+              }
             }
           }
         }
@@ -531,8 +534,8 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "hasPassword" : false,
               "usernameLabel" : "Username",
+              "hasPassword" : false,
               "format" : "credentials"
             },
             "rule" : {
@@ -550,8 +553,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "passwordLabel" : "Password",
               "hasUsername" : false,
+              "passwordLabel" : "Password",
               "format" : "credentials"
             },
             "rule" : {

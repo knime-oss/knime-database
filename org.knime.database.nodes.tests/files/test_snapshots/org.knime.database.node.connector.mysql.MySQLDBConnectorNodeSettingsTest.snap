@@ -40,6 +40,8 @@
             "properties" : {
               "attributes" : {
                 "type" : "object",
+                "title" : "Additional settings",
+                "description" : "This tab allows you to define KNIME framework properties such as connection handling, advanced SQL dialect settings or logging options. The available properties depend on the selected database type and driver.\nFor more information about the supported parameters see the <a href=\"https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab\">KNIME Database Extension Guide.</a>\n",
                 "default" : { }
               }
             },
@@ -272,6 +274,7 @@
               }
             },
             "title" : "JDBC parameters",
+            "description" : "This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a constant, credential user, credential password or KNIME URL.\nFor more information about the supported driver properties see the <a href=\"https://dev.mysql.com/doc/connector-j/5.1/en/connector-j-reference-configuration-properties.html\">MySQL documentation</a>.\n",
             "default" : [ ]
           },
           "outputMapping" : {
@@ -409,18 +412,18 @@
         "options" : {
           "validation" : {
             "max" : {
+              "errorMessage" : "The value must not exceed 2147483647.",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              },
-              "errorMessage" : "The value must not exceed 2147483647."
+              }
             },
             "min" : {
+              "errorMessage" : "The value must be at least 1.",
               "parameters" : {
                 "min" : 1.0,
                 "isExclusive" : false
-              },
-              "errorMessage" : "The value must be at least 1."
+              }
             }
           }
         }
@@ -469,8 +472,8 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "hasPassword" : false,
               "usernameLabel" : "Username",
+              "hasPassword" : false,
               "format" : "credentials"
             },
             "rule" : {
@@ -488,8 +491,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "passwordLabel" : "Password",
               "hasUsername" : false,
+              "passwordLabel" : "Password",
               "format" : "credentials"
             },
             "rule" : {

@@ -37,6 +37,8 @@
             "properties" : {
               "attributes" : {
                 "type" : "object",
+                "title" : "Additional settings",
+                "description" : "This tab allows you to define KNIME framework properties such as connection handling, advanced SQL dialect settings or logging options. The available properties depend on the selected database type and driver.\nFor more information about the supported parameters see the <a href=\"https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab\">KNIME Database Extension Guide.</a>\n",
                 "default" : { }
               }
             },
@@ -247,6 +249,7 @@
               }
             },
             "title" : "JDBC parameters",
+            "description" : "This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a constant, credential user, credential password or KNIME URL.\nFor more information about the supported driver properties see the <a href=\"https://www.sqlite.org/docs.html\">SQLite documentation</a>.\n",
             "default" : [ ]
           },
           "locationType" : {
@@ -390,8 +393,8 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/dbPath",
         "options" : {
-          "placeholder" : "",
           "fileExtensions" : [ "sqlite", "sqlite3", "db", "sdb", "sl" ],
+          "placeholder" : "",
           "format" : "localFileChooser"
         },
         "rule" : {
@@ -451,8 +454,8 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "hasPassword" : false,
               "usernameLabel" : "Username",
+              "hasPassword" : false,
               "format" : "credentials"
             },
             "rule" : {
@@ -470,8 +473,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "passwordLabel" : "Password",
               "hasUsername" : false,
+              "passwordLabel" : "Password",
               "format" : "credentials"
             },
             "rule" : {

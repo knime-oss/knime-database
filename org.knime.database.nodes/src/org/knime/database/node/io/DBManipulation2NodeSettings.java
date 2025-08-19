@@ -173,8 +173,9 @@ public abstract class DBManipulation2NodeSettings implements NodeParameters {
         this.m_errorColumn = errorColumn;
     }
 
+    @SuppressWarnings("javadoc")
     @Section(title = "Database Table")
-    interface TableSection {
+    protected interface TableSection {
     }
 
     @Section(title = "Changing")

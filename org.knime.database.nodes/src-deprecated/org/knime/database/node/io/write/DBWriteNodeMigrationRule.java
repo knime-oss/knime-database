@@ -53,11 +53,11 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.migration.DBMigrationUtil;
 import org.knime.workflow.migration.MigrationException;
+import org.knime.workflow.migration.MigrationMessage.Severity;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationAction;
 import org.knime.workflow.migration.NodeMigrationRule;
 import org.knime.workflow.migration.NodeSettingsMigrationManager;
-import org.knime.workflow.migration.MigrationMessage.Severity;
 import org.knime.workflow.migration.model.MigrationNode;
 
 /**
@@ -65,6 +65,7 @@ import org.knime.workflow.migration.model.MigrationNode;
  *
  * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
+@Deprecated
 public class DBWriteNodeMigrationRule extends NodeMigrationRule {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBWriteNodeMigrationRule.class);

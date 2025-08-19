@@ -81,6 +81,7 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
+@Deprecated
 public class DBWriteNodeModel extends DBInsertNodeModel {
 
     private final SettingsModelBoolean m_dropExisting = createDropExistingTableModel();
@@ -90,6 +91,7 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
 
     /**
      * The drop existing table model.
+     *
      * @return the drop existing table model
      */
     static SettingsModelBoolean createDropExistingTableModel() {
@@ -121,7 +123,7 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         if ((m_dropExisting.getBooleanValue() && m_inConfigure)
-                || !session.getAgent(DBMetadataReader.class).isExistingTable(exec, table)) {
+            || !session.getAgent(DBMetadataReader.class).isExistingTable(exec, table)) {
             //we do not return any spec of the existing table if we drop it since the spec might change
             //or if the table does not exist yet
             return null;
@@ -166,8 +168,8 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
 
             final DBColumn[] columns = tableCreatorConfig.getColumns().toArray(new DBColumn[0]);
 
-            final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, columns, new DBUniqueConstraint[0]).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
 
             structureManipulator.createTable(exec, tableParameters);
             exec.setMessage("Database table created.");

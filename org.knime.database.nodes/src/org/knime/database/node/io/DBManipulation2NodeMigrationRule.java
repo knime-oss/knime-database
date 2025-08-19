@@ -137,7 +137,7 @@ public abstract class DBManipulation2NodeMigrationRule<S extends DBManipulation2
      */
     protected abstract S createNewSettings();
 
-    private Pair<S, NodeSettingsRO> performMigration(final MigrationNode migrationNode) throws MigrationException {
+    protected Pair<S, NodeSettingsRO> performMigration(final MigrationNode migrationNode) throws MigrationException {
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
         final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
         final var newSettings = createNewSettings();

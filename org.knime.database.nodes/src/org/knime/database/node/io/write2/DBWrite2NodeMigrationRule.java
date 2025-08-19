@@ -42,53 +42,68 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Aug 19, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-package org.knime.database.node.io.write;
-
-import javax.swing.JPanel;
+package org.knime.database.node.io.write2;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.node.io.DBManipulationConfig;
-import org.knime.database.node.io.DBManipulationNodeDialog;
+import org.knime.core.util.Pair;
+import org.knime.database.node.io.DBManipulation2NodeMigrationRule;
+import org.knime.database.node.io.write2.DBWrite2NodeSettings.ActionOnExistingTable;
+import org.knime.workflow.migration.MigrationException;
+import org.knime.workflow.migration.MigrationNodeMatchResult;
+import org.knime.workflow.migration.NodeMigrationAction;
+import org.knime.workflow.migration.model.MigrationNode;
 
 /**
- * Constructor.
  *
- * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBWriteNodeDialog extends DBManipulationNodeDialog {
+public class DBWrite2NodeMigrationRule extends DBManipulation2NodeMigrationRule<DBWrite2NodeSettings> {
 
-    private final DialogComponentBoolean m_dropExisting = new DialogComponentBoolean(
-        DBWriteNodeModel.createDropExistingTableModel(), "Remove existing table");
+    private static final String DROP_EXISTING_KEY = "dropExisting";
 
-    /**
-     * Constructor.
-     *
-     * @param config the given {@link DBManipulationConfig} to help save load and validate data
-     * @param typeName the name of the manipulation type e.g. insert, update, merge or delete for labels in the dialog
-     */
-    public DBWriteNodeDialog(final DBManipulationConfig config, final String typeName) {
-        super(config, typeName);
-        final JPanel settingsPanel = getSettingsPanel();
-        settingsPanel.add(m_dropExisting.getComponentPanel());
+    public DBWrite2NodeMigrationRule() {
+        super("Write");
     }
 
     @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        super.saveSettingsTo(settings);
-        m_dropExisting.saveSettingsTo(settings);
+    protected DBWrite2NodeSettings createNewSettings() {
+        return new DBWrite2NodeSettings();
     }
 
     @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-            throws NotConfigurableException {
-        super.loadSettingsFrom(settings, specs);
-        m_dropExisting.loadSettingsFrom(settings, specs);
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
+        final MigrationNodeMatchResult matchResult) {
+        return DBWrite2NodeFactory.class;
+    }
+
+    @Override
+    protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
+        return MigrationNodeMatchResult.of(migrationNode, "org.knime.database.node.io.write.DBWriteNodeFactory"
+            .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
+    }
+
+    @Override
+    protected Pair<DBWrite2NodeSettings, NodeSettingsRO> performMigration(final MigrationNode migrationNode)
+        throws MigrationException {
+        final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
+        var pair = super.performMigration(migrationNode);
+        try {
+            final var dropExistings = origModelSettings.getBoolean(DROP_EXISTING_KEY);
+            pair.getFirst().m_actionOnTableExisting =
+                dropExistings ? ActionOnExistingTable.REMOVE_TABLE : ActionOnExistingTable.APPEND_ROWS;
+        } catch (IllegalArgumentException ex) {
+            throw new MigrationException("Cannot migrate settings", ex);
+        } catch (InvalidSettingsException ex) {
+            throw new MigrationException("Cannot migrate settings since loading settings failed", ex);
+        }
+
+        return pair;
     }
 
 }

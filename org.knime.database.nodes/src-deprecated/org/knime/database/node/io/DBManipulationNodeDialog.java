@@ -88,6 +88,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private static final String TAB_SETTINGS = "Settings";

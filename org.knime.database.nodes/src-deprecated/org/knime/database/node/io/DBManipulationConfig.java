@@ -59,6 +59,7 @@ import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public class DBManipulationConfig extends DBManipulationNoColumnConfig {
 
     private final boolean m_setColumnsAllowed;

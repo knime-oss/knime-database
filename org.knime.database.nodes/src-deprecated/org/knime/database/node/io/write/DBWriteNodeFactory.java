@@ -55,6 +55,7 @@ import org.knime.database.node.io.DBManipulationConfig;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
+@Deprecated
 public class DBWriteNodeFactory extends NodeFactory<DBWriteNodeModel> {
 
     private static final String TYPE = "Write";

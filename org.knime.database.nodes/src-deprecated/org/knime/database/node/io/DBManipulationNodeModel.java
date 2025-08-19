@@ -112,6 +112,7 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  * @author Mor Kalla
  * @param <P> {@link WriterParameters} for {@link DBWriter} execution methods
  */
+@Deprecated
 public abstract class DBManipulationNodeModel<P extends WriterParameters> extends DBNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBManipulationNodeModel.class);

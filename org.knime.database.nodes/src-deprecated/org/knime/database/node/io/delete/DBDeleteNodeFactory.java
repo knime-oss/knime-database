@@ -57,6 +57,7 @@ import org.knime.database.node.io.DBManipulationNodeDialog;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
 
     private static final String TYPE = "Delete";

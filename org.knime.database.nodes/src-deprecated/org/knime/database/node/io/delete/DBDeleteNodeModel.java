@@ -66,6 +66,7 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public class DBDeleteNodeModel extends DBManipulationNodeModel<DeleteParameters> {
 
     /**

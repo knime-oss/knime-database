@@ -63,7 +63,7 @@ import org.knime.database.node.io.merge2.DBMerge2NodeSettings.TableSelectionModi
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(ManipulationDBTableAdapter.class)
+@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, validateTable = true, validateSchema = true)
 @Modification({DBMergeModification.class, TableSelectionModification.class})
 final class DBMerge2NodeSettings extends DBManipulation2NodeSettings {
 

@@ -63,7 +63,7 @@ import org.knime.database.node.io.update2.DBUpdate2NodeSettings.TableSelectionMo
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(ManipulationDBTableAdapter.class)
+@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, validateTable = true, validateSchema = true)
 @Modification({DBUpdateModification.class, TableSelectionModification.class})
 public class DBUpdate2NodeSettings extends DBManipulation2NodeSettings {
 

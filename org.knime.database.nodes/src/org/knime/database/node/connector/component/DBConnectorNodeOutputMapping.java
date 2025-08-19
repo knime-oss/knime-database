@@ -111,7 +111,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
     /**
      * @param byName array of byName rules
      * @param byType array of byType rules
-     * @since 5.6
+     * @since 5.7
      */
     public DBConnectorNodeOutputMapping(final ByNameOutputMappingSettings[] byName,
         final ByTypeOutputMappingSettings[] byType) {
@@ -206,7 +206,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
 
     /**
      * @return the byNameSettings
-     * @since 5.6
+     * @since 5.7
      */
     public ByNameOutputMappingSettings[] getByNameSettings() {
         return m_byNameSettings;
@@ -214,7 +214,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
 
     /**
      * @return the byTypeSettings
-     * @since 5.6
+     * @since 5.7
      */
     public ByTypeOutputMappingSettings[] getByTypeSettings() {
         return m_byTypeSettings;

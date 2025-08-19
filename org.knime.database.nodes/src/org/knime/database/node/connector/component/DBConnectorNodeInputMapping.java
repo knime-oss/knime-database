@@ -108,7 +108,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
     /**
      * @param byName array of byName rules
      * @param byType array of byType rules
-     * @since 5.6
+     * @since 5.7
      */
     public DBConnectorNodeInputMapping(final ByNameInputMappingSettings[] byName,
         final ByTypeInputMappingSettings[] byType) {
@@ -248,7 +248,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
     /**
      * @return the byNameSettings
-     * @since 5.6
+     * @since 5.7
      */
     public ByNameInputMappingSettings[] getByNameSettings() {
         return m_byNameSettings;
@@ -256,7 +256,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
     /**
      * @return the byTypeSettings
-     * @since 5.6
+     * @since 5.7
      */
     public ByTypeInputMappingSettings[] getByTypeSettings() {
         return m_byTypeSettings;

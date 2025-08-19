@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <component id="org.knime.database.nodes" version="2">
-    <resource path="META-INF/MANIFEST.MF">
-        <filter id="924844039">
-            <message_arguments>
-                <message_argument value="5.6.0"/>
-                <message_argument value="5.6.0"/>
-            </message_arguments>
-        </filter>
-    </resource>
     <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeMigrationRule.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule">
         <filter id="336695337">
             <message_arguments>
@@ -110,13 +102,13 @@
         <filter id="338886760">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByNameOutputMappingSettings"/>
-                <message_argument value="org.knime.database.nodes_5.6.0"/>
+                <message_argument value="org.knime.database.nodes_5.7.0"/>
             </message_arguments>
         </filter>
         <filter id="338886760">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByTypeOutputMappingSettings"/>
-                <message_argument value="org.knime.database.nodes_5.6.0"/>
+                <message_argument value="org.knime.database.nodes_5.7.0"/>
             </message_arguments>
         </filter>
     </resource>

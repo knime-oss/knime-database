@@ -27,7 +27,7 @@ Export-Package: org.knime.database.migration,
  org.knime.database.node.util,
  org.knime.database.port,
  org.knime.node.datatype.mapping
-Require-Bundle: org.knime.base;bundle-version="[5.6.0,6.0.0)",
+Require-Bundle: org.knime.base;bundle-version="[5.7.0,6.0.0)",
  org.knime.base.filehandling;bundle-version="[5.6.0,6.0.0)",
  org.knime.database;bundle-version="[5.6.0,6.0.0)",
  org.knime.filehandling.core;bundle-version="[5.6.0,6.0.0)",

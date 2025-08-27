@@ -49,6 +49,8 @@ package org.knime.database.extension.msaccess;
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.binning.DBBinner;
 import org.knime.database.agent.binning.impl.DefaultDBBinner;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
@@ -83,16 +85,34 @@ public class MSAccessAgentFactory extends AbstractDBAgentFactory {
         SAMPLING_ATTRIBUTES = builder.build();
     }
 
+    private static final AttributeCollection STRUCTURE_MANIPULATION_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder =
+            AttributeCollection.builder(DefaultDBStructureManipulator.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBStructureManipulator.ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT,
+            false);
+        STRUCTURE_MANIPULATION_ATTRIBUTES = builder.build();
+    }
+
     /**
      * Constructor for {@link MSAccessAgentFactory}.
      */
     public MSAccessAgentFactory() {
+
+//      DON'T FORGET TO REGISTER NEW AGENTS ALSO IN PLUGIN.XML!
+
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
+        putCreator(DBSampling.class, parameters -> new MSAccessDBSampling(parameters.getSessionReference()));
+
         putCreator(DBBinner.class, parameters -> new DefaultDBBinner(parameters.getSessionReference(), true));
+
         putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class,
             parameters -> new MSAccessDBMetadataReader(parameters.getSessionReference()));
-        putCreator(DBSampling.class, parameters -> new MSAccessDBSampling(parameters.getSessionReference()));
+
+        putAttributes(DBStructureManipulator.class, STRUCTURE_MANIPULATION_ATTRIBUTES);
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
     }
 
 }

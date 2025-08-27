@@ -49,6 +49,8 @@ package org.knime.database.extension.postgres;
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.concatenate.DBConcatenate;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
@@ -97,19 +99,40 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
         WRITER_ATTRIBUTES = builder.build();
     }
 
+    private static final AttributeCollection STRUCTURE_MANIPULATION_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder =
+            AttributeCollection.builder(DefaultDBStructureManipulator.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBStructureManipulator.ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT,
+            false);
+        STRUCTURE_MANIPULATION_ATTRIBUTES = builder.build();
+    }
+
     /**
      * Constructs a {@link PostgresAgentFactory}.
      */
     public PostgresAgentFactory() {
+
+//      DON'T FORGET TO REGISTER NEW AGENTS ALSO IN PLUGIN.XML!
+
+
         putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSessionReference()));
+
         putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class,
             parameters -> new PostgreSQLDBMetadataReader(parameters.getSessionReference()));
+
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new PostgresDBSampling(parameters.getSessionReference()));
+
         putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> new DefaultDBWriter(parameters.getSessionReference()));
+
         putCreator(DBConcatenate.class, parameters ->
             new PostgreSQLDBConcatenate(parameters.getSessionReference()));
+
+        putAttributes(DBStructureManipulator.class, STRUCTURE_MANIPULATION_ATTRIBUTES);
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
     }
 }

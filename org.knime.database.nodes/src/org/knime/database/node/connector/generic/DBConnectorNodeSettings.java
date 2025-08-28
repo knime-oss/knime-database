@@ -196,7 +196,7 @@ final class DBConnectorNodeSettings implements NodeParameters {
     @ValueReference(DBDriverRef.class)
     @ValueProvider(DBDriverStateProvider.class)
     @Layout(DBDriverSection.class)
-    @Effect(predicate = DBLatestDriverRef.class, type = EffectType.DISABLE)
+    @Effect(predicate = DBLatestDriverRef.class, type = EffectType.HIDE)
     String m_dbDriver;
 
     @Layout(JDBCSection.class)

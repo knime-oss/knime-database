@@ -425,7 +425,7 @@
         },
         "providedOptions" : [ "possibleValues" ],
         "rule" : {
-          "effect" : "DISABLE",
+          "effect" : "HIDE",
           "condition" : {
             "scope" : "#/properties/model/properties/useLatestDriver",
             "schema" : {

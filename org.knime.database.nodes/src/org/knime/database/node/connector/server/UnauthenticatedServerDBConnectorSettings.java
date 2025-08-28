@@ -83,7 +83,7 @@ import org.knime.database.util.StringTokenException;
  * @author Viktor Buria
  */
 public abstract class UnauthenticatedServerDBConnectorSettings extends DBSessionSettings {
-    private static final int DATABASE_PORT_MAX_VALUE = 0xFFFF;
+    static final int DATABASE_PORT_MAX_VALUE = 0xFFFF;
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(UnauthenticatedServerDBConnectorSettings.class);
 

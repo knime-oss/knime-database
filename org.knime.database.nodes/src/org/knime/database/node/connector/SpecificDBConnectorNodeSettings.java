@@ -267,7 +267,7 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     @ValueReference(DBDriverRef.class)
     @Modification.WidgetReference(DBDriverRef.class)
     @Layout(DBSettingsSection.class)
-    @Effect(predicate = DBLatestDriverRef.class, type = EffectType.DISABLE)
+    @Effect(predicate = DBLatestDriverRef.class, type = EffectType.HIDE)
     public String m_dbDriver;
 
     /**

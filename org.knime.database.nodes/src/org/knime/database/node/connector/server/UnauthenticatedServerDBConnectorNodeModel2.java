@@ -48,11 +48,13 @@
  */
 package org.knime.database.node.connector.server;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.stripToEmpty;
 import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_DATABASE;
 import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_HOST;
 import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_PORT;
 import static org.knime.database.driver.URLTemplates.resolveDriverUrl;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
@@ -157,6 +159,21 @@ public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends Unaut
                 + " URL template tokens depending on the chosen settings.", exception);
         } catch (final StringTokenException exception) {
             throw new InvalidSettingsException(DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID, exception);
+        }
+    }
+
+    /**
+     * @since 5.7
+     */
+    @Override
+    protected void validateSettings(final S settings) throws InvalidSettingsException {
+        super.validateSettings(settings);
+        final int port = settings.m_port;
+        if (port < 0 || port > UnauthenticatedServerDBConnectorSettings.DATABASE_PORT_MAX_VALUE) {
+            throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
+        }
+        if (isBlank(getDBUrl(settings))) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
     }
 }

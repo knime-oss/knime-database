@@ -57,6 +57,8 @@ import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation;
+import org.knime.node.parameters.widget.text.TextInputWidget;
+import org.knime.node.parameters.widget.text.TextInputWidgetValidation.PatternValidation.IsNotBlankValidation;
 
 /**
  * Base settings for a server based DB Connector node.
@@ -134,9 +136,17 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
             The hostname (or IP address) of the server. The corresponding driver URL template variable /
             is <tt>host</tt>.
             """)
+    @TextInputWidget(patternValidation = IsNotBlankValidation.class)
     @Layout(LocationSection.class)
     @Modification.WidgetReference(HostRef.class)
     public String m_host;
+
+    static final class MaxPortValidation extends NumberInputWidgetValidation.MaxValidation {
+        @Override
+        public double getMax() {
+            return UnauthenticatedServerDBConnectorSettings.DATABASE_PORT_MAX_VALUE;
+        }
+    }
 
     /**
      * The port.
@@ -146,7 +156,8 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
             driver URL template variable is port.
             """)
     @Layout(LocationSection.class)
-    @NumberInputWidget(minValidation = NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation.class)
+    @NumberInputWidget(minValidation = NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation.class,
+        maxValidation = MaxPortValidation.class)
     @Modification.WidgetReference(PortRef.class)
     public int m_port;
 
@@ -157,6 +168,7 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
             The name of the database you want to connect to. The corresponding driver URL template variable is \
             database.
             """)
+    @TextInputWidget(patternValidation = IsNotBlankValidation.class)
     @Layout(LocationSection.class)
     public String m_databaseName;
 

@@ -244,8 +244,8 @@
             "default" : {
               "attributes" : {
                 "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-                "knime-db-capability-multi-dbs" : false,
                 "knime-db-connection-metadata-query-flatten" : false,
+                "knime-db-capability-multi-dbs" : false,
                 "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
               }
             }
@@ -622,7 +622,7 @@
         },
         "providedOptions" : [ "possibleValues" ],
         "rule" : {
-          "effect" : "DISABLE",
+          "effect" : "HIDE",
           "condition" : {
             "scope" : "#/properties/model/properties/useLatestDriver",
             "schema" : {
@@ -636,31 +636,51 @@
       "type" : "Section",
       "elements" : [ {
         "type" : "Control",
-        "scope" : "#/properties/model/properties/host"
-      }, {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/port",
+        "scope" : "#/properties/model/properties/host",
         "options" : {
           "validation" : {
-            "max" : {
-              "errorMessage" : "The value must not exceed 2147483647.",
+            "pattern" : {
+              "errorMessage" : "The field cannot be blank (it must contain at least one non-whitespace character).",
               "parameters" : {
-                "max" : 2.147483647E9,
-                "isExclusive" : false
-              }
-            },
-            "min" : {
-              "errorMessage" : "The value must be at least 1.",
-              "parameters" : {
-                "min" : 1.0,
-                "isExclusive" : false
+                "pattern" : ".*\\S.*"
               }
             }
           }
         }
       }, {
         "type" : "Control",
-        "scope" : "#/properties/model/properties/databaseName"
+        "scope" : "#/properties/model/properties/port",
+        "options" : {
+          "validation" : {
+            "max" : {
+              "errorMessage" : "The value must not exceed 65535.",
+              "parameters" : {
+                "isExclusive" : false,
+                "max" : 65535.0
+              }
+            },
+            "min" : {
+              "errorMessage" : "The value must be at least 1.",
+              "parameters" : {
+                "isExclusive" : false,
+                "min" : 1.0
+              }
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/databaseName",
+        "options" : {
+          "validation" : {
+            "pattern" : {
+              "errorMessage" : "The field cannot be blank (it must contain at least one non-whitespace character).",
+              "parameters" : {
+                "pattern" : ".*\\S.*"
+              }
+            }
+          }
+        }
       } ]
     }, {
       "label" : "Authentication",
@@ -676,8 +696,8 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/authentication/properties/credentials",
         "options" : {
-          "usernameLabel" : "Username",
           "passwordLabel" : "Password",
+          "usernameLabel" : "Username",
           "format" : "credentials"
         },
         "providedOptions" : [ "hasPassword", "hasUsername" ],
@@ -728,8 +748,8 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "usernameLabel" : "Username",
               "hasPassword" : false,
+              "usernameLabel" : "Username",
               "format" : "credentials"
             },
             "rule" : {

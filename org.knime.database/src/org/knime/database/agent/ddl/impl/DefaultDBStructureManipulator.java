@@ -84,7 +84,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     /**
      * Attribute that indicates the capability of database random function with seed option.
-     * @since 5.6
+     * @since 5.7
      */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT;
 
@@ -92,7 +92,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * The {@link AttributeCollection} of this {@link DBSampling}.
      *
      * @see DBAgentFactory#getAttributes(Class)
-     * @since 5.6
+     * @since 5.7
      */
     public static final AttributeCollection ATTRIBUTES;
 

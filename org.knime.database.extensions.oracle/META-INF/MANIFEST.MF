@@ -9,7 +9,7 @@ Export-Package: org.knime.database.extension.oracle,
   org.knime.database.extension.oracle.dialect,
   org.knime.database.extension.oracle.functions,
   org.knime.database.extension.oracle.node.connector
-Require-Bundle: org.knime.database;bundle-version="[5.6.0,6.0.0)",
+Require-Bundle: org.knime.database;bundle-version="[5.7.0,6.0.0)",
  org.knime.database.nodes;bundle-version="[5.7.0,6.0.0)",
  org.knime.core;bundle-version="[5.7.0,6.0.0)",
  org.knime.time;bundle-version="[5.7.0,6.0.0)",

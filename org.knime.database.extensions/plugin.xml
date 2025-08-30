@@ -44,6 +44,14 @@
       <Agent
             dbTypes="h2"
             factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
             interface="org.knime.database.agent.joiner.DBJoiner"/>
       <Agent
             dbTypes="h2"
@@ -52,12 +60,12 @@
       <Agent
             dbTypes="h2"
             factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
-      <Agent
-            dbTypes="h2"
-            factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
       <!-- MS Access -->
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <Agent
             dbTypes="msaccess"
             factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
@@ -69,7 +77,7 @@
       <Agent
             dbTypes="msaccess"
             factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
       <!-- MSSQL -->
       <Agent
             dbTypes="mssqlserver"
@@ -91,11 +99,15 @@
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.joiner.DBJoiner"/>
+            interface="org.knime.database.agent.loader.DBLoader"/>
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="mysql"
+            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
+            interface="org.knime.database.agent.joiner.DBJoiner"/>
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
@@ -103,7 +115,7 @@
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
       <!-- Postgres -->
       <Agent
             dbTypes="postgres"
@@ -125,11 +137,11 @@
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
             interface="org.knime.database.agent.concatenate.DBConcatenate"/>
-      <!-- SQLite -->
       <Agent
-            dbTypes="sqlite"
-            factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
+      <!-- SQLite -->
       <Agent
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
@@ -138,6 +150,14 @@
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
             interface="org.knime.database.agent.operation.DBSetOperation"/>
+      <Agent
+            dbTypes="sqlite"
+            factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="sqlite"
+            factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
    </extension>
 
    <!-- Dialects -->

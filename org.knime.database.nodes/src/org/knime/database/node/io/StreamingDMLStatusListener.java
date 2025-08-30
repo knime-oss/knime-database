@@ -51,6 +51,7 @@ import static org.knime.core.data.DataTableSpec.getUniqueColumnName;
 import java.util.Objects;
 
 import org.knime.core.data.DataCell;
+import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
@@ -90,6 +91,53 @@ public abstract class StreamingDMLStatusListener implements DMLStatusListener {
     }
 
     /**
+     * Creates the {@link DataTableSpec} with only the status column.
+     *
+     * @param statusColumnName name of the status column
+     * @param dataSpec the input {@link DataTableSpec} to check for existing column names
+     * @return the {@link DataTableSpec} with the status column spec
+     */
+    public static DataTableSpec createStatusTableSpec(final String statusColumnName, final DataTableSpec dataSpec) {
+        return new DataTableSpec(createStatusColumnSpec(dataSpec, statusColumnName));
+
+    }
+
+    /**
+     * Creates the {@link DataTableSpec} with only the error column.
+     *
+     * @param errorColumnName name of the error column
+     * @param dataSpec the input {@link DataTableSpec} to check for existing column names
+     * @return the {@link DataTableSpec} with the error column spec
+     */
+    public static DataTableSpec createErrorTableSpec(final String errorColumnName, final DataTableSpec dataSpec) {
+        return new DataTableSpec(createErrorColumnSpec(dataSpec, errorColumnName));
+
+    }
+
+    /**
+     * Creates the {@link DataTableSpec} for the status and error column.
+     *
+     * @param statusColumnName name of the status column
+     * @param errorColumnName name of the error column
+     * @param dataSpec the input {@link DataTableSpec} to check for existing column names
+     * @return the {@link DataTableSpec} with the status and error column spec
+     */
+    public static DataTableSpec createStatusAndErrorTableSpec(final String statusColumnName,
+        final String errorColumnName, final DataTableSpec dataSpec) {
+        return new DataTableSpec(createStatusColumnSpec(dataSpec, statusColumnName),
+            createErrorColumnSpec(dataSpec, errorColumnName));
+
+    }
+
+    private static DataColumnSpec createStatusColumnSpec(final DataTableSpec dataSpec, final String statusColumnName) {
+        return new DataColumnSpecCreator(getUniqueColumnName(dataSpec, statusColumnName), IntCell.TYPE).createSpec();
+    }
+
+    private static DataColumnSpec createErrorColumnSpec(final DataTableSpec dataSpec, final String errorColumnName) {
+        return new DataColumnSpecCreator(getUniqueColumnName(dataSpec, errorColumnName), StringCell.TYPE).createSpec();
+    }
+
+    /**
      * Returns a {@link DMLStatusListener} object for streaming the input rows with additional operation status cells
      * appended to them.
      *
@@ -106,6 +154,38 @@ public abstract class StreamingDMLStatusListener implements DMLStatusListener {
     }
 
     /**
+     * Returns a {@link DMLStatusListener} object for streaming the input rows with additional operation status cells
+     * appended to them.
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingInputWithStatusWithoutError(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                return new AppendedColumnRow(inputRow, statusCell);
+            }
+        };
+    }
+
+    /**
+     * Returns a {@link DMLStatusListener} object for streaming the input rows with additional operation warning/error
+     * cells appended to them.
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingInputWithErrorWithoutStatus(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                return new AppendedColumnRow(inputRow, warningCell);
+            }
+        };
+    }
+
+    /**
      * Returns a {@link DMLStatusListener} object for streaming rows that contain only the operation status cells for
      * each input row identifier in order.
      *
@@ -117,6 +197,38 @@ public abstract class StreamingDMLStatusListener implements DMLStatusListener {
             @Override
             DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
                 return createRow(inputRow.getKey(), statusCell, warningCell);
+            }
+        };
+    }
+
+    /**
+     * Returns a {@link DMLStatusListener} object for streaming rows that contain only the operation status cell for
+     * each input row identifier in order (without the warning/error column).
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingStatusOnlyWithoutError(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                return createRow(inputRow.getKey(), statusCell);
+            }
+        };
+    }
+
+    /**
+     * Returns a {@link DMLStatusListener} object for streaming rows that contain only the operation warning/error cell
+     * for each input row identifier in order (without the status column).
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingErrorOnlyWithoutStatus(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                return createRow(inputRow.getKey(), warningCell);
             }
         };
     }

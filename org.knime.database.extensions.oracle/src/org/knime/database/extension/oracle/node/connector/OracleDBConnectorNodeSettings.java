@@ -53,7 +53,6 @@ import java.util.List;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeSettings.ConnectorModification;
@@ -93,6 +92,16 @@ public final class OracleDBConnectorNodeSettings extends UnauthenticatedServerDB
             return OracleDBDriverChoicesProvider.class;
         }
 
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="https://docs.oracle.\
+                    com/cd/E11882_01/appdev.112/e13995/oracle/jdbc/OracleDriver.html">Oracle documentation</a>.
+                    """;
+        }
+
     }
 
     static final class OracleDBDialectChoicesProvider extends DBDialectChoicesProvider {
@@ -127,7 +136,7 @@ public final class OracleDBConnectorNodeSettings extends UnauthenticatedServerDB
     @Modification(ChangeAvailableAuthenticationModification.class)
     AuthenticationSettings m_authentication = new AuthenticationSettings(AuthenticationType.NONE, new Credentials());
 
-    static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
+    static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override
         protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
             return AvailableAuthenticationTypesProvider.class;

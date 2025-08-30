@@ -82,18 +82,34 @@ public class MSSQLAgentFactory extends AbstractDBAgentFactory {
         SAMPLING_ATTRIBUTES = builder.build();
     }
 
+    private static final AttributeCollection STRUCTURE_MANIPULATION_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder =
+            AttributeCollection.builder(DefaultDBStructureManipulator.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBStructureManipulator.ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT,
+            false);
+        STRUCTURE_MANIPULATION_ATTRIBUTES = builder.build();
+    }
+
     /**
      * Constructs a {@link MSSQLAgentFactory}.
      */
     public MSSQLAgentFactory() {
+
+//      DON'T FORGET TO REGISTER NEW AGENTS ALSO IN PLUGIN.XML!
+
+        putCreator(DBLoader.class, parameters -> new MSSQLDBLoader(parameters.getSessionReference()));
+
         putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class,
             parameters -> new MSSQLServerDBMetadataReader(parameters.getSessionReference()));
+
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new MSSQLServerDBSampling(parameters.getSessionReference()));
+
+        putAttributes(DBStructureManipulator.class, STRUCTURE_MANIPULATION_ATTRIBUTES);
         putCreator(DBStructureManipulator.class,
             parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
-        putCreator(DBLoader.class, parameters -> new MSSQLDBLoader(parameters.getSessionReference()));
     }
 
 }

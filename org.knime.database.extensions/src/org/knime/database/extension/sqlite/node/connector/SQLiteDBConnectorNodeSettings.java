@@ -91,6 +91,16 @@ public class SQLiteDBConnectorNodeSettings extends SpecificDBConnectorNodeSettin
         protected Class<? extends DBDriverChoicesProvider> getDriverProvider() {
             return SQLiteDBDriverChoicesProvider.class;
         }
+
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="https://www.sqlite.org\
+                    /docs.html">SQLite documentation</a>.
+                    """;
+        }
     }
 
     static final class SQLiteDBDialectChoicesProvider extends DBDialectChoicesProvider {

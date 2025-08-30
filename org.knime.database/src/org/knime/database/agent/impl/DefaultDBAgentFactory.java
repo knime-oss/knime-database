@@ -95,6 +95,7 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSessionReference()));
         putAttributes(DBSampling.class, DefaultDBSampling.ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new DefaultDBSampling(parameters.getSessionReference()));
+        putAttributes(DBStructureManipulator.class, DefaultDBStructureManipulator.ATTRIBUTES);
         putCreator(DBStructureManipulator.class,
             parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
         putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);

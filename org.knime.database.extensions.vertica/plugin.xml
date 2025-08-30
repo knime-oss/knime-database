@@ -22,6 +22,10 @@
             dbTypes="vertica"
             factory="org.knime.database.extension.vertica.VerticaAgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="vertica"
+            factory="org.knime.database.extension.vertica.VerticaAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
     </extension>
 
 

@@ -53,7 +53,6 @@ import java.util.List;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeSettings.ConnectorModification;
@@ -93,6 +92,15 @@ public class PostgreSQLDBConnectorNodeSettings extends UnauthenticatedServerDBCo
             return PostgresDBDriverChoicesProvider.class;
         }
 
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="https://jdbc.postgre\
+                    sql.org/documentation/head/connect.html">PostgreSQL documentation</a>.
+                    """;
+        }
     }
 
     static final class PostgresDBDialectChoicesProvider extends DBDialectChoicesProvider {
@@ -129,7 +137,7 @@ public class PostgreSQLDBConnectorNodeSettings extends UnauthenticatedServerDBCo
     AuthenticationSettings m_authentication =
         new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
 
-    static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
+    static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
 
         @Override
         protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {

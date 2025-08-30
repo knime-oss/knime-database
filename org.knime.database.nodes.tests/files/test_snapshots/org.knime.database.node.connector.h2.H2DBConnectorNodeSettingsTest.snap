@@ -37,6 +37,8 @@
             "properties" : {
               "attributes" : {
                 "type" : "object",
+                "title" : "Additional settings",
+                "description" : "This tab allows you to define KNIME framework properties such as connection handling, advanced SQL dialect settings or logging options. The available properties depend on the selected database type and driver.\nFor more information about the supported parameters see the <a href=\"https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab\">KNIME Database Extension Guide.</a>\n",
                 "default" : { }
               }
             },
@@ -93,20 +95,24 @@
                         "title" : "Regex"
                       } ],
                       "title" : "Column selection type",
+                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
                       "default" : "MANUAL"
                     },
                     "fromColName" : {
                       "type" : "string",
                       "title" : "Column name",
+                      "description" : "The name or regex expression.",
                       "default" : ""
                     },
                     "fromColType" : {
                       "type" : "string",
-                      "title" : "Database type"
+                      "title" : "Database type",
+                      "description" : "SQL type to map from."
                     },
                     "toColType" : {
                       "type" : "string",
-                      "title" : "Mapping to"
+                      "title" : "Mapping to",
+                      "description" : "Datatype to map to."
                     }
                   }
                 },
@@ -121,11 +127,13 @@
                   "properties" : {
                     "fromType" : {
                       "type" : "string",
-                      "title" : "From type"
+                      "title" : "From type",
+                      "description" : "SQL type to map from."
                     },
                     "toType" : {
                       "type" : "string",
-                      "title" : "To type"
+                      "title" : "To type",
+                      "description" : "Datatype to map to."
                     }
                   }
                 },
@@ -241,6 +249,7 @@
               }
             },
             "title" : "JDBC parameters",
+            "description" : "This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a constant, credential user, credential password or KNIME URL.\nFor more information about the supported driver properties see the <a href=\"http://www.h2database.com/html/tutorial.html#connecting_using_jdbc\">H2 documentation</a>.\n",
             "default" : [ ]
           },
           "locationType" : {
@@ -272,20 +281,24 @@
                         "title" : "Regex"
                       } ],
                       "title" : "Column selection type",
+                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
                       "default" : "MANUAL"
                     },
                     "fromColName" : {
                       "type" : "string",
                       "title" : "Column name",
+                      "description" : "The name or regex expression.",
                       "default" : ""
                     },
                     "fromColType" : {
                       "type" : "string",
-                      "title" : "Source type"
+                      "title" : "Source type",
+                      "description" : "Datatype to map from."
                     },
                     "toColType" : {
                       "type" : "string",
-                      "title" : "Mapping to"
+                      "title" : "Mapping to",
+                      "description" : "SQL type to map to."
                     }
                   }
                 },
@@ -300,11 +313,13 @@
                   "properties" : {
                     "fromType" : {
                       "type" : "string",
-                      "title" : "From type"
+                      "title" : "From type",
+                      "description" : "Datatype to map from."
                     },
                     "toType" : {
                       "type" : "string",
-                      "title" : "To type"
+                      "title" : "To type",
+                      "description" : "SQL type to map to."
                     }
                   }
                 },
@@ -439,8 +454,8 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "hasPassword" : false,
               "usernameLabel" : "Username",
+              "hasPassword" : false,
               "format" : "credentials"
             },
             "rule" : {

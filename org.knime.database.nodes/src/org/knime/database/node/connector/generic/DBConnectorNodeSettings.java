@@ -200,7 +200,11 @@ final class DBConnectorNodeSettings implements NodeParameters {
     String m_dbDriver;
 
     @Layout(JDBCSection.class)
-    @Widget(title = "JDBC parameters", description = "")
+    @Widget(title = "JDBC parameters", description = """
+            This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+            constant, credential user, credential password or KNIME URL.
+            For more information about the supported driver properties see the documentation of the selected database.
+            """)
     @ArrayWidget(addButtonText = "Add parameter", elementTitle = "Parameter")
     @ValueProvider(GenericJDBCProvider.class)
     DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];

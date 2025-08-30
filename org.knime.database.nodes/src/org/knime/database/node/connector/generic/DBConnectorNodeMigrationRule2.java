@@ -59,7 +59,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.database.DBType;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.node.parameters.widget.credentials.Credentials;
@@ -143,16 +142,14 @@ public final class DBConnectorNodeMigrationRule2
 
     @Override
     protected void migrateInputMapping(final DBConnectorNodeSettings newSettings,
-        final NodeSettingsRO origModelSettings, final DBTypeMappingService<?, ?> mappingService)
-        throws InvalidSettingsException {
-        newSettings.m_inputMapping = getInputMapping(origModelSettings, mappingService);
+        final NodeSettingsRO origModelSettings) throws InvalidSettingsException {
+        newSettings.m_inputMapping = getInputMapping(origModelSettings);
     }
 
     @Override
     protected void migrateOutputMapping(final DBConnectorNodeSettings newSettings,
-        final NodeSettingsRO origModelSettings, final DBTypeMappingService<?, ?> mappingService)
-        throws InvalidSettingsException {
-        newSettings.m_outputMapping = getOutputMapping(origModelSettings, mappingService);
+        final NodeSettingsRO origModelSettings) throws InvalidSettingsException {
+        newSettings.m_outputMapping = getOutputMapping(origModelSettings);
     }
 
     @Override

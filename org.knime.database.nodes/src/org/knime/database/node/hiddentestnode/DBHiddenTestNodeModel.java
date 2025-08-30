@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.hiddentestnode;
 
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
@@ -71,8 +72,8 @@ final class DBHiddenTestNodeModel extends DBSessionWebUiNodeModel<DBHiddenTestNo
     }
 
     @Override
-    public PortObject[] execute(final DBSessionPortObject[] inData, final DBHiddenTestNodeSettings settings)
-        throws Exception {
+    public PortObject[] execute(final DBSessionPortObject[] inData, final DBHiddenTestNodeSettings settings,
+        final ExecutionContext exec) throws Exception {
         return new PortObject[]{inData[0]};
     }
 

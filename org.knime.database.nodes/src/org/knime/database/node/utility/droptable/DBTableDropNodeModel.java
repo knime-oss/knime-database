@@ -51,53 +51,47 @@ import java.sql.SQLException;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.model.DBTable;
-import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.model.impl.DefaultDBColumnContainer;
+import org.knime.database.node.hiddentestnode.DBSessionWebUiNodeModel;
+import org.knime.database.node.utility.droptable.DBTableDropNodeSettings.IfTableDoesNotExist;
+import org.knime.database.node.utility.droptable.DBTableDropNodeSettings.IfTableHasRelations;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
  * Drops the given table in the given db.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @author David Hickey, TNG Technology Consulting GmbH
  */
-public class DBTableDropNodeModel extends DBNodeModel {
+@SuppressWarnings("restriction")
+public class DBTableDropNodeModel extends DBSessionWebUiNodeModel<DBTableDropNodeSettings> {
 
-    private final DBTableDropConfig m_config = new DBTableDropConfig();
-
-    /**
-     * Constructor.
-     */
-    public DBTableDropNodeModel() {
-        super(new PortType[]{DBSessionPortObject.TYPE}, new PortType[]{DBSessionPortObject.TYPE});
+    DBTableDropNodeModel(final WebUINodeConfiguration configuration) {
+        super(configuration, DBTableDropNodeSettings.class);
     }
 
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        //check that the connection is available and valid
-        DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
-        return inSpecs;
-    }
+    public PortObject[] execute(final DBSessionPortObject[] inData, final DBTableDropNodeSettings settings,
+        final ExecutionContext exec) throws Exception {
+        var config = fromSettings(settings);
 
-    @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         exec.setMessage("Dropping table");
 
-        final DBSessionPortObject dbSpec = (DBSessionPortObject)inObjects[0];
+        final DBSessionPortObject dbSpec = inData[0];
         final DBSession session = dbSpec.getDBSession();
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
-        final DBTable tableName = m_config.getTableName().toDBTable();
-        final boolean cascade = m_config.getCascade().getBooleanValue();
-        final boolean failIfNotExists = m_config.getFailIfNotExists().getBooleanValue();
+        final DBTable tableName = config.getTableName().toDBTable();
+        final boolean cascade = config.getCascade().getBooleanValue();
+        final boolean failIfNotExists = config.getFailIfNotExists().getBooleanValue();
         final DropTableParameters parameters = new DropTableParameters(tableName, cascade, failIfNotExists);
 
         try {
@@ -110,21 +104,28 @@ public class DBTableDropNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("Error while validating drop statement: " + cause.getMessage(), ex);
         }
 
-        return inObjects;
+        return inData;
     }
 
     @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
+    public PortObjectSpec[] configure(final DBSessionPortObjectSpec[] inSpecs, final DBTableDropNodeSettings settings)
+        throws InvalidSettingsException {
+        return inSpecs;
     }
 
     @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
+    protected void validateSettings(final DBTableDropNodeSettings settings) throws InvalidSettingsException {
+        if (settings.m_tableSelection.m_tableName.isEmpty()) {
+            throw new InvalidSettingsException("Table name must not be empty.");
+        }
     }
 
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettingsFrom(settings);
+    private static DBTableDropConfig fromSettings(final DBTableDropNodeSettings settings) {
+        final DBTableDropConfig config = new DBTableDropConfig();
+        config.getTableName().setValues(new DefaultDBColumnContainer(settings.m_tableSelection.m_tableName,
+            settings.m_tableSelection.m_schemaName, settings.m_tableSelection.m_catalogName));
+        config.getFailIfNotExists().setBooleanValue(settings.m_ifTableDoesNotExist == IfTableDoesNotExist.FAIL);
+        config.getCascade().setBooleanValue(settings.m_ifTableHasRelations == IfTableHasRelations.DELETE_ALL_RELATED);
+        return config;
     }
 }

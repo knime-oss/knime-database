@@ -60,16 +60,16 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.AbstractByNameToColChoicesProvider;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.ByNameInputMappingModification;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.AbstractByTypeToColChoicesProvider;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.ByTypeInputMappingModification;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.DynamicSQLTypeChoicesProvider;
-import org.knime.database.node.component.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
-import org.knime.database.node.component.typemapping.DBTypeMappingPersistorUtils;
 import org.knime.database.node.datatype.mapping.DBTypeMappingNodeSettings.DBTypeMappingNodeMigration;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.AbstractByNameToColChoicesProvider;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.ByNameInputMappingModification;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.AbstractByTypeToColChoicesProvider;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.ByTypeInputMappingModification;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.DynamicSQLTypeChoicesProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -351,8 +351,8 @@ final class DBTypeMappingNodeSettings implements NodeParameters {
 
         private static DBTypeMappingNodeSettings load(final NodeSettingsRO settings) throws InvalidSettingsException {
             final var newSettings = new DBTypeMappingNodeSettings();
-            newSettings.m_byNameSettings = DBTypeMappingPersistorUtils.loadByNameSettings(settings);
-            newSettings.m_byTypeSettings = DBTypeMappingPersistorUtils.loadByTypeSettings(settings);
+            newSettings.m_byNameSettings = DBTypeMappingPersistorUtils.loadByNameInputSettings(settings);
+            newSettings.m_byTypeSettings = DBTypeMappingPersistorUtils.loadByTypeInputSettings(settings);
             return newSettings;
         }
 

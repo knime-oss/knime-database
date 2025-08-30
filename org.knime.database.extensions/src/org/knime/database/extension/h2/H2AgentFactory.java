@@ -48,6 +48,8 @@ package org.knime.database.extension.h2;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
 import org.knime.database.agent.loader.DBLoader;
@@ -82,16 +84,35 @@ public class H2AgentFactory extends AbstractDBAgentFactory {
         SAMPLING_ATTRIBUTES = builder.build();
     }
 
+    private static final AttributeCollection STRUCTURE_MANIPULATION_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder =
+            AttributeCollection.builder(DefaultDBStructureManipulator.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBStructureManipulator.ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT,
+            false);
+        STRUCTURE_MANIPULATION_ATTRIBUTES = builder.build();
+    }
+
     /**
      * Constructs an {@link H2AgentFactory}.
      */
     public H2AgentFactory() {
+
+//      DON'T FORGET TO REGISTER NEW AGENTS ALSO IN PLUGIN.XML!
+
         putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class, parameters -> new H2DBMetadataReader(parameters.getSessionReference()));
+
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new H2DBSampling(parameters.getSessionReference()));
+
         putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSessionReference()));
+
         putCreator(DBLoader.class, parameters -> new H2DBLoader(parameters.getSessionReference()));
+
+        putAttributes(DBStructureManipulator.class, STRUCTURE_MANIPULATION_ATTRIBUTES);
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
     }
 
 }

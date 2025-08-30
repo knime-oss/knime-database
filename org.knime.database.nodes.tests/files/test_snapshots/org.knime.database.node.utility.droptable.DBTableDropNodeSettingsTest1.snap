@@ -1,0 +1,132 @@
+{
+  "data" : {
+    "model" : {
+      "tableSelection" : {
+        "catalogName" : "",
+        "schemaName" : "xyz",
+        "tableName" : "abz"
+      },
+      "ifTableDoesNotExist" : "FAIL",
+      "ifTableHasRelations" : "DELETE_ALL_RELATED"
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "ifTableDoesNotExist" : {
+            "oneOf" : [ {
+              "const" : "IGNORE",
+              "title" : "Ignore"
+            }, {
+              "const" : "FAIL",
+              "title" : "Fail"
+            } ],
+            "title" : "If table does not exist",
+            "description" : "The behavior if the selected table does not exist.\n<ul>\n<li><b>Ignore</b>: Skip the deletion of non-existent tables silently.</li>\n<li><b>Fail</b>: Throw an error and abort node execution.</li>\n</ul>",
+            "default" : "IGNORE"
+          },
+          "ifTableHasRelations" : {
+            "oneOf" : [ {
+              "const" : "IGNORE",
+              "title" : "Ignore"
+            }, {
+              "const" : "DELETE_ALL_RELATED",
+              "title" : "Delete all related tables"
+            } ],
+            "title" : "If other tables have relations to this table",
+            "description" : "The behavior if other tables have relations to the selected table.\n<ul>\n<li><b>Ignore</b>: Don't drop the table from the database.</li>\n<li><b>Delete all related tables</b>: Delete the selected table and all related tables, recursively.\nThis also removes any data in those tables - use with caution!\n<br/>\nThe option is ignored if it is not supported by the database e.g. DB2, Hive, Impala or SQLite.\n</li>\n</ul>",
+            "default" : "IGNORE"
+          },
+          "tableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : {
+                "type" : "string",
+                "title" : "Database name",
+                "description" : "The name of the database (or catalogue) to use.",
+                "default" : ""
+              },
+              "schemaName" : {
+                "type" : "string",
+                "title" : "Schema name",
+                "description" : "The database schema to read the table from.",
+                "default" : ""
+              },
+              "tableName" : {
+                "type" : "string",
+                "title" : "Table name",
+                "description" : "Name of the database table to read data from. Must match the table name as it appears in the selected schema.\n",
+                "default" : ""
+              }
+            },
+            "default" : {
+              "catalogName" : "",
+              "schemaName" : "",
+              "tableName" : ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/tableSelection",
+      "options" : {
+        "format" : "dbTableChooser",
+        "dbConnected" : true,
+        "catalogsSupported" : false,
+        "validateSchema" : false,
+        "validateTable" : false
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/ifTableDoesNotExist",
+      "options" : {
+        "format" : "valueSwitch"
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/ifTableHasRelations",
+      "options" : {
+        "format" : "radio",
+        "radioLayout" : "vertical"
+      }
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "tableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : { },
+              "schemaName" : { },
+              "tableName" : { }
+            },
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "tableName" ] ]
+            } ]
+          },
+          "ifTableDoesNotExist" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "failIfNotExists" ] ]
+            } ]
+          },
+          "ifTableHasRelations" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "cascade" ] ]
+            } ]
+          }
+        }
+      }
+    }
+  }
+}

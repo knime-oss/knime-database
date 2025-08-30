@@ -58,7 +58,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.util.DerivableProperties;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.util.NodeSettingsMigrationVariablesUtilities;
@@ -111,16 +110,22 @@ public abstract class SpecificDBConnectorNodeMigrationRule<T1 extends SpecificDB
         }
     }
 
+    /**
+     * @since 5.7
+     */
     @Override
-    protected void migrateOutputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings,
-        final DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException {
-        newSettings.m_outputMapping = getOutputMapping(origModelSettings, mappingService);
+    protected void migrateOutputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings)
+        throws InvalidSettingsException {
+        newSettings.m_outputMapping = getOutputMapping(origModelSettings);
     }
 
+    /**
+     * @since 5.7
+     */
     @Override
-    protected void migrateInputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings,
-        final DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException {
-        newSettings.m_inputMapping = getInputMapping(origModelSettings, mappingService);
+    protected void migrateInputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings)
+        throws InvalidSettingsException {
+        newSettings.m_inputMapping = getInputMapping(origModelSettings);
     }
 
     @Override

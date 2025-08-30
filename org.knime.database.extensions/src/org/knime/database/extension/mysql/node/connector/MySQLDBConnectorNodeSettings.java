@@ -48,11 +48,6 @@
  */
 package org.knime.database.extension.mysql.node.connector;
 
-import java.util.List;
-
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeSettings.ConnectorModification;
@@ -60,10 +55,8 @@ import org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeSet
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.credentials.Credentials;
 
 /**
@@ -93,6 +86,16 @@ public class MySQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
             return MySQLDBDriverChoicesProvider.class;
         }
 
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="https://dev.mysql.com/\
+                    doc/connector-j/5.1/en/connector-j-reference-configuration-properties.html">MySQL documentation\
+                    </a>.
+                    """;
+        }
     }
 
     static final class MySQLDBDialectChoicesProvider extends DBDialectChoicesProvider {
@@ -128,25 +131,4 @@ public class MySQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
     @Widget(title = "Credentials", description = "The credentials used for the authentication.")
     @Layout(AuthenticationSection.class)
     Credentials m_credentials = new Credentials();
-
-    static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
-
-        @Override
-        protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
-            return AvailableAuthenticationTypesProvider.class;
-        }
-    }
-
-    static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {
-
-        private static final List<AuthenticationType> TYPES =
-            List.of(AuthenticationSettings.AuthenticationType.USER_PWD, //
-                AuthenticationSettings.AuthenticationType.KERBEROS);
-
-        @Override
-        public List<AuthenticationType> choices(final NodeParametersInput context) {
-            return TYPES;
-        }
-    }
-
 }

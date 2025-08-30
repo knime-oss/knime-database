@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <config key="tableSelection">
+        <entry key="catalogName" type="xstring" value=""/>
+        <entry key="schemaName" type="xstring" value="xyz"/>
+        <entry key="tableName" type="xstring" value="abz"/>
+    </config>
+    <entry key="ifTableDoesNotExist" type="xstring" value="FAIL"/>
+    <entry key="ifTableHasRelations" type="xstring" value="DELETE_ALL_RELATED"/>
+</config>

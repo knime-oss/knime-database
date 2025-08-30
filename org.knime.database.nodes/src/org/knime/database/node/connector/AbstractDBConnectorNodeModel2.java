@@ -73,8 +73,6 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.FailableFunction;
-import org.knime.core.data.DataType;
-import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -88,7 +86,6 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.core.node.workflow.VariableType;
-import org.knime.node.parameters.NodeParameters;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.DBType;
@@ -104,10 +101,10 @@ import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DeprecatedDriverInfo;
-import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionCache;
@@ -119,6 +116,7 @@ import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
+import org.knime.node.parameters.NodeParameters;
 
 /**
  * Abstract class that all database connector node models should implement.
@@ -171,26 +169,6 @@ public abstract class AbstractDBConnectorNodeModel2<S extends NodeParameters> ex
     }
 
     /**
-     * Converts the string representation of a consumption path to the actual {@link ConsumptionPath}.
-     *
-     * @param mappingService
-     * @param dataType
-     * @param path
-     * @return the consumption path
-     * @throws InvalidSettingsException if consumption path is not found
-     * @since 5.6
-     */
-    protected static ConsumptionPath getConsumptionPath(
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, final DataType dataType,
-        final String path) throws InvalidSettingsException {
-        return mappingService.getConsumptionPathsFor(dataType).stream()
-            .filter(cpath -> String.format("%s;%s", cpath.getConverterFactory().getIdentifier(),
-                cpath.getConsumerFactory().getIdentifier()).equals(path))
-            .findFirst()
-            .orElseThrow(() -> new InvalidSettingsException(String.format("No consumption path found for %s", path)));
-    }
-
-    /**
      * Generate the dataType configuration from the out mapping settings.
      *
      * @param mappingService
@@ -205,14 +183,14 @@ public abstract class AbstractDBConnectorNodeModel2<S extends NodeParameters> ex
         final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
         final var nameSettings = outputMapping.getByNameSettings();
         for (int i = 0; i < nameSettings.length; i++) {
-            final var dataType = nameSettings[i].getFromColType();
+            final var dataType = nameSettings[i].getFromType();
             mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
-                dataType, getConsumptionPath(mappingService, dataType, nameSettings[i].getToColType()));
+                dataType, nameSettings[i].getConsumptionPath(mappingService));
         }
         final var typeSettings = outputMapping.getByTypeSettings();
         for (int i = 0; i < typeSettings.length; i++) {
             final var dataType = typeSettings[i].getFromType();
-            mapping.addRule(dataType, getConsumptionPath(mappingService, dataType, typeSettings[i].getToType()));
+            mapping.addRule(dataType, typeSettings[i].getConsumptionPath(mappingService));
         }
 
         return mapping;
@@ -500,8 +478,8 @@ public abstract class AbstractDBConnectorNodeModel2<S extends NodeParameters> ex
     /**
      * Creates a {@linkplain DBConnectionController} from the given arguments.
      * <p>
-     * The default implementation of this method calls {@link #createConnectionController(NodeParameters)} with the
-     * 2nd argument received.
+     * The default implementation of this method calls {@link #createConnectionController(NodeParameters)} with the 2nd
+     * argument received.
      * </p>
      *
      * @param inObjects the unmodifiable list of the objects received through the in-ports.

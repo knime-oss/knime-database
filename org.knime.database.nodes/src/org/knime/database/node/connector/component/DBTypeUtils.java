@@ -51,9 +51,9 @@ package org.knime.database.node.connector.component;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.StateProvider;
 

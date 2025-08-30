@@ -42,87 +42,57 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jun 25, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.connector.tablewriter;
 
 import java.sql.SQLType;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.model.DBTable;
-import org.knime.database.node.DBDataNodeModel;
-import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.node.DBDataWebUINodeModel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
- * Node model representing a connection table writer.
  *
- * @author Gal Rubinstein
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
+@SuppressWarnings("restriction")
+final class DBConnectionTableWriterNodeModel extends DBDataWebUINodeModel<DBConnectionTableWriterNodeSettings> {
 
-    private final SettingsModelDBMetadata m_tableSelectModel = createSettingsModelDBMetadata();
-
-    private final SettingsModelString m_tableExistCommand = createTableExistingOptionSetting();
-
-    /**
-     * Created a setting holder for the table exist functionality.
-     *
-     * @return a setting holder for the table exist functionality.
-     */
-    static SettingsModelString createTableExistingOptionSetting() {
-        return new SettingsModelString("table_exist_command", DBConnectorTableWriterExistingTableOption.FAIL.name());
-    }
-
-    /**
-     * {@link SettingsModelDBMetadata} creator method.
-     *
-     * @return a new instance.
-     */
-    protected static SettingsModelDBMetadata createSettingsModelDBMetadata() {
-        return new SettingsModelDBMetadata("dbTable");
-    }
-
-    /**
-     * Create the option radio group for table exist functionality.
-     *
-     * @param option settings to hold to selected option.
-     * @return component to use to display select the desired option.
-     */
-    protected DialogComponentButtonGroup createTableExistOptions(final SettingsModelString option) {
-        return new DialogComponentButtonGroup(option, null, false, DBConnectorTableWriterExistingTableOption.values());
+    DBConnectionTableWriterNodeModel(final WebUINodeConfiguration configuration) {
+        super(configuration, DBConnectionTableWriterNodeSettings.class);
     }
 
     @Override
-    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
-        return portSpec;
+    public DBDataPortObjectSpec[] configure(final DBDataPortObjectSpec[] inSpecs,
+        final DBConnectionTableWriterNodeSettings settings) throws InvalidSettingsException {
+        return inSpecs;
     }
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
-
-        final DBTable table = m_tableSelectModel.toDBTable();
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime,
+        final DBConnectionTableWriterNodeSettings settings) throws Exception {
+        final DBTable table = new DefaultDBTable(settings.m_tableSelection.m_tableName,
+            settings.m_tableSelection.m_schemaName, settings.m_tableSelection.m_catalogName);
 
         final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         if (!tableExist) {
             session.getAgent(DBStructureManipulator.class).createTableAsSelect(exec, table, data.getQuery());
         } else {
-            final DBConnectorTableWriterExistingTableOption option =
-                DBConnectorTableWriterExistingTableOption.getByName(m_tableExistCommand.getStringValue());
-
-            switch (option) {
+            switch (settings.m_actionOnTableExists) {
                 case FAIL:
                     exec.setMessage("Table exists");
                     throw new Exception("Table exists");
@@ -136,23 +106,6 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
         }
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table, externalToKnime);
-    }
-
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_tableExistCommand.saveSettingsTo(settings);
-        m_tableSelectModel.saveSettingsTo(settings);
-    }
-
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_tableSelectModel.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_tableExistCommand.loadSettingsFrom(settings);
-        m_tableSelectModel.loadSettingsFrom(settings);
     }
 
 }

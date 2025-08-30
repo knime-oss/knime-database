@@ -92,6 +92,15 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
             return H2DBDriverChoicesProvider.class;
         }
 
+        @Override
+        protected String getJDBCDescription() {
+            return """
+                    This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a \
+                    constant, credential user, credential password or KNIME URL.
+                    For more information about the supported driver properties see the <a href="http://www.h2database.\
+                    com/html/tutorial.html#connecting_using_jdbc">H2 documentation</a>.
+                    """;
+        }
     }
 
     static final class H2DBDialectChoicesProvider extends DBDialectChoicesProvider {

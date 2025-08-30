@@ -17,11 +17,11 @@
       <Agent
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <Agent
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
       <Agent
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"

@@ -58,6 +58,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
@@ -223,6 +224,10 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     protected interface DBDriverRef extends ParameterReference<String>, Modification.Reference {
     }
 
+    interface DBConnectorJDBCParametersRef extends Modification.Reference {
+
+    }
+
     /**
      * DB type.
      */
@@ -272,6 +277,7 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     @Widget(title = "JDBC parameters", description = "")
     @ArrayWidget(addButtonText = "Add parameter", elementTitle = "Parameter")
     @ValueProvider(SpecificJDBCProvider.class)
+    @Modification.WidgetReference(DBConnectorJDBCParametersRef.class)
     public DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];
 
     /**
@@ -294,7 +300,7 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     @Modification(DBConnectorAdditionalSettingsModification.class)
     public AdditionalSettings m_additionalSettings = new AdditionalSettings();
 
-    static final class SpecificJDBCProvider extends AbstractJDBCProvider  {
+    static final class SpecificJDBCProvider extends AbstractJDBCProvider {
 
         private Supplier<String> m_dbType;
 
@@ -421,6 +427,8 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
             group.find(DBDialectRef.class).addAnnotation(ChoicesProvider.class).withValue(getDialectProvider())
                 .modify();
             group.find(DBDriverRef.class).addAnnotation(ChoicesProvider.class).withValue(getDriverProvider()).modify();
+            group.find(DBConnectorJDBCParametersRef.class).modifyAnnotation(Widget.class)
+                .withProperty("description", getJDBCDescription()).modify();
         }
 
         /**
@@ -432,6 +440,14 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
          * @return a db type specific driver choices provider.
          */
         protected abstract Class<? extends DBDriverChoicesProvider> getDriverProvider();
+
+        /**
+         * @return the description of the JDBC parameter field.
+         * @since 5.7
+         */
+        protected String getJDBCDescription() {
+            return "";
+        };
     }
 
     /**
@@ -456,6 +472,19 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
         final var lastItem = items.get(items.size() - 1);
         final var otherItems = items.subList(0, items.size() - 1);
         return String.format("%s and %s", String.join(", ", otherItems), lastItem);
+    }
 
+    /**
+     * Can be overwritten and used to limit the available authentication types.
+     *
+     * @author Martin Sillye, TNG Technology Consulting GmbH
+     * @since 5.7
+     */
+    protected abstract static class DBAuthenticationTypeModification extends AuthenticationTypeModification {
+        @Override
+        protected Optional<String> getAuthenticationTypeDescription() {
+            return Optional
+                .of("The type of the used authentication. Available options may vary depending on the database type.");
+        }
     }
 }

@@ -42,44 +42,48 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jun 25, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.connector.tablewriter;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * {@link NodeFactory} for {@link DBConnectionTableWriterNodeModel}.
- * @author Gal Rubinstein
+ *
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public final class DBConnectionTableWriterNodeFactory
-        extends NodeFactory<DBConnectionTableWriterNodeModel> {
+@SuppressWarnings("restriction")
+public final class DBConnectionTableWriterNodeFactory extends WebUINodeFactory<DBConnectionTableWriterNodeModel> {
+
+    /**
+    *
+    */
+    public DBConnectionTableWriterNodeFactory() {
+        super(CONFIGURATION);
+    }
 
     @Override
     public DBConnectionTableWriterNodeModel createNodeModel() {
-        return new DBConnectionTableWriterNodeModel();
+        return new DBConnectionTableWriterNodeModel(CONFIGURATION);
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Writer (DB Data)") //
+        .icon("db_connection_writer.png") //
+        .shortDescription("Writes the input database table into a new database table.") //
+        .fullDescription("""
+                Writes the table from the input database connection into a new table inside the database.
+                """) //
+        .modelSettingsClass(DBConnectionTableWriterNodeSettings.class) //
+        .nodeType(NodeType.Sink)
+        .addInputPort("DB Data to write", DBDataPortObject.TYPE, "DB Data referencing the data to write.") //
+        .addOutputPort("DB Data", DBDataPortObject.TYPE,
+            "DB Data referencing the database table the data was inserted into.") //
+        .keywords("database", "copy", "write", "db") //
+        .build();
 
-    @Override
-    public NodeView<DBConnectionTableWriterNodeModel> createNodeView(
-            final int viewIndex, final DBConnectionTableWriterNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBConnectionTableWriterNodeDialog();
-    }
 }

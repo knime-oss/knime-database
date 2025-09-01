@@ -63,7 +63,7 @@ import org.knime.database.node.io.delete2.DBDelete2NodeSettings.TableSelectionMo
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, validateTable = true, validateSchema = true)
+@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, allowViews = false)
 @Modification({DBDeleteModification.class, TableSelectionModification.class})
 final class DBDelete2NodeSettings extends DBManipulation2NodeSettings {
 

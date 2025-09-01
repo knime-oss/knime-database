@@ -85,8 +85,8 @@ final class DBConnectionTableWriterNodeModel extends DBDataWebUINodeModel<DBConn
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime,
         final DBConnectionTableWriterNodeSettings settings) throws Exception {
-        final DBTable table = new DefaultDBTable(settings.m_tableSelection.m_tableName,
-            settings.m_tableSelection.m_schemaName, settings.m_tableSelection.m_catalogName);
+        final DBTable table = new DefaultDBTable(settings.m_tableSelection.getTableName(),
+            settings.m_tableSelection.getSchemaName(), settings.m_tableSelection.getCatalogName());
 
         final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         if (!tableExist) {
@@ -108,4 +108,9 @@ final class DBConnectionTableWriterNodeModel extends DBDataWebUINodeModel<DBConn
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table, externalToKnime);
     }
 
+    @Override
+    protected void validateSettings(final DBConnectionTableWriterNodeSettings settings)
+        throws InvalidSettingsException {
+        settings.m_tableSelection.validateSchemaAndTable();
+    }
 }

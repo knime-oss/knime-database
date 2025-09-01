@@ -325,8 +325,7 @@
               "schemaName" : {
                 "type" : "string",
                 "title" : "Schema name",
-                "description" : "The optional database schema name.",
-                "default" : ""
+                "description" : "The optional database schema name."
               },
               "tableName" : {
                 "type" : "string",
@@ -336,7 +335,7 @@
               }
             },
             "default" : {
-              "schemaName" : "",
+              "catalogName" : "",
               "tableName" : ""
             }
           },
@@ -461,7 +460,6 @@
         "scope" : "#/properties/model/properties/tableSelection",
         "options" : {
           "format" : "dbTableChooser",
-          "dbConnected" : true,
           "catalogsSupported" : false,
           "validateSchema" : true,
           "validateTable" : false
@@ -478,19 +476,19 @@
         "scope" : "#/properties/model/properties/batchSize",
         "options" : {
           "validation" : {
-            "min" : {
-              "parameters" : {
-                "min" : 1.0,
-                "isExclusive" : false
-              },
-              "errorMessage" : "The value must be at least 1."
-            },
             "max" : {
+              "errorMessage" : "The value must not exceed 2147483647.",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              },
-              "errorMessage" : "The value must not exceed 2147483647."
+              }
+            },
+            "min" : {
+              "errorMessage" : "The value must be at least 1.",
+              "parameters" : {
+                "min" : 1.0,
+                "isExclusive" : false
+              }
             }
           },
           "isAdvanced" : true

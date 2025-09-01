@@ -108,7 +108,7 @@ import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinVa
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(ManipulationDBTableAdapter.class)
+@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, allowViews = false)
 public abstract class DBManipulation2NodeSettings implements NodeParameters {
 
     /**
@@ -197,7 +197,7 @@ public abstract class DBManipulation2NodeSettings implements NodeParameters {
 
     @Widget(title = "Database table selection", description = "Select a database table to use in this node.")
     @Layout(TableSection.class)
-    DBTableSelection m_tableSelection = new DBTableSelection("", "");
+    DBTableSelection m_tableSelection = new DBTableSelection();
 
     enum ActionOnDatabaseError {
             @Label(value = "Fail", description = "The node will abort the execution and fail on errors.")

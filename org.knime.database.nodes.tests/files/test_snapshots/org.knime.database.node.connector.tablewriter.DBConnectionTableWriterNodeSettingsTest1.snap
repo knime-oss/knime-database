@@ -42,8 +42,7 @@
               "schemaName" : {
                 "type" : "string",
                 "title" : "Schema name",
-                "description" : "The optional database schema name.",
-                "default" : ""
+                "description" : "The optional database schema name."
               },
               "tableName" : {
                 "type" : "string",
@@ -53,7 +52,7 @@
               }
             },
             "default" : {
-              "schemaName" : "",
+              "catalogName" : "",
               "tableName" : ""
             }
           }
@@ -67,9 +66,8 @@
       "scope" : "#/properties/model/properties/tableSelection",
       "options" : {
         "format" : "dbTableChooser",
-        "dbConnected" : true,
         "catalogsSupported" : false,
-        "validateSchema" : false,
+        "validateSchema" : true,
         "validateTable" : false
       }
     }, {

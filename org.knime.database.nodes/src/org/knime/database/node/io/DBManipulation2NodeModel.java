@@ -96,7 +96,6 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.io.DBManipulation2NodeSettings.ActionOnDatabaseError;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
@@ -172,10 +171,6 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
 
         final DBSession session = sessionSpec.getDBSession();
 
-        if (StringUtils.isBlank(modelSettings.m_tableSelection.m_tableName)) {
-            throw new InvalidSettingsException("Configure node and enter a valid table name.");
-        }
-
         validateColumnsSettings(tableSpec, modelSettings);
 
         final DataTableSpec dataOutputSpec = getDataOutputSpec(modelSettings, tableSpec);
@@ -200,13 +195,13 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
         if (modelSettings.m_disablePort) {
             dbDataOutputSpec = InactiveBranchPortObjectSpec.INSTANCE;
         } else {
-            m_dataPortOutputSpec = DBDataPortObjectSpec
-                .create(exec, session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
-                    DataTypeMappingConfigurationData.from(externalToKnime),
-                    () -> createDbDataObject(exec, session, externalToKnime,
-                        new DefaultDBTable(modelSettings.m_tableSelection.m_tableName,
-                            modelSettings.m_tableSelection.m_schemaName,
-                            modelSettings.m_tableSelection.m_catalogName)));
+            m_dataPortOutputSpec = DBDataPortObjectSpec.create(exec, session.getID(),
+                DataTypeMappingConfigurationData.from(knimeToExternal),
+                DataTypeMappingConfigurationData.from(externalToKnime),
+                () -> createDbDataObject(exec, session, externalToKnime,
+                    new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
+                        modelSettings.m_tableSelection.getSchemaName(),
+                        modelSettings.m_tableSelection.getCatalogName())));
             dbDataOutputSpec = m_dataPortOutputSpec;
         }
 
@@ -345,8 +340,8 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
             knimeToExternal, statusListener);
 
         final DMLResult result = executeWriter(exec, session, session.getAgent(DBWriter.class), params,
-            new DefaultDBTable(modelSettings.m_tableSelection.m_tableName, modelSettings.m_tableSelection.m_schemaName,
-                modelSettings.m_tableSelection.m_catalogName));
+            new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
+                modelSettings.m_tableSelection.getSchemaName(), modelSettings.m_tableSelection.getCatalogName()));
 
         addExistingWarningsToNode(result);
 
@@ -357,8 +352,9 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
                 : createDbDataObject(exec, session,
                     sessionPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME),
-                    new DefaultDBTable(modelSettings.m_tableSelection.m_tableName,
-                        modelSettings.m_tableSelection.m_schemaName, modelSettings.m_tableSelection.m_catalogName));
+                    new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
+                        modelSettings.m_tableSelection.getSchemaName(),
+                        modelSettings.m_tableSelection.getCatalogName()));
 
             dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
         }
@@ -478,9 +474,7 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
 
     @Override
     protected void validateSettings(final S settings) throws InvalidSettingsException {
-        if (StringUtils.isBlank(settings.m_tableSelection.m_tableName)) {
-            throw new InvalidSettingsException(SettingsModelDBMetadata.MSG_NO_TABLE_NAME);
-        }
+        settings.m_tableSelection.validateSchemaAndTable();
         final var nameSettings = settings.m_outputMapping.m_byNameSettings;
         for (final var nameSetting : nameSettings) {
             if (nameSetting.getFromType() == null) {

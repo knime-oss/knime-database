@@ -59,7 +59,7 @@ import org.knime.node.parameters.Widget;
  *
  * @author David Hickey, TNG Technology Consulting GmbH
  */
-@DBTableAdapterProvider(DefaultDBTableAdapter.class)
+@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, allowViews = true)
 final class DBHiddenTestNodeSettings implements NodeParameters {
 
     @Widget(title = "Database Table Selection", description = "Select a database table to use in this node.")

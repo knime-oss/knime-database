@@ -72,7 +72,7 @@ import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(DefaultDBTableAdapter.class)
+@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, allowViews = false)
 final class DBTableDropNodeSettings implements NodeParameters {
 
     @Widget(title = "Table Selection", description = "Select the table to drop.")

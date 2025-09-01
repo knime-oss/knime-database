@@ -72,13 +72,13 @@ import org.knime.node.parameters.widget.choices.RadioButtonsWidget;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(DefaultDBTableAdapter.class)
+@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, validateTable = false, allowViews = false)
 final class DBConnectionTableWriterNodeSettings implements NodeParameters {
 
     @Widget(title = "Database table selection", description = "Select a database table to use in this node.")
     @Migration(DBTableMigration.class)
     @Modification(TableSelectionModification.class)
-    DBTableSelection m_tableSelection = new DBTableSelection("", "");
+    DBTableSelection m_tableSelection = new DBTableSelection();
 
     static final class TableSelectionModification extends DBTableSelectionModification {
 

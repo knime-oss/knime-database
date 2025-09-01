@@ -52,8 +52,7 @@
               "schemaName" : {
                 "type" : "string",
                 "title" : "Schema name",
-                "description" : "The database schema to read the table from.",
-                "default" : ""
+                "description" : "The database schema to read the table from. If not provided, the default schema of the database will be used.\n"
               },
               "tableName" : {
                 "type" : "string",
@@ -78,10 +77,9 @@
       "scope" : "#/properties/model/properties/tableSelection",
       "options" : {
         "format" : "dbTableChooser",
-        "dbConnected" : true,
         "catalogsSupported" : false,
-        "validateSchema" : false,
-        "validateTable" : false
+        "validateSchema" : true,
+        "validateTable" : true
       }
     }, {
       "type" : "Control",

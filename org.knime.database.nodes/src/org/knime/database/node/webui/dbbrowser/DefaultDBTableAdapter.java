@@ -64,11 +64,13 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
+import org.knime.database.model.DBView;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.AbstractDBPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.node.parameters.NodeParametersInput;
 
 /**
  * Default implementation for a Table Adapter. Override the {@link DefaultDBTableAdapter#getPortNumber()} method if the
@@ -80,6 +82,8 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 public class DefaultDBTableAdapter extends DBTableAdapter {
 
     private DBMetadataReader m_reader;
+
+    private final Supplier<PortObjectSpec[]> m_specsSupplier;
 
     private DBMetadataReader getReader() {
         if (m_reader == null) {
@@ -94,26 +98,52 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
         return new ExecutionMonitor();
     }
 
-    protected DefaultDBTableAdapter(final Supplier<PortObjectSpec[]> inputPortSpecSupplier) {
-        super(inputPortSpecSupplier);
+    /**
+     * Constructor called by the framework.
+     *
+     * @param specsSupplier supplying the input specs
+     */
+    public DefaultDBTableAdapter(final Supplier<PortObjectSpec[]> specsSupplier) {
+        m_specsSupplier = specsSupplier;
     }
 
     /**
-     * @return a port object
+     * Validates the input port spec (and its presence).
+     *
+     * @param input the input to validate. Although passed in separately, this will also validate the supplied specs
+     *            passed in in the constructor.
+     *
+     * @throws InvalidSettingsException if validation fails, i.e. in one of the cases:
+     *             <ul>
+     *             <li>the port is not connected</li>
+     *             <li>the port is connected but the spec is null</li>
+     *             <li>the port spec is of an unsupported type</li>
+     *             <li>the port spec is of a supported type but invalid</li>
+     *             </ul>
+     */
+    private void validateSpec(final NodeParametersInput input) throws InvalidSettingsException {
+        final var portSpecOpt = input.getInPortSpec(getPortNumber());
+        if (portSpecOpt.isEmpty()) {
+            throw new InvalidSettingsException("No database is currently connected. "
+                + "To proceed, connect a database to the input port, or re-execute any upstream connector nodes.");
+        }
+        final var portSpec = portSpecOpt.get();
+        if (portSpec instanceof DBSessionPortObjectSpec) {
+            DBNodeModelHelper.asDBSessionPortObjectSpec(portSpec);
+        } else if (portSpec instanceof DBDataPortObjectSpec) {
+            DBNodeModelHelper.asDBDataPortObjectSpec(portSpec);
+        } else {
+            throw new InvalidSettingsException(String.format("Input port type not supported. Port spec: %s", portSpec));
+        }
+    }
+
+    /**
+     * Called after validation.
+     *
+     * @return the port object spec at the given port index.
      */
     private AbstractDBPortObject getSpec() {
-        try {
-            final var portSpec = m_inputPortSpecSupplier.get()[getPortNumber()];
-            if (portSpec instanceof DBSessionPortObjectSpec) {
-                return DBNodeModelHelper.asDBSessionPortObjectSpec(m_inputPortSpecSupplier.get()[getPortNumber()]);
-            } else if (portSpec instanceof DBDataPortObjectSpec) {
-                return DBNodeModelHelper.asDBDataPortObjectSpec(portSpec);
-            } else {
-                throw new InvalidSettingsException("Input port type not supported.");
-            }
-        } catch (InvalidSettingsException ex) {
-            throw new IllegalStateException(ex);
-        }
+        return (AbstractDBPortObject)m_specsSupplier.get()[getPortNumber()];
     }
 
     private static <T> Stream<T> iterableToStream(final Iterable<T> it) {
@@ -164,9 +194,9 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
     }
 
     @Override
-    public List<String> listTables(final String database, final String schema) throws SQLException {
+    public List<AdapterTable> listTables(final String database, final String schema) throws SQLException {
         return listTablesInternal(database, schema).stream() //
-            .map(DBTable::getName) //
+            .map(t -> new AdapterTable(t.getName(), t.getSchema().orElse(null), t.getCatalog().orElse(null))) //
             .toList();
     }
 
@@ -178,11 +208,32 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
     }
 
     @Override
-    public boolean isDbConnected() {
+    public List<AdapterTable> listViews(final String database, final String schema) throws SQLException {
+        return listViewsInternal(database, schema).stream() //
+            .map(t -> new AdapterTable(t.getName(), t.getSchema().orElse(null), t.getCatalog().orElse(null))) //
+            .toList();
+    }
+
+    private List<DBView> listViewsInternal(final String database, final String schema) throws SQLException {
+        return listSchemasInternal(database).stream() //
+            .filter(s -> s.getName().equalsIgnoreCase(schema)) //
+            .flatMap(s -> iterableToStream(s.getViews())) //
+            .toList();
+    }
+
+    @Override
+    public Optional<String> getDbConnectionError(final NodeParametersInput input) {
         try {
-            return getSpec().isSessionExists();
-        } catch (IllegalStateException e) {
-            return false;
+            validateSpec(input);
+            if (!getSpec().isSessionExists()) {
+                return Optional.of("No database session. Consider reexecuting successor nodes.");
+            }
+            return Optional.empty();
+        } catch (InvalidSettingsException e) {
+            if (e.getMessage() == null) {
+                return Optional.of("An unknown error occurred.");
+            }
+            return Optional.of(e.getMessage());
         }
     }
 }

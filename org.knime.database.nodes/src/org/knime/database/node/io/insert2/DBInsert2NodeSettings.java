@@ -64,7 +64,7 @@ import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, validateTable = true, validateSchema = true)
+@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, allowViews = false)
 @Modification({DBInsertModification.class, TableSelectionModification.class})
 final class DBInsert2NodeSettings extends DBManipulation2NodeSettings {
 

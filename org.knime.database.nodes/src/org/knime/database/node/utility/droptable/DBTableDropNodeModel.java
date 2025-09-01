@@ -115,15 +115,13 @@ public class DBTableDropNodeModel extends DBSessionWebUiNodeModel<DBTableDropNod
 
     @Override
     protected void validateSettings(final DBTableDropNodeSettings settings) throws InvalidSettingsException {
-        if (settings.m_tableSelection.m_tableName.isEmpty()) {
-            throw new InvalidSettingsException("Table name must not be empty.");
-        }
+        settings.m_tableSelection.validateSchemaAndTable();
     }
 
     private static DBTableDropConfig fromSettings(final DBTableDropNodeSettings settings) {
         final DBTableDropConfig config = new DBTableDropConfig();
-        config.getTableName().setValues(new DefaultDBColumnContainer(settings.m_tableSelection.m_tableName,
-            settings.m_tableSelection.m_schemaName, settings.m_tableSelection.m_catalogName));
+        config.getTableName().setValues(new DefaultDBColumnContainer(settings.m_tableSelection.getTableName(),
+            settings.m_tableSelection.getSchemaName(), settings.m_tableSelection.getCatalogName()));
         config.getFailIfNotExists().setBooleanValue(settings.m_ifTableDoesNotExist == IfTableDoesNotExist.FAIL);
         config.getCascade().setBooleanValue(settings.m_ifTableHasRelations == IfTableHasRelations.DELETE_ALL_RELATED);
         return config;

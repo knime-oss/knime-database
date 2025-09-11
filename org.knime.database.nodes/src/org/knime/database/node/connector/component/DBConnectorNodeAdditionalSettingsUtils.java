@@ -62,6 +62,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DotToDashMapKeyConverter;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicSettingsWidget;
@@ -91,6 +92,8 @@ import org.knime.node.parameters.updates.StateProvider;
  */
 @SuppressWarnings({"restriction", "javadoc"})
 public final class DBConnectorNodeAdditionalSettingsUtils {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeAdditionalSettingsUtils.class);
 
     public abstract static class AbstractDBConnectorAdditionalSettingsValueProvider
         implements StateProvider<AdditionalSettings> {
@@ -237,7 +240,8 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
                 }
             };
         } else {
-            throw new StateComputationFailureException("Unsupported attribute type: " + attr.getValueType());
+            LOGGER.error("Unsupported attribute type: " + attr.getValueType());
+            throw new StateComputationFailureException();
         }
     }
 

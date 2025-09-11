@@ -48,9 +48,9 @@
  */
 package org.knime.database.node.utility.tablecreator3;
 
-import static org.knime.database.node.utility.tablecreator.util.DBTableCreatorExistingTableOption.IGNORE;
+import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getColumns;
+import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getKeys;
 
-import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -59,7 +59,6 @@ import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.context.ports.PortsConfiguration;
@@ -69,28 +68,22 @@ import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
-import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.util.DBNodeModelHelper;
-import org.knime.database.node.utility.tablecreator.util.DBTableCreatorExistingTableOption;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeSettings.ActionOnTableExists;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeSettings.ColumnsSettings;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeSettings.KeysSettings;
+import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.ActionOnTableExists;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.session.DBSession;
 
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-@SuppressWarnings("restriction")
-public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSettings> {
+@SuppressWarnings({"restriction", "deprecation"})
+public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeParameters> {
 
     /** No column specified error message. */
     public static final String MSG_NO_COLUMN = "At least one column must be defined.";
@@ -99,30 +92,12 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSe
     public static final String MSG_EMPTY_TABLE = "Table name is empty.";
 
     DBTableCreate3NodeModel(final PortsConfiguration configuration) {
-        super(configuration.getInputPorts(), configuration.getOutputPorts(), DBTableCreate3NodeSettings.class);
-    }
-
-    class ColumnElement {
-
-        ColumnElement(final String name, final DataType type, final SQLType sqlType, final boolean notNull) {
-            this.m_columnName = name;
-            this.m_type = type;
-            this.m_sqlType = sqlType;
-            this.m_notNull = notNull;
-        }
-
-        String m_columnName;
-
-        boolean m_notNull;
-
-        DataType m_type;
-
-        SQLType m_sqlType;
+        super(configuration.getInputPorts(), configuration.getOutputPorts(), DBTableCreate3NodeParameters.class);
     }
 
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs, final DBTableCreate3NodeSettings modelSettings)
-        throws InvalidSettingsException {
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs,
+        final DBTableCreate3NodeParameters modelSettings) throws InvalidSettingsException {
         final DataTableSpec tableSpec;
         final int dbPortIdx;
         final boolean useDynamic;
@@ -135,12 +110,12 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSe
             dbPortIdx = 1;
             useDynamic = true;
         }
-        final DBPortObject dbPortObject = DBNodeModelHelper.asDBPortObject(inSpecs[dbPortIdx]);
+        final var dbPortObject = DBNodeModelHelper.asDBPortObject(inSpecs[dbPortIdx]);
 
-        final boolean isColumnsEmpty = modelSettings.m_columns.length == 0;
+        final var isColumnsEmpty = modelSettings.m_columns.length == 0;
 
-        final DBTable dbTable = new DefaultDBTable(modelSettings.m_tableSelection.m_tableName,
-            modelSettings.m_tableSelection.m_schemaName, modelSettings.m_tableSelection.m_catalogName);
+        final var dbTable = new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
+            modelSettings.m_tableSelection.getSchemaName(), modelSettings.m_tableSelection.getCatalogName());
         if (StringUtils.isBlank(dbTable.getName())) {
             throw new InvalidSettingsException(MSG_EMPTY_TABLE);
         }
@@ -154,7 +129,7 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSe
         }
 
         //Output
-        final PortObjectSpec result = new DBSessionPortObjectSpec(dbPortObject);
+        final var result = new DBSessionPortObjectSpec(dbPortObject);
         if (tableSpec != null) {
             return new PortObjectSpec[]{tableSpec, result};
         }
@@ -163,7 +138,7 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSe
 
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec,
-        final DBTableCreate3NodeSettings modelSettings) throws Exception {
+        final DBTableCreate3NodeParameters modelSettings) throws Exception {
         final DataTableSpec tableSpec;
         final int dbPortIdx;
         final boolean useDynamic;
@@ -178,29 +153,29 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSe
         }
 
         exec.setMessage("Creating table");
-        final DBPortObject dbPortObject = (DBPortObject)inObjects[dbPortIdx];
+        final var dbPortObject = (DBPortObject)inObjects[dbPortIdx];
 
-        final DBSession session = dbPortObject.getDBSession();
-        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+        final var session = dbPortObject.getDBSession();
+        final var structureManipulator = session.getAgent(DBStructureManipulator.class);
 
-        final DBTypeMappingService<?, ?> mappingService =
+        final var mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortObject.getDBSession().getDBType());
 
-        final ColumnsSettings[] columnSettings = DBTableCreate3NodeSettings.getColumns(tableSpec, dbPortObject,
-            mappingService, useDynamic, modelSettings.m_columns, modelSettings.m_dynamicTypeSettings);
-        final DBColumn[] columns = Arrays.stream(columnSettings)
+        final var columnSettings = getColumns(tableSpec, dbPortObject, mappingService,
+            useDynamic, modelSettings.m_columns, modelSettings.m_dynamicTypeParameters);
+        final var columns = Arrays.stream(columnSettings)
             .map(s -> new DBColumn(s.m_columnName, s.m_columnType, s.m_notNull)).toArray(DBColumn[]::new);
-        final KeysSettings[] keySettings = DBTableCreate3NodeSettings.getKeys(useDynamic, modelSettings.m_keys,
-            modelSettings.m_dynamicKeysSettings, columnSettings);
+        final var keySettings = getKeys(useDynamic, modelSettings.m_keys,
+            modelSettings.m_dynamicKeysParameters, columnSettings);
         final List<DBUniqueConstraint> keys = new ArrayList<>();
 
-        for (KeysSettings keySetting : keySettings) {
+        for (var keySetting : keySettings) {
             Set<DBColumn> keyColumns = new HashSet<>();
 
-            for (String columnName : keySetting.m_keyColumn) {
+            for (var columnName : keySetting.m_keyColumn) {
                 boolean columnFound = false;
 
-                for (DBColumn column : columns) {
+                for (var column : columns) {
                     if (column.getName().equals(columnName)) {
                         keyColumns.add(column);
                         columnFound = true;
@@ -215,38 +190,27 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeSe
 
             keys.add(new DBUniqueConstraint(keySetting.m_keyName, keyColumns, keySetting.m_primaryKey));
         }
-        final DBUniqueConstraint[] uniqueConstraints = keys.toArray(new DBUniqueConstraint[0]);
+        final var uniqueConstraints = keys.toArray(new DBUniqueConstraint[0]);
 
-        final DBTable dbTable = new DefaultDBTable(modelSettings.m_tableSelection.m_tableName,
-            modelSettings.m_tableSelection.m_schemaName, modelSettings.m_tableSelection.m_catalogName);
+        final var dbTable = new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
+            modelSettings.m_tableSelection.getSchemaName(), modelSettings.m_tableSelection.getCatalogName());
 
-        final DBTableCreatorExistingTableOption ifTableExists =
-            getTableExistingOptions(modelSettings.m_actionOnTableExists);
-
-        if (DBTableCreatorExistingTableOption.REPLACE.equals(ifTableExists)) {
+        if (ActionOnTableExists.REPLACE == modelSettings.m_actionOnTableExists) {
             //drop cascade and do not fail if it does not exist
             final DropTableParameters parameters = new DropTableParameters(dbTable, true, false);
             structureManipulator.dropTable(exec, parameters);
         }
-        final CreateTableParameters tableParameters = CreateTableParameters.builder(dbTable, columns, uniqueConstraints)
-            .withIfNotExists(IGNORE.equals(ifTableExists)).withAdditionalSQLStatement(modelSettings.m_additionalSQL)
-            .withTemporary(modelSettings.m_tempTable).build();
+        final var tableParameters = CreateTableParameters.builder(dbTable, columns, uniqueConstraints)
+            .withIfNotExists(ActionOnTableExists.IGNORE == modelSettings.m_actionOnTableExists)
+            .withAdditionalSQLStatement(modelSettings.m_additionalSQL).withTemporary(modelSettings.m_tempTable).build();
 
         structureManipulator.createTable(exec, tableParameters);
         //Output
-        final PortObject result = new DBSessionPortObject(dbPortObject);
+        final var result = new DBSessionPortObject(dbPortObject);
 
         if (inObjects.length == 2) {
             return new PortObject[]{inObjects[0], result};
         }
         return new PortObject[]{result};
-    }
-
-    private static DBTableCreatorExistingTableOption getTableExistingOptions(final ActionOnTableExists actionIfExists) {
-        return switch (actionIfExists) {
-            case FAIL -> DBTableCreatorExistingTableOption.FAIL;
-            case IGNORE -> DBTableCreatorExistingTableOption.IGNORE;
-            case REPLACE -> DBTableCreatorExistingTableOption.REPLACE;
-        };
     }
 }

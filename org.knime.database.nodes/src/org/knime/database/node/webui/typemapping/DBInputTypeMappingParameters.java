@@ -59,6 +59,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.DBNodeParameterUtil.DBTypeProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.AbstractByNameToColChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.ByNameInputMappingModification;
@@ -376,31 +377,6 @@ public class DBInputTypeMappingParameters implements NodeParameters {
             return null;
         }
 
-    }
-
-    /**
-     * Provides the current {@link DBType} of the input database connection or table. If no connection is available,
-     * {@link Optional#empty()} is returned.
-     *
-     * @author Martin Sillye, TNG Technology Consulting GmbH
-     * @author David Hickey, TNG Technology Consulting GmbH
-     */
-    static final class DBTypeProvider implements StateProvider<Optional<DBType>> {
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeBeforeOpenDialog();
-        }
-
-        @Override
-        public Optional<DBType> computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
-            final var spec = context.getInPortSpec(0);
-            if (spec.isPresent() && spec.get() instanceof AbstractDBPortObject dbSpec && dbSpec.isSessionExists()) {
-                return Optional.of(dbSpec.getDBSession().getDBType());
-            }
-            return Optional.empty();
-        }
     }
 
     /**

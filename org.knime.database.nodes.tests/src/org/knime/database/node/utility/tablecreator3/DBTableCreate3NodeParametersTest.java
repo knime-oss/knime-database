@@ -52,7 +52,18 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.JDBCType;
 import java.sql.SQLException;
+import java.util.Collection;
+import java.util.List;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.knime.core.data.DataType;
+import org.knime.core.data.def.BooleanCell;
+import org.knime.core.data.def.DoubleCell;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.LongCell;
+import org.knime.core.data.def.StringCell;
 import org.knime.core.data.def.StringCell.StringCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
@@ -61,6 +72,8 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.DBDataObject;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.TestConstants;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
@@ -69,15 +82,50 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.testing.node.dialog.DefaultNodeSettingsSnapshotTest;
 import org.knime.testing.node.dialog.SnapshotTestConfiguration;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-public class DBTableCreate3NodeSettingsTest extends DefaultNodeSettingsSnapshotTest {
+public class DBTableCreate3NodeParametersTest extends DefaultNodeSettingsSnapshotTest {
 
-    DBTableCreate3NodeSettingsTest() {
+    private MockedStatic<DBTypeMappingRegistry> m_mockedDBTypeMappingRegistry;
+
+    private static final Collection<DataType> DATATYPES =
+        List.of(StringCell.TYPE, IntCell.TYPE, DoubleCell.TYPE, BooleanCell.TYPE, LongCell.TYPE);
+
+    @BeforeEach
+    void setMocks() {
+        final var realService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(TestConstants.TEST_DB_TYPE);
+        DBTypeMappingService spyService = Mockito.spy(realService);
+        Mockito.doReturn(DATATYPES).when(spyService).getKnimeSourceTypes();
+        m_mockedDBTypeMappingRegistry = Mockito.mockStatic(DBTypeMappingRegistry.class);
+        final var dbTypeMappingRegistry = Mockito.mock(DBTypeMappingRegistry.class);
+        m_mockedDBTypeMappingRegistry.when(DBTypeMappingRegistry::getInstance)
+                .thenReturn(dbTypeMappingRegistry);
+        Mockito.when(dbTypeMappingRegistry.getDBTypeMappingService(TestConstants.TEST_DB_TYPE))
+               .thenReturn(spyService);
+    }
+
+    @AfterEach
+    void resetMocks() {
+        m_mockedDBTypeMappingRegistry.close();
+    }
+
+    @AfterAll
+    static void reset() {
+        try {
+            DBHelper.disposeDatabase();
+        } catch (SQLException ex) {
+            // Ignore
+        }
+    }
+
+    DBTableCreate3NodeParametersTest() {
         super(getConfig());
     }
 
@@ -102,20 +150,20 @@ public class DBTableCreate3NodeSettingsTest extends DefaultNodeSettingsSnapshotT
     private static SnapshotTestConfiguration getConfig() {
         return SnapshotTestConfiguration.builder() //
             .withInputPortObjectSpecs(INPUT_PORT_SPECS) //
-            .testJsonFormsForModel(DBTableCreate3NodeSettings.class) //
+            .testJsonFormsForModel(DBTableCreate3NodeParameters.class) //
             .testJsonFormsWithInstance(SettingsType.MODEL, () -> readSettings()) //
             .testNodeSettingsStructure(() -> readSettings()) //
             .build();
     }
 
-    private static DBTableCreate3NodeSettings readSettings() {
+    private static DBTableCreate3NodeParameters readSettings() {
         try {
             var path = getSnapshotPath(DBQueryInjectorNodeSettings.class).getParent().resolve("node_settings")
                 .resolve("DBTableCreate3NodeSettings.xml");
             try (var fis = new FileInputStream(path.toFile())) {
                 var nodeSettings = NodeSettings.loadFromXML(fis);
                 return NodeParametersUtil.loadSettings(nodeSettings.getNodeSettings(SettingsType.MODEL.getConfigKey()),
-                    DBTableCreate3NodeSettings.class);
+                    DBTableCreate3NodeParameters.class);
             }
         } catch (IOException | InvalidSettingsException e) {
             throw new IllegalStateException(e);

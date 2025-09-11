@@ -54,11 +54,11 @@
             </config>
         </config>
         <entry key="additionalSQL" type="xstring" value=""/>
-        <config key="dynamicTypeSettings">
+        <config key="dynamicTypeParameters">
             <config key="nameBasedMapping"/>
             <config key="knimeBasedMapping"/>
         </config>
-        <config key="dynamicKeysSettings">
+        <config key="dynamicKeysParameters">
             <config key="0">
                 <entry key="namePattern" type="xstring" value=".*"/>
                 <entry key="filterType" type="xstring" value="REGEX"/>

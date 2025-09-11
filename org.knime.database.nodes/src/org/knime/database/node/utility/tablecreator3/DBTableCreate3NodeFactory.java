@@ -87,7 +87,7 @@ public class DBTableCreate3NodeFactory extends ConfigurableNodeFactory<DBTableCr
                 column names need to exactly match the column names within the database table. The column order \
                 of the KNIME table and the database table do not need to match.
                 """) //
-        .modelSettingsClass(DBTableCreate3NodeSettings.class) //
+        .modelSettingsClass(DBTableCreate3NodeParameters.class) //
         .nodeType(NodeType.Source) //
         .addInputTable("KNIME Data Table", "KNIME data table with the data rows to be inserted into the database.",
             true)
@@ -103,7 +103,7 @@ public class DBTableCreate3NodeFactory extends ConfigurableNodeFactory<DBTableCr
 
     @Override
     public NodeDialog createNodeDialog() {
-        return new DefaultNodeDialog(SettingsType.MODEL, DBTableCreate3NodeSettings.class);
+        return new DefaultNodeDialog(SettingsType.MODEL, DBTableCreate3NodeParameters.class);
     }
 
     @Override

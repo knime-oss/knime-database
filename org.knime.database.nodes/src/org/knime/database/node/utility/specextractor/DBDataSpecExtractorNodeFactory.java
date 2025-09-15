@@ -61,13 +61,14 @@ public class DBDataSpecExtractorNodeFactory extends WebUINodeFactory<DBDataSpecE
     private static final WebUINodeConfiguration CONFIG = WebUINodeConfiguration.builder()//
         .name("DB Data Spec Extractor")//
         .icon("./specextract.png")//
-        .shortDescription("Extracts the data specification from the input DB Data port.")//
+        .shortDescription("Extracts the column specification from a DB Data input port.")//
         .fullDescription(
-            "This node extracts the data specification from the input DB Data port into a KNIME data table.")//
+             "This node reads the schema information from the input DB Data port and outputs it as a KNIME data table. "
+             + "The extracted information includes column name, data type, and column order.")//
         .modelSettingsClass(DBDataSpecExtractorNodeSettings.class)//
         .addInputPort("DB Data", DBDataPortObject.TYPE, "DB Data with the database query to extract.")//
         .addOutputTable("DB Data Specification", "The DB data specification from the input DB Data port.")//
-        .keywords("database", "db")
+        .keywords("database", "db", "schema", "header", "columns", "metadata", "specification")
         .build();
 
     /**

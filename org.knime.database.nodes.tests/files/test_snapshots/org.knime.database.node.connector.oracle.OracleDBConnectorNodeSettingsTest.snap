@@ -23,7 +23,7 @@
       },
       "port" : 1521,
       "authentication" : {
-        "type" : "NONE",
+        "type" : "USER_PWD",
         "credentials" : {
           "isHiddenPassword" : false,
           "isHiddenSecondFactor" : false,
@@ -106,7 +106,7 @@
               }
             },
             "default" : {
-              "type" : "NONE",
+              "type" : "USER_PWD",
               "credentials" : {
                 "isHiddenPassword" : false,
                 "isHiddenSecondFactor" : false,
@@ -901,14 +901,14 @@
     "providedOptionName" : "hasPassword",
     "values" : [ {
       "indices" : [ ],
-      "value" : false
+      "value" : true
     } ]
   }, {
     "scope" : "#/properties/model/properties/authentication/properties/credentials",
     "providedOptionName" : "hasUsername",
     "values" : [ {
       "indices" : [ ],
-      "value" : false
+      "value" : true
     } ]
   }, {
     "scope" : "#/properties/model/properties/authentication/properties/type",

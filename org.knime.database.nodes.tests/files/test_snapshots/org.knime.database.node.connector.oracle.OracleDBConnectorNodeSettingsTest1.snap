@@ -273,7 +273,7 @@
               }
             },
             "default" : {
-              "type" : "NONE",
+              "type" : "USER_PWD",
               "credentials" : {
                 "isHiddenPassword" : false,
                 "isHiddenSecondFactor" : false,

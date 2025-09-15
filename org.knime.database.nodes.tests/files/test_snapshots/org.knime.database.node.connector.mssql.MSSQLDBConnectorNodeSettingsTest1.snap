@@ -244,8 +244,8 @@
             "default" : {
               "attributes" : {
                 "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-                "knime-db-connection-metadata-query-flatten" : false,
                 "knime-db-capability-multi-dbs" : false,
+                "knime-db-connection-metadata-query-flatten" : false,
                 "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
               }
             }
@@ -300,7 +300,7 @@
               }
             },
             "default" : {
-              "type" : "NONE",
+              "type" : "USER_PWD",
               "credentials" : {
                 "isHiddenPassword" : false,
                 "isHiddenSecondFactor" : false,

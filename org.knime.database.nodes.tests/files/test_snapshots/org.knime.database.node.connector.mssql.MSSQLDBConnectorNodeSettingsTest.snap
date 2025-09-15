@@ -17,14 +17,14 @@
       "additionalSettings" : {
         "attributes" : {
           "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-          "knime-db-connection-metadata-query-flatten" : false,
           "knime-db-capability-multi-dbs" : false,
+          "knime-db-connection-metadata-query-flatten" : false,
           "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
         }
       },
       "port" : 1433,
       "authentication" : {
-        "type" : "NONE",
+        "type" : "USER_PWD",
         "credentials" : {
           "isHiddenPassword" : false,
           "isHiddenSecondFactor" : false,
@@ -108,7 +108,7 @@
               }
             },
             "default" : {
-              "type" : "NONE",
+              "type" : "USER_PWD",
               "credentials" : {
                 "isHiddenPassword" : false,
                 "isHiddenSecondFactor" : false,
@@ -903,14 +903,14 @@
     "providedOptionName" : "hasPassword",
     "values" : [ {
       "indices" : [ ],
-      "value" : false
+      "value" : true
     } ]
   }, {
     "scope" : "#/properties/model/properties/authentication/properties/credentials",
     "providedOptionName" : "hasUsername",
     "values" : [ {
       "indices" : [ ],
-      "value" : false
+      "value" : true
     } ]
   }, {
     "scope" : "#/properties/model/properties/authentication/properties/type",

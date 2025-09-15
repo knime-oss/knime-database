@@ -95,6 +95,7 @@ import org.knime.node.parameters.widget.choices.ChoicesProvider;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;
+import org.knime.node.parameters.widget.credentials.Credentials;
 
 /**
  * The settings for the "DB Connector" node.
@@ -211,7 +212,8 @@ final class DBConnectorNodeSettings implements NodeParameters {
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
-    AuthenticationSettings m_authentication = new AuthenticationSettings();
+    AuthenticationSettings m_authentication =
+        new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
 

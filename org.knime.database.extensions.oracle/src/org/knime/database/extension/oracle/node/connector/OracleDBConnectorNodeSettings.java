@@ -134,7 +134,8 @@ public final class OracleDBConnectorNodeSettings extends UnauthenticatedServerDB
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
-    AuthenticationSettings m_authentication = new AuthenticationSettings(AuthenticationType.NONE, new Credentials());
+    AuthenticationSettings m_authentication =
+        new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override

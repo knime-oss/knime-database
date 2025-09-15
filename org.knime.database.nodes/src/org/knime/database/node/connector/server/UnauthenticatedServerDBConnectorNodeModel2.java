@@ -163,7 +163,7 @@ public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends Unaut
     }
 
     /**
-     * @since 5.7
+     * @since 5.8
      */
     @Override
     protected void validateSettings(final S settings) throws InvalidSettingsException {

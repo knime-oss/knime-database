@@ -111,7 +111,7 @@ public abstract class SpecificDBConnectorNodeMigrationRule<T1 extends SpecificDB
     }
 
     /**
-     * @since 5.7
+     * @since 5.8
      */
     @Override
     protected void migrateOutputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings)
@@ -120,7 +120,7 @@ public abstract class SpecificDBConnectorNodeMigrationRule<T1 extends SpecificDB
     }
 
     /**
-     * @since 5.7
+     * @since 5.8
      */
     @Override
     protected void migrateInputMapping(final T1 newSettings, final NodeSettingsRO origModelSettings)

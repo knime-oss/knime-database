@@ -443,7 +443,7 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
 
         /**
          * @return the description of the JDBC parameter field.
-         * @since 5.7
+         * @since 5.8
          */
         protected String getJDBCDescription() {
             return "";
@@ -478,7 +478,7 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
      * Can be overwritten and used to limit the available authentication types.
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
-     * @since 5.7
+     * @since 5.8
      */
     protected abstract static class DBAuthenticationTypeModification extends AuthenticationTypeModification {
         @Override

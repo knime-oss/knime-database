@@ -270,7 +270,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
      * @param newSettings
      * @param origModelSettings
      * @throws InvalidSettingsException
-     * @since 5.7
+     * @since 5.8
      */
     protected abstract void migrateOutputMapping(T1 newSettings, NodeSettingsRO origModelSettings)
         throws InvalidSettingsException;
@@ -279,7 +279,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
      * @param newSettings
      * @param origModelSettings
      * @throws InvalidSettingsException
-     * @since 5.7
+     * @since 5.8
      */
     protected abstract void migrateInputMapping(T1 newSettings, NodeSettingsRO origModelSettings)
         throws InvalidSettingsException;
@@ -402,7 +402,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
      * @param origModelSettings
      * @return the migrated input mapping
      * @throws InvalidSettingsException
-     * @since 5.7
+     * @since 5.8
      */
     protected static DBConnectorNodeInputMapping getInputMapping(final NodeSettingsRO origModelSettings)
         throws InvalidSettingsException {
@@ -415,7 +415,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
      * @param origModelSettings
      * @return the migrated output mapping
      * @throws InvalidSettingsException
-     * @since 5.7
+     * @since 5.8
      */
     protected static DBConnectorNodeOutputMapping getOutputMapping(final NodeSettingsRO origModelSettings)
         throws InvalidSettingsException {

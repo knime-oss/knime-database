@@ -9,6 +9,8 @@ import svgLoader from "vite-svg-loader";
 
 import { svgoConfig } from "@knime/styles/config/svgo.config";
 
+import { DB_NODES_CONFIG } from "./src/nodes-config";
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
@@ -21,7 +23,22 @@ export default defineConfig({
   },
   optimizeDeps: { exclude: ["@knime/scripting-editor"] },
   base: "./",
-  build: { target: "esnext" },
+  build: {
+    target: "esnext",
+    rollupOptions: {
+      output: {
+        // Disable preload for our specific modules
+        manualChunks: (id) => {
+          for (const nodeId of Object.keys(DB_NODES_CONFIG)) {
+            if (id.includes(`nodes/${nodeId}/`)) {
+              return nodeId;
+            }
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     setupFiles: [
       fileURLToPath(new URL("./src/test-setup/setup.ts", import.meta.url)),

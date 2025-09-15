@@ -36,6 +36,7 @@
                 <module>org.knime.database.extensions.teradata</module>
                 <module>org.knime.database.extensions.vertica</module>
                 <module>org.knime.bigdata.vertica</module>
+                <module>org.knime.database.nodes/js-src</module>
                 <module>org.knime.database.nodes</module>
                 <!-- Leave here since the test profile runs for each db -->
                 <module>org.knime.database.nodes.tests/lib/fetch_jars</module>

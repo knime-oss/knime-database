@@ -48,9 +48,12 @@
  */
 package org.knime.database.node.webui.sql;
 
+import java.util.Collection;
+
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.DataTableSpecProvider;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.workflow.FlowVariable;
 import org.knime.scripting.editor.InputOutputModel;
 
 /**
@@ -62,6 +65,17 @@ public final class SQLEditorInputOutputItemUtils {
 
     private SQLEditorInputOutputItemUtils() {
     }
+
+    private static final String FLOW_VARIABLES_SUB_ITEM_TEMPLATE = """
+            {{#when subItems.[0].type.id 'eq' 'INTEGER'~}}
+              $${I {{~{ subItems.[0].name }~}} }$$
+            {{~/when~}}
+            {{~#when subItems.[0].type.id 'eq' 'DOUBLE'~}}
+              $${D {{~{subItems.[0].name}~}} }$$
+            {{~/when~}}
+            {{~#when subItems.[0].type.id 'eq' 'STRING'~}}
+              $${S {{~{subItems.[0].name}~}} }$$
+            {{~/when}}""";
 
     /**
      * Creates an {@link InputOutputModel} for a table input with the given name and input spec. If the input spec is a
@@ -79,5 +93,18 @@ public final class SQLEditorInputOutputItemUtils {
                 .subItems(inputSpecProvider.getDataTableSpec(), DataType::getName);
         }
         return builder.build();
+    }
+
+    /**
+     * Creates an {@link InputOutputModel} for the flow variables.
+     *
+     * @param flowVariables all available flow variables (also unsupported ones)
+     * @return The created {@link InputOutputModel}
+     */
+    public static InputOutputModel createFlowVarInputModel(final Collection<FlowVariable> flowVariables) {
+        return InputOutputModel.flowVariables() //
+            .subItemCodeAliasTemplate(FLOW_VARIABLES_SUB_ITEM_TEMPLATE) //
+            .subItems(flowVariables, SQLEditorScriptingServiceUtils.FLOW_VARIBALE_FILTER) //
+            .build();
     }
 }

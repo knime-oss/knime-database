@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.manipulation.query;
 
+import org.knime.database.node.webui.sql.SQLEditorScriptingServiceUtils;
 import org.knime.scripting.editor.CodeGenerationRequest;
 import org.knime.scripting.editor.InputOutputModel;
 import org.knime.scripting.editor.ScriptingService;
@@ -61,9 +62,8 @@ final class DBSQLQueryScriptingService extends ScriptingService {
 
     public static final String INPUT_OUTPUT_TYPE_TABLE = "Table";
 
-
     DBSQLQueryScriptingService() {
-        // TODO initialize super with flow-variables predicate
+        super(null, SQLEditorScriptingServiceUtils.FLOW_VARIBALE_FILTER);
     }
 
     @Override

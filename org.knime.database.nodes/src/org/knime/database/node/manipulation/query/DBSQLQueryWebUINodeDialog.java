@@ -61,7 +61,6 @@ import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.page.Page;
 import org.knime.database.node.webui.sql.SQLEditorInputOutputItemUtils;
 import org.knime.scripting.editor.GenericInitialDataBuilder;
-import org.knime.scripting.editor.InputOutputModel;
 import org.knime.scripting.editor.ScriptingNodeSettingsService;
 import org.knime.scripting.editor.WorkflowControl;
 
@@ -103,7 +102,12 @@ public class DBSQLQueryWebUINodeDialog implements NodeDialog {
             .addDataSupplier("inputObjects", () -> List.of( //
                 SQLEditorInputOutputItemUtils.createInputModel("DB Input", workflowControl.getInputSpec()[0])) //
             ) //
-            .addDataSupplier("flowVariables", () -> InputOutputModel.flowVariables().build()) // TODO provide flow vars
+            .addDataSupplier("flowVariables", () -> {
+                var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
+                    .map(stack -> stack.getAllAvailableFlowVariables().values()) //
+                    .orElseGet(List::of);
+                return SQLEditorInputOutputItemUtils.createFlowVarInputModel(flowVariables);
+            }) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
             .addDataSupplier("nodeId", () -> "db-query");
 

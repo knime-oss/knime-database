@@ -61,6 +61,7 @@ import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.page.Page;
 import org.knime.database.node.webui.sql.SQLEditorInputOutputItemUtils;
 import org.knime.scripting.editor.GenericInitialDataBuilder;
+import org.knime.scripting.editor.OutputTablePreviewUtils;
 import org.knime.scripting.editor.ScriptingNodeSettingsService;
 import org.knime.scripting.editor.WorkflowControl;
 
@@ -74,8 +75,11 @@ public class DBSQLQueryWebUINodeDialog implements NodeDialog {
 
     private final DBSQLQueryScriptingService m_scriptingService;
 
+    private final DBOutputTablePreview m_tablePreview;
+
     DBSQLQueryWebUINodeDialog() {
-        m_scriptingService = new DBSQLQueryScriptingService();
+        m_tablePreview = new DBOutputTablePreview();
+        m_scriptingService = new DBSQLQueryScriptingService(m_tablePreview);
     }
 
     @Override
@@ -86,7 +90,8 @@ public class DBSQLQueryWebUINodeDialog implements NodeDialog {
             .basePath("js-src/dist/") //
             .relativeFilePath("index.html") //
             .addResourceDirectory("assets") //
-            .addResourceDirectory("monacoeditorwork");
+            .addResourceDirectory("monacoeditorwork")
+            .addResources(OutputTablePreviewUtils::getCoreUIResource, "core-ui", true);
     }
 
     @Override
@@ -118,6 +123,7 @@ public class DBSQLQueryWebUINodeDialog implements NodeDialog {
     public Optional<RpcDataService> createRpcDataService() {
         return Optional.of(RpcDataService.builder() //
             .addService("ScriptingService", m_scriptingService.getJsonRpcService()) //
+            .addService(OutputTablePreviewUtils.INITIAL_DATA_SERVICE_NAME, m_tablePreview) //
             .onDeactivate(m_scriptingService::onDeactivate) //
             .build());
     }

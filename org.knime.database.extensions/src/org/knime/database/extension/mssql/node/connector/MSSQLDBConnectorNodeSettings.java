@@ -48,12 +48,18 @@
  */
 package org.knime.database.extension.mssql.node.connector;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationFromInPortUtil.AuthenticationManagedByPortMessage;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationFromInPortUtil.HasCredentialPort;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeSettings.DescriptionModification;
@@ -62,8 +68,13 @@ import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverCh
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.EffectPredicate;
+import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.credentials.Credentials;
+import org.knime.node.parameters.widget.message.TextMessage;
 
 /**
  *
@@ -130,14 +141,60 @@ public class MSSQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
+    @Effect(predicate = HasCredentialPortPredicate.class, type = EffectType.HIDE)
     AuthenticationSettings m_authentication =
         new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
+
+    @TextMessage(AuthByCredentialsPortMessage.class)
+    @Layout(AuthenticationSection.class)
+    Void m_authenticationFromInPortInfo;
+
+    static final class AuthByCredentialsPortMessage extends AuthenticationManagedByPortMessage {
+
+        @Override
+        protected boolean hasCredentialPort(final NodeParametersInput input) {
+            return MSSQLDBConnectorNodeSettings.hasCredentialPort(input);
+        }
+
+    }
+
+    static final class HasCredentialPortPredicate extends HasCredentialPort {
+
+        @Override
+        protected boolean hasCredentialPort(final NodeParametersInput input) {
+            return MSSQLDBConnectorNodeSettings.hasCredentialPort(input);
+        }
+
+    }
+
+    private static boolean hasCredentialPort(final NodeParametersInput input) {
+        return Arrays.stream(input.getInPortTypes())
+            .anyMatch(inPortType -> CredentialPortObjectSpec.class.equals(inPortType.getPortObjectSpecClass()));
+    }
 
     static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override
         protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
             return AvailableAuthenticationTypesProvider.class;
         }
+
+        @Override
+        protected Optional<Class<? extends EffectPredicateProvider>> getRequiresCredentialsEffectProvider() {
+            return Optional.of(RequiresCredentialsEffectProvider.class);
+        }
+
+    }
+
+    static final class RequiresCredentialsEffectProvider implements EffectPredicateProvider {
+
+        @Override
+        public EffectPredicate init(final PredicateInitializer i) {
+            return and(//
+                i.getPredicate(AuthenticationTypeModification.getDefaultRequiresCredentialsEffectProvider()),
+                not(i.getPredicate(HasCredentialPortPredicate.class))//
+            );
+        }
+
     }
 
     static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {

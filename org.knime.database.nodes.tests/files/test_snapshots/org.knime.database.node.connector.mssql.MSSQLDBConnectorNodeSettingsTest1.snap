@@ -308,6 +308,9 @@
               }
             }
           },
+          "authenticationFromInPortInfo" : {
+            "type" : "object"
+          },
           "databaseName" : {
             "type" : "string",
             "title" : "Database name",
@@ -691,7 +694,15 @@
         "options" : {
           "format" : "dropDown"
         },
-        "providedOptions" : [ "possibleValues" ]
+        "providedOptions" : [ "possibleValues" ],
+        "rule" : {
+          "effect" : "HIDE",
+          "condition" : {
+            "schema" : {
+              "not" : { }
+            }
+          }
+        }
       }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/authentication/properties/credentials",
@@ -704,18 +715,34 @@
         "rule" : {
           "effect" : "SHOW",
           "condition" : {
-            "scope" : "#/properties/model/properties/authentication/properties/type",
-            "schema" : {
-              "oneOf" : [ {
-                "const" : "USER_PWD"
-              }, {
-                "const" : "PWD"
-              }, {
-                "const" : "USER"
-              } ]
-            }
+            "type" : "AND",
+            "conditions" : [ {
+              "scope" : "#/properties/model/properties/authentication/properties/type",
+              "schema" : {
+                "oneOf" : [ {
+                  "const" : "USER_PWD"
+                }, {
+                  "const" : "PWD"
+                }, {
+                  "const" : "USER"
+                } ]
+              }
+            }, {
+              "schema" : {
+                "not" : {
+                  "not" : { }
+                }
+              }
+            } ]
           }
         }
+      }, {
+        "type" : "Control",
+        "id" : "#/properties/model/properties/authenticationFromInPortInfo",
+        "options" : {
+          "format" : "textMessage"
+        },
+        "providedOptions" : [ "message" ]
       } ]
     }, {
       "label" : "JDBC Parameters",
@@ -1074,7 +1101,8 @@
               "type" : { },
               "credentials" : { }
             }
-          }
+          },
+          "authenticationFromInPortInfo" : { }
         }
       }
     }
@@ -1475,6 +1503,13 @@
     }, {
       "indices" : [ 9 ],
       "value" : [ ]
+    } ]
+  }, {
+    "id" : "#/properties/model/properties/authenticationFromInPortInfo",
+    "providedOptionName" : "message",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : null
     } ]
   } ],
   "globalUpdates" : [ {

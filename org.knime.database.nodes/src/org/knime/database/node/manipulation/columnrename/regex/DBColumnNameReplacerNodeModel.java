@@ -50,7 +50,7 @@ package org.knime.database.node.manipulation.columnrename.regex;
 
 import java.sql.SQLType;
 
-import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerNodeSettings;
+import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2;
 import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerUtils;
 import org.knime.base.node.util.regex.RegexReplaceUtils.IllegalSearchPatternException;
 import org.knime.core.node.ExecutionMonitor;
@@ -69,20 +69,25 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNameReplacerNodeSettings> {
+final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2> {
 
     DBColumnNameReplacerNodeModel(final WebUINodeConfiguration config) {
-        super(config, ColumnNameReplacerNodeSettings.class);
+        super(config, ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2.class);
     }
 
     @Override
-    public DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime,
-        final ColumnNameReplacerNodeSettings settings) throws Exception {
+    public DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2 settings)
+        throws Exception {
 
         final var originalNames = data.getKNIMETableSpec().getColumnNames();
         final var renameMapping =
             ColumnNameReplacerUtils.createColumnRenameMappings(originalNames, settings, this::setWarningMessage);
+        if (renameMapping.isEmpty()
+            || renameMapping.entrySet().stream().allMatch(e -> e.getKey().equals(e.getValue()))) {
+            setWarningMessage("No column is renamed. Node returns input query");
+            return data;
+        }
 
         // do the renaming bit
         final var renamedQuery =
@@ -92,7 +97,7 @@ final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNam
     }
 
     @Override
-    protected void validateSettings(final ColumnNameReplacerNodeSettings settings) throws InvalidSettingsException {
+    protected void validateSettings(final ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2 settings) throws InvalidSettingsException {
         try {
             ColumnNameReplacerUtils.createColumnRenamePattern(settings);
         } catch (IllegalSearchPatternException e) {

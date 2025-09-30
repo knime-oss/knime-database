@@ -49,7 +49,7 @@
 
 package org.knime.database.node.manipulation.columnrename.regex;
 
-import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerNodeSettings;
+import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2;
 import org.knime.base.node.preproc.columnrenameregex.ColumnRenameRegexNodeFactory;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeFactory;
@@ -75,7 +75,7 @@ public final class DBRenameColumnRegexNodeFactory extends WebUINodeFactory<DBCol
         .icon("db_column_rename_regex.png") //
         .shortDescription(ColumnRenameRegexNodeFactory.SHORT_DESCRIPTION) //
         .fullDescription(ColumnRenameRegexNodeFactory.FULL_DESCRIPTION) //
-        .modelSettingsClass(ColumnNameReplacerNodeSettings.class) //
+        .modelSettingsClass(ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2.class) //
         .addInputPort("DB Data", DBDataPortObject.TYPE, "DB data with columns to rename") //
         .addOutputPort("Renamed DB Data", DBDataPortObject.TYPE, "DB data with renamed columns") //
         .keywords("DB Column Rename (Regex)", "replace", "rename", "database", "regex", "column") //

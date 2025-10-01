@@ -69,7 +69,8 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2> {
+final class DBColumnNameReplacerNodeModel
+    extends DBDataWebUINodeModel<ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2> {
 
     DBColumnNameReplacerNodeModel(final WebUINodeConfiguration config) {
         super(config, ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2.class);
@@ -77,8 +78,8 @@ final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNam
 
     @Override
     public DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2 settings)
-        throws Exception {
+        final DataTypeMappingConfiguration<SQLType> externalToKnime,
+        final ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2 settings) throws Exception {
 
         final var originalNames = data.getKNIMETableSpec().getColumnNames();
         final var renameMapping =
@@ -97,7 +98,8 @@ final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNam
     }
 
     @Override
-    protected void validateSettings(final ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2 settings) throws InvalidSettingsException {
+    protected void validateSettings(final ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2 settings)
+        throws InvalidSettingsException {
         try {
             ColumnNameReplacerUtils.createColumnRenamePattern(settings);
         } catch (IllegalSearchPatternException e) {

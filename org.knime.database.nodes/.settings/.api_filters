@@ -1,43 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <component id="org.knime.database.nodes" version="2">
-    <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeMigrationRule.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule">
-        <filter id="336695337">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateInputMapping(T1, NodeSettingsRO)"/>
-            </message_arguments>
-        </filter>
-        <filter id="336695337">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO)"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="getInputMapping(NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="getOutputMapping(NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-    </resource>
     <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeModel2.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeModel2">
         <filter id="338792546">
             <message_arguments>
@@ -49,78 +11,6 @@
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
                 <message_argument value="createOutputMapping(DBTypeMappingService&lt;? extends DBSource,? extends DBDestination&gt;, DBConnectorNodeOutputMapping)"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
-                <message_argument value="getConsumptionPath(DBTypeMappingService&lt;? extends DBSource,? extends DBDestination&gt;, DataType, String)"/>
-            </message_arguments>
-        </filter>
-    </resource>
-    <resource path="src/org/knime/database/node/connector/SpecificDBConnectorNodeMigrationRule.java" type="org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule">
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateInputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule"/>
-                <message_argument value="migrateOutputMapping(T1, NodeSettingsRO, DBTypeMappingService&lt;?,?&gt;)"/>
-            </message_arguments>
-        </filter>
-    </resource>
-    <resource path="src/org/knime/database/node/connector/component/DBConnectorNodeInputMapping.java" type="org.knime.database.node.connector.component.DBConnectorNodeInputMapping">
-        <filter id="338722907">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeInputMapping"/>
-                <message_argument value="DBConnectorNodeInputMapping(DBInputTypeMapping.ByNameInputMappingSettings[], DBInputTypeMapping.ByTypeInputMappingSettings[])"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeInputMapping"/>
-                <message_argument value="getByNameSettings()"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeInputMapping"/>
-                <message_argument value="getByTypeSettings()"/>
-            </message_arguments>
-        </filter>
-    </resource>
-    <resource path="src/org/knime/database/node/connector/component/DBConnectorNodeOutputMapping.java" type="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping">
-        <filter id="338722907">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping"/>
-                <message_argument value="DBConnectorNodeOutputMapping(DBConnectorNodeOutputMapping.ByNameOutputMappingSettings[], DBConnectorNodeOutputMapping.ByTypeOutputMappingSettings[])"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping"/>
-                <message_argument value="getByNameSettings()"/>
-            </message_arguments>
-        </filter>
-        <filter id="338792546">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping"/>
-                <message_argument value="getByTypeSettings()"/>
-            </message_arguments>
-        </filter>
-        <filter id="338886760">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByNameOutputMappingSettings"/>
-                <message_argument value="org.knime.database.nodes_5.7.0"/>
-            </message_arguments>
-        </filter>
-        <filter id="338886760">
-            <message_arguments>
-                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByTypeOutputMappingSettings"/>
-                <message_argument value="org.knime.database.nodes_5.7.0"/>
             </message_arguments>
         </filter>
     </resource>

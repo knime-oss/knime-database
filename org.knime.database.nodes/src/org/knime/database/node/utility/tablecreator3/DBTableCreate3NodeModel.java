@@ -48,35 +48,39 @@
  */
 package org.knime.database.node.utility.tablecreator3;
 
-import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getColumns;
-import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getKeys;
-
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortType;
 import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.ColumnsParameters;
+import org.knime.database.node.utility.tablecreator3.BaseKeysParameters.KeysParameters;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.ActionOnTableExists;
+import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  *
@@ -85,19 +89,36 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 @SuppressWarnings({"restriction", "deprecation"})
 public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodeParameters> {
 
+    private static final String KEY_NAME_IS_USED_MORE_THAN_ONCE = "Key name '%s' is used more than once.";
+
     /** No column specified error message. */
     public static final String MSG_NO_COLUMN = "At least one column must be defined.";
 
     /** No table error message. */
     public static final String MSG_EMPTY_TABLE = "Table name is empty.";
 
+    private final boolean m_returnData;
+
+    private DBTableCreate3Configuration m_config = null;
+
     DBTableCreate3NodeModel(final PortsConfiguration configuration) {
         super(configuration.getInputPorts(), configuration.getOutputPorts(), DBTableCreate3NodeParameters.class);
+
+        // Determine if we should return DB data based on output port configuration
+        final PortType[] outputPortTypes = configuration.getOutputPorts();
+        final PortType dbOutputType;
+        if (outputPortTypes.length == 1) {
+            dbOutputType = outputPortTypes[0];
+        } else {
+            dbOutputType = outputPortTypes[1];
+        }
+        m_returnData = DBDataPortObject.TYPE.equals(dbOutputType);
     }
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs,
         final DBTableCreate3NodeParameters modelSettings) throws InvalidSettingsException {
+
         final DataTableSpec tableSpec;
         final int dbPortIdx;
         final boolean useDynamic;
@@ -112,24 +133,16 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodePa
         }
         final var dbPortObject = DBNodeModelHelper.asDBPortObject(inSpecs[dbPortIdx]);
 
-        final var isColumnsEmpty = modelSettings.m_columns.length == 0;
+        final var mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortObject.getDBSession().getDBType());
 
-        final var dbTable = new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
-            modelSettings.m_tableSelection.getSchemaName(), modelSettings.m_tableSelection.getCatalogName());
-        if (StringUtils.isBlank(dbTable.getName())) {
-            throw new InvalidSettingsException(MSG_EMPTY_TABLE);
-        }
-
-        if (tableSpec == null && useDynamic) {
-            throw new InvalidSettingsException("No input table available.");
-        }
-
-        if (!useDynamic && isColumnsEmpty) {
-            throw new InvalidSettingsException(MSG_NO_COLUMN);
-        }
+        m_config = new DBTableCreate3Configuration(tableSpec, dbPortObject, mappingService, useDynamic,
+            modelSettings.m_columns, modelSettings.m_dynamicTypeParameters, modelSettings.m_keys,
+            modelSettings.m_dynamicKeysParameters);
+        validateColumnsAndKeys(m_config.getColumns(), m_config.getKeys());
 
         //Output
-        final var result = new DBSessionPortObjectSpec(dbPortObject);
+        final PortObjectSpec result = m_returnData ? null : new DBSessionPortObjectSpec(dbPortObject);
         if (tableSpec != null) {
             return new PortObjectSpec[]{tableSpec, result};
         }
@@ -139,58 +152,17 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodePa
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec,
         final DBTableCreate3NodeParameters modelSettings) throws Exception {
-        final DataTableSpec tableSpec;
-        final int dbPortIdx;
-        final boolean useDynamic;
-        if (inObjects.length == 1) {
-            tableSpec = null;
-            dbPortIdx = 0;
-            useDynamic = false;
-        } else {
-            tableSpec = (DataTableSpec)inObjects[0].getSpec();
-            dbPortIdx = 1;
-            useDynamic = true;
-        }
-
+        final int dbPortIdx = inObjects.length - 1;
         exec.setMessage("Creating table");
         final var dbPortObject = (DBPortObject)inObjects[dbPortIdx];
 
         final var session = dbPortObject.getDBSession();
         final var structureManipulator = session.getAgent(DBStructureManipulator.class);
 
-        final var mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortObject.getDBSession().getDBType());
-
-        final var columnSettings = getColumns(tableSpec, dbPortObject, mappingService,
-            useDynamic, modelSettings.m_columns, modelSettings.m_dynamicTypeParameters);
-        final var columns = Arrays.stream(columnSettings)
-            .map(s -> new DBColumn(s.m_columnName, s.m_columnType, s.m_notNull)).toArray(DBColumn[]::new);
-        final var keySettings = getKeys(useDynamic, modelSettings.m_keys,
-            modelSettings.m_dynamicKeysParameters, columnSettings);
-        final List<DBUniqueConstraint> keys = new ArrayList<>();
-
-        for (var keySetting : keySettings) {
-            Set<DBColumn> keyColumns = new HashSet<>();
-
-            for (var columnName : keySetting.m_keyColumn) {
-                boolean columnFound = false;
-
-                for (var column : columns) {
-                    if (column.getName().equals(columnName)) {
-                        keyColumns.add(column);
-                        columnFound = true;
-                        break;
-                    }
-                }
-
-                if (!columnFound) {
-                    throw new InvalidSettingsException("Column not found: " + columnName);
-                }
-            }
-
-            keys.add(new DBUniqueConstraint(keySetting.m_keyName, keyColumns, keySetting.m_primaryKey));
-        }
-        final var uniqueConstraints = keys.toArray(new DBUniqueConstraint[0]);
+        final var columns =
+            Arrays.stream(m_config.getColumns()).map(DBTableCreate3NodeModel::toDBColumn).toArray(DBColumn[]::new);
+        final var uniqueConstraints =
+            Arrays.stream(m_config.getKeys()).map(getToDBKeyFunction(columns)).toArray(DBUniqueConstraint[]::new);
 
         final var dbTable = new DefaultDBTable(modelSettings.m_tableSelection.getTableName(),
             modelSettings.m_tableSelection.getSchemaName(), modelSettings.m_tableSelection.getCatalogName());
@@ -206,11 +178,77 @@ public class DBTableCreate3NodeModel extends WebUINodeModel<DBTableCreate3NodePa
 
         structureManipulator.createTable(exec, tableParameters);
         //Output
-        final var result = new DBSessionPortObject(dbPortObject);
+        final PortObject result = m_returnData ? new DBDataPortObject(dbPortObject,
+            session.getAgent(DBMetadataReader.class).getDBDataObject(exec, dbTable,
+                dbPortObject.getExternalToKnimeTypeMapping().resolve(
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME)))
+            : new DBSessionPortObject(dbPortObject);
 
         if (inObjects.length == 2) {
             return new PortObject[]{inObjects[0], result};
         }
         return new PortObject[]{result};
     }
+
+    private static Function<KeysParameters, DBUniqueConstraint> getToDBKeyFunction(final DBColumn[] columns)
+        throws InvalidSettingsException {
+        return params -> {
+            final var keyColumnNames = Arrays.stream(params.m_keyColumn).collect(Collectors.toSet());
+            final var keyColumns =
+                Arrays.stream(columns).filter(c -> keyColumnNames.contains(c.getName())).collect(Collectors.toSet());
+            return new DBUniqueConstraint(params.m_keyName, keyColumns, params.m_primaryKey);
+        };
+
+    }
+
+    private static DBColumn toDBColumn(final ColumnsParameters params) {
+        return new DBColumn(params.m_columnName, params.m_columnType, params.m_notNull);
+    }
+
+    @Override
+    protected void validateSettings(final DBTableCreate3NodeParameters settings) throws InvalidSettingsException {
+        settings.m_tableSelection.validateSchemaAndTable();
+    }
+
+    private static void validateColumnsAndKeys(final ColumnsParameters[] columns, final KeysParameters[] keys)
+        throws InvalidSettingsException {
+        final var columnNames = Arrays.stream(columns).map(c -> c.m_columnName).toList();
+        if (columnNames.isEmpty()) {
+            throw new InvalidSettingsException(MSG_NO_COLUMN);
+        }
+        final var firstDuplicatedColumnName = findFirstDuplicate(columnNames);
+        if (firstDuplicatedColumnName.isPresent()) {
+            throw new InvalidSettingsException(
+                String.format("Column name '%s' is used more than once.", firstDuplicatedColumnName.get()));
+        }
+        final var firstDuplicatedKeyName = findFirstDuplicate(Arrays.stream(keys).map(k -> k.m_keyName).toList());
+        if (firstDuplicatedKeyName.isPresent()) {
+            throw new InvalidSettingsException(
+                String.format(KEY_NAME_IS_USED_MORE_THAN_ONCE, firstDuplicatedKeyName.get()));
+        }
+        for (var key : keys) {
+            if (key.m_keyColumn.length == 0) {
+                throw new InvalidSettingsException(
+                    String.format("At least one key column must be defined for key '%s'.", key.m_keyName));
+            }
+            for (var col : key.m_keyColumn) {
+                if (!columnNames.contains(col)) {
+                    throw new InvalidSettingsException(String.format(
+                        "Key column '%s' for key '%s' is not contained in the defined columns.", col, key.m_keyName));
+                }
+            }
+        }
+    }
+
+    private static Optional<String> findFirstDuplicate(final List<String> strings) {
+        final Set<String> seen = new HashSet<>();
+        for (var val : strings) {
+            if (!seen.add(val)) {
+                return Optional.of(val);
+            }
+        }
+        return Optional.empty();
+    }
+
 }

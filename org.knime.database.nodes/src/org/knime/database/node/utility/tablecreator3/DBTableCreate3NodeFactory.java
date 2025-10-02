@@ -65,6 +65,7 @@ import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.xml.sax.SAXException;
 
@@ -79,22 +80,35 @@ public class DBTableCreate3NodeFactory extends ConfigurableNodeFactory<DBTableCr
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
         .name("DB Table Structure Creator") //
         .icon("db_table_creator.png") //
-        .shortDescription(
-            "Inserts rows in the database based on the values of the selected columns from the KNIME input table.") //
-        .fullDescription("""
-                <a href="https://en.wikipedia.org/wiki/Insert_(SQL)">Inserts</a> data rows into the selected \
-                database table based on the values from the selected KNIME input table columns. All selected \
-                column names need to exactly match the column names within the database table. The column order \
-                of the KNIME table and the database table do not need to match.
+        .shortDescription("""
+                 This node allows a user to create a new database table either manually or
+                 based on the data table specification of a KNIME input data table.
                 """) //
+        .fullDescription("""
+                <p>
+                 This node allows a user to create a new database table either manually
+                 or based on the specification of a KNIME input data table.
+                 The node supports advanced options such as null or not null,
+                 primary key or unique keys, default SQL type mapping based on column
+                 name or KNIME data type, and default key definitions based on column names.
+                 </p>
+                 <p>
+                 Connect a KNIME Data Table for the node to use the data table specification
+                 of the input table. It is no longer possible to directly add or modify
+                 columns and keys in this mode, but column types and keys can be set dynamically
+                 instead. While in dynamic settings mode the "Columns" and "Keys"
+                 section become read-only to allow you a preview of the dynamic settings.
+                 </p>
+                     """) //
         .modelSettingsClass(DBTableCreate3NodeParameters.class) //
         .nodeType(NodeType.Source) //
-        .addInputTable("KNIME Data Table", "KNIME data table with the data rows to be inserted into the database.",
+        .addInputTable("KNIME Data Table",
+            "An optional KNIME data table whose data table specification is used to "
+                + "create the new database table.",
             true)
         .addInputPort("DB Input", DBSessionPortObject.TYPE, "DB Connection to connect to the database.")
         .addOutputTable("KNIME Data Table", """
-                Input KNIME data table with additional columns providing the number of affected rows in the \
-                database and warnings, if checked in the dialog.
+                The unaltered input KNIME data table to be used in subsequent nodes.
                 """, true) //
         .addOutputPort("DB Output", DBSessionPortObject.TYPE,
             "Input DB Connection that can be changed to DB Data referencing the selected database table.") //
@@ -115,14 +129,16 @@ public class DBTableCreate3NodeFactory extends ConfigurableNodeFactory<DBTableCr
     protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
         final var b = new PortsConfigurationBuilder();
         b.addOptionalPortGroup("KNIME Data Table", BufferedDataTable.TYPE);
-        b.addFixedInputPortGroup("DB Input", DBSessionPortObject.TYPE);
-        b.addFixedOutputPortGroup("DB Output", DBSessionPortObject.TYPE);
+        b.addExchangeableInputPortGroup("DB Input", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
+            DBDataPortObject.TYPE);
+        b.addExchangeableOutputPortGroup("DB Output", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
+            DBDataPortObject.TYPE);
         return Optional.of(b);
     }
 
     @Override
     protected DBTableCreate3NodeModel createNodeModel(final NodeCreationConfiguration creationConfig) {
-        return new DBTableCreate3NodeModel(creationConfig.getPortConfig().orElseThrow());
+        return new DBTableCreate3NodeModel(creationConfig.getPortConfig().orElseThrow(IllegalStateException::new));
     }
 
     @Override

@@ -200,7 +200,7 @@ public class DBTableCreateNodeModel2 extends DBNodeModel {
             .withAdditionalSQLStatement(m_config.getAdditionalOptions()).withTemporary(m_config.isTempTable()).build();
 
         structureManipulator.createTable(exec, tableParameters);
-      //Output
+        //Output
         final PortObject result = m_returnData ? new DBDataPortObject(dbPortObject,
             session.getAgent(DBMetadataReader.class).getDBDataObject(exec, dbTable,
                 dbPortObject.getExternalToKnimeTypeMapping().resolve(

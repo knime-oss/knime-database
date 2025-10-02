@@ -62,7 +62,7 @@ import org.knime.database.node.utility.tablecreator.util.PatternUtil;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.ColumnsParameters;
 import org.knime.database.node.utility.tablecreator3.BaseKeysParameters.KeysParameters;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.DynamicKeysParameters;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.RegexOrWildcard;
 import org.knime.database.port.DBPortObject;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -96,7 +96,7 @@ final class DBTableCreate3Util {
             boolean notNull = false;
 
             for (final var elem : dynamicSettings.m_nameBasedMapping) {
-                final var pattern = PatternUtil.compile(elem.m_namePattern, elem.m_filterType == FilterType.REGEX,
+                final var pattern = PatternUtil.compile(elem.m_namePattern, elem.m_filterType == RegexOrWildcard.REGEX,
                     Pattern.CASE_INSENSITIVE);
                 final var matcher = pattern.matcher(name);
                 if (matcher.matches()) {
@@ -143,8 +143,8 @@ final class DBTableCreate3Util {
             // Looking for columns that match the search pattern
             final Set<String> columns = new HashSet<>();
             final var searchPattern = elem.m_namePattern;
-            final var pattern =
-                PatternUtil.compile(searchPattern, elem.m_filterType == FilterType.REGEX, Pattern.CASE_INSENSITIVE);
+            final var pattern = PatternUtil.compile(searchPattern, elem.m_filterType == RegexOrWildcard.REGEX,
+                Pattern.CASE_INSENSITIVE);
             for (final var col : columnSettings) {
                 final var m = pattern.matcher(col.m_columnName);
                 if (m.matches()) {

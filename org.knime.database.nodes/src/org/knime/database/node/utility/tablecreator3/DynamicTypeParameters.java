@@ -70,8 +70,8 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.AbstractTypeChoicesProvider;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.DBTypeProvider;
+import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.RegexOrWildcard;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.SQLTypeChoicesProvider;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -83,6 +83,7 @@ import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;
 import org.knime.node.parameters.widget.choices.DataTypeChoicesProvider;
+import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 
 /**
  * The parameters for the "Dynamic type" settings used in the {@link DBTableCreate3NodeParameters}.
@@ -96,7 +97,7 @@ public class DynamicTypeParameters implements NodeParameters {
         NameBasedMappingParameters() {
         }
 
-        NameBasedMappingParameters(final String namePattern, final FilterType filterType, final String sqlType,
+        NameBasedMappingParameters(final String namePattern, final RegexOrWildcard filterType, final String sqlType,
             final boolean notNull) {
             m_namePattern = namePattern;
             m_filterType = filterType;
@@ -107,9 +108,9 @@ public class DynamicTypeParameters implements NodeParameters {
         @Widget(title = "Name pattern", description = "The name pattern of the columns.")
         String m_namePattern = ".*";
 
-        @Widget(title = "Column selection type",
-            description = "The option allows you to select how the column is matched.")
-        FilterType m_filterType = FilterType.REGEX;
+        @Widget(title = "Pattern type", description = "Choose how the match columns.")
+        @ValueSwitchWidget
+        RegexOrWildcard m_filterType = RegexOrWildcard.REGEX;
 
         @Widget(title = "SQL type", description = "The SQL type that should be mapped to the columns.")
         @ChoicesProvider(SQLTypeChoicesProvider.class)
@@ -212,16 +213,9 @@ public class DynamicTypeParameters implements NodeParameters {
 
     }
 
-    @Section(title = "Name-Based SQL Type Mapping")
-    interface NameSection {
-    }
+    static final String NAME_BASED_TITLE = "Name-based SQL type mapping";
 
-    @Section(title = "KNIME-Based SQL Type Mapping")
-    @After(NameSection.class)
-    interface TypeSection {
-    }
-
-    @Widget(title = "Name-based SQL type mapping", description = """
+    static final String NAME_BASED_DESCRIPTION = """
             <p>
                 In the Name-Based SQL Type Mapping, a user can define the default SQL type mapping for a set of \
                 columns based on the column names. Use the "Add" button to add a new row containing the name \
@@ -229,20 +223,33 @@ public class DynamicTypeParameters implements NodeParameters {
                 wildcard or a regular expression. The mappings defined in the <b>Name-Based SQL Type Mapping</b> \
                 have a <b>higher priority</b> than the mappings defined in the KNIME-Based SQL Type Mapping.
             </p>
+            """;
+
+    static final String TYPE_BASED_TITLE = "KNIME-Based SQL type mapping";
+
+    static final String TYPE_BASED_DESCRIPTION = """
             <p>
-                Supported wildcards are * (matches any number of characters) and ? (matches one character) e.g., \
-                KNI* would match all strings that start with KNI such as KNIME whereas KNI? would match only \
-                strings that start with KNI followed by a fourth character.
+                In the KNIME-Based SQL Type Mapping, a user can define the default SQL type mapping based on KNIME \
+                data type. The mappings defined in the <b>KNIME-Based SQL Type Mapping</b> have a \
+                <b>lower priority</b> than the mappings defined in the Name-Based SQL Type Mapping.
             </p>
-            """)
+            """;
+
+    @Section(title = NAME_BASED_TITLE, description = NAME_BASED_DESCRIPTION)
+    interface NameSection {
+    }
+
+    @Section(title = TYPE_BASED_TITLE, description = TYPE_BASED_DESCRIPTION)
+    @After(NameSection.class)
+    interface TypeSection {
+    }
+
+    @Widget(title = NAME_BASED_TITLE, description = NAME_BASED_DESCRIPTION)
     @ArrayWidget
     @Layout(NameSection.class)
     NameBasedMappingParameters[] m_nameBasedMapping = new NameBasedMappingParameters[0];
 
-    @Widget(title = "KNIME-based SQL type mapping", description = """
-            In the KNIME-based SQL Type Mapping, a user can define the default SQL type mapping based on KNIME \
-            data type.
-            """)
+    @Widget(title = TYPE_BASED_TITLE, description = TYPE_BASED_DESCRIPTION)
     @ArrayWidget
     @Layout(TypeSection.class)
     TypeBasedMappingParameters[] m_knimeBasedMapping = new TypeBasedMappingParameters[0];

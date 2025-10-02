@@ -13,29 +13,9 @@
         "columnType" : "varchar(255)",
         "notNull" : false
       } ],
-      "disabledColumns" : [ {
-        "columnName" : "Universe_0_0",
-        "columnType" : "double",
-        "notNull" : false
-      }, {
-        "columnName" : "Universe_0_1",
-        "columnType" : "double",
-        "notNull" : false
-      }, {
-        "columnName" : "Universe_1_0",
-        "columnType" : "double",
-        "notNull" : false
-      }, {
-        "columnName" : "Universe_1_1",
-        "columnType" : "double",
-        "notNull" : false
-      } ],
+      "disabledColumns" : [ ],
       "keys" : [ ],
-      "disabledKeys" : [ {
-        "keyName" : "Key1",
-        "keyColumn" : [ "Column1" ],
-        "primaryKey" : true
-      } ],
+      "disabledKeys" : [ ],
       "additionalSQL" : "",
       "canUseDynamic" : false,
       "dynamicTypeParameters" : {
@@ -172,14 +152,14 @@
               "properties" : {
                 "filterType" : {
                   "oneOf" : [ {
-                    "const" : "MANUAL",
-                    "title" : "Manual"
-                  }, {
                     "const" : "REGEX",
                     "title" : "Regex"
+                  }, {
+                    "const" : "WILDCARD",
+                    "title" : "Wildcard"
                   } ],
-                  "title" : "Column selection type",
-                  "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
+                  "title" : "Pattern type",
+                  "description" : "Choose how to match columns.\n<ul>\n<li><b>Regex</b>: Use a regex expressions to select multiple columns.</li>\n<li><b>Wildcard</b>: Use a string with wildcard expressions. Supported wildcards are '*' (matches zero or more characters) and '?' (matches exactly one character).</li>\n</ul>",
                   "default" : "REGEX"
                 },
                 "hasPrimaryKey" : {
@@ -207,7 +187,7 @@
               }
             },
             "title" : "Dynamic keys",
-            "description" : "The Dynamic Keys Settings can be used to dynamically define the key definitions based on the column names.\nThe name pattern can either be a string with wildcard or a regular expression. Take a look at the description of \"Name-Based SQL Type Mapping\" for examples of supported wildcards.\n",
+            "description" : "The Dynamic Keys Settings can be used to dynamically define the key definitions based on the column names.\n",
             "default" : [ ]
           },
           "dynamicMessage" : {
@@ -240,8 +220,8 @@
                     }
                   }
                 },
-                "title" : "KNIME-based SQL type mapping",
-                "description" : "In the KNIME-based SQL Type Mapping, a user can define the default SQL type mapping based on KNIME data type.\n",
+                "title" : "KNIME-Based SQL type mapping",
+                "description" : "<p>\n    In the KNIME-Based SQL Type Mapping, a user can define the default SQL type mapping based on KNIME     data type. The mappings defined in the <b>KNIME-Based SQL Type Mapping</b> have a     <b>lower priority</b> than the mappings defined in the Name-Based SQL Type Mapping.\n</p>\n",
                 "default" : [ ]
               },
               "nameBasedMapping" : {
@@ -251,14 +231,14 @@
                   "properties" : {
                     "filterType" : {
                       "oneOf" : [ {
-                        "const" : "MANUAL",
-                        "title" : "Manual"
-                      }, {
                         "const" : "REGEX",
                         "title" : "Regex"
+                      }, {
+                        "const" : "WILDCARD",
+                        "title" : "Wildcard"
                       } ],
-                      "title" : "Column selection type",
-                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
+                      "title" : "Pattern type",
+                      "description" : "Choose how the match columns.\n<ul>\n<li><b>Regex</b>: Use a regex expressions to select multiple columns.</li>\n<li><b>Wildcard</b>: Use a string with wildcard expressions. Supported wildcards are '*' (matches zero or more characters) and '?' (matches exactly one character).</li>\n</ul>",
                       "default" : "REGEX"
                     },
                     "namePattern" : {
@@ -282,7 +262,7 @@
                   }
                 },
                 "title" : "Name-based SQL type mapping",
-                "description" : "<p>\n    In the Name-Based SQL Type Mapping, a user can define the default SQL type mapping for a set of     columns based on the column names. Use the \"Add\" button to add a new row containing the name     pattern of the columns that should be mapped. The name pattern can either be a string with     wildcard or a regular expression. The mappings defined in the <b>Name-Based SQL Type Mapping</b>     have a <b>higher priority</b> than the mappings defined in the KNIME-Based SQL Type Mapping.\n</p>\n<p>\n    Supported wildcards are * (matches any number of characters) and ? (matches one character) e.g.,     KNI* would match all strings that start with KNI such as KNIME whereas KNI? would match only     strings that start with KNI followed by a fourth character.\n</p>\n",
+                "description" : "<p>\n    In the Name-Based SQL Type Mapping, a user can define the default SQL type mapping for a set of     columns based on the column names. Use the \"Add\" button to add a new row containing the name     pattern of the columns that should be mapped. The name pattern can either be a string with     wildcard or a regular expression. The mappings defined in the <b>Name-Based SQL Type Mapping</b>     have a <b>higher priority</b> than the mappings defined in the KNIME-Based SQL Type Mapping.\n</p>\n",
                 "default" : [ ]
               }
             },
@@ -392,6 +372,15 @@
     }, {
       "label" : "Columns",
       "type" : "Section",
+      "rule" : {
+        "effect" : "HIDE",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
+        }
+      },
       "elements" : [ {
         "type" : "Control",
         "scope" : "#/properties/model/properties/columns",
@@ -415,67 +404,149 @@
           } ],
           "arrayElementTitle" : "Column"
         },
-        "providedOptions" : [ "elementDefaultValue" ],
-        "rule" : {
-          "effect" : "HIDE",
-          "condition" : {
-            "scope" : "#/properties/model/properties/canUseDynamic",
-            "schema" : {
-              "const" : true
-            }
-          }
-        }
-      }, {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/disabledColumns",
-        "options" : {
-          "detail" : [ {
-            "type" : "Control",
-            "scope" : "#/properties/columnName",
-            "rule" : {
-              "effect" : "DISABLE",
-              "condition" : {
-                "schema" : { }
-              }
-            }
-          }, {
-            "type" : "Control",
-            "scope" : "#/properties/columnType",
-            "rule" : {
-              "effect" : "DISABLE",
-              "condition" : {
-                "schema" : { }
-              }
-            }
-          }, {
-            "type" : "Control",
-            "scope" : "#/properties/notNull",
-            "options" : {
-              "format" : "checkbox"
-            },
-            "rule" : {
-              "effect" : "DISABLE",
-              "condition" : {
-                "schema" : { }
-              }
-            }
-          } ],
-          "arrayElementTitle" : "Dynamic column",
-          "hasFixedSize" : true
-        },
-        "rule" : {
-          "effect" : "SHOW",
-          "condition" : {
-            "scope" : "#/properties/model/properties/canUseDynamic",
-            "schema" : {
-              "const" : true
-            }
-          }
-        }
+        "providedOptions" : [ "elementDefaultValue" ]
       } ]
+    }, {
+      "label" : "Columns (dynamic)",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "setText" : "Set Types"
+      },
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
+        }
+      },
+      "elements" : [ {
+        "label" : "Name-based SQL type mapping",
+        "type" : "Section",
+        "description" : "<p>\n    In the Name-Based SQL Type Mapping, a user can define the default SQL type mapping for a set of     columns based on the column names. Use the \"Add\" button to add a new row containing the name     pattern of the columns that should be mapped. The name pattern can either be a string with     wildcard or a regular expression. The mappings defined in the <b>Name-Based SQL Type Mapping</b>     have a <b>higher priority</b> than the mappings defined in the KNIME-Based SQL Type Mapping.\n</p>\n",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/dynamicTypeParameters/properties/nameBasedMapping",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/namePattern"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/filterType",
+              "options" : {
+                "format" : "valueSwitch"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/sqlType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/notNull",
+              "options" : {
+                "format" : "checkbox"
+              }
+            } ],
+            "arrayElementTitle" : "Name Based Mapping"
+          }
+        } ]
+      }, {
+        "label" : "KNIME-Based SQL type mapping",
+        "type" : "Section",
+        "description" : "<p>\n    In the KNIME-Based SQL Type Mapping, a user can define the default SQL type mapping based on KNIME     data type. The mappings defined in the <b>KNIME-Based SQL Type Mapping</b> have a     <b>lower priority</b> than the mappings defined in the Name-Based SQL Type Mapping.\n</p>\n",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/dynamicTypeParameters/properties/knimeBasedMapping",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/knimeType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues", "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/sqlType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/notNull",
+              "options" : {
+                "format" : "checkbox"
+              }
+            } ],
+            "arrayElementTitle" : "Knime Based Mapping"
+          }
+        } ]
+      } ]
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/disabledColumns",
+      "options" : {
+        "detail" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/columnName",
+          "rule" : {
+            "effect" : "DISABLE",
+            "condition" : {
+              "schema" : { }
+            }
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/columnType",
+          "rule" : {
+            "effect" : "DISABLE",
+            "condition" : {
+              "schema" : { }
+            }
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/notNull",
+          "options" : {
+            "format" : "checkbox"
+          },
+          "rule" : {
+            "effect" : "DISABLE",
+            "condition" : {
+              "schema" : { }
+            }
+          }
+        } ],
+        "arrayElementTitle" : "Dynamic column",
+        "hasFixedSize" : true
+      },
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
+        }
+      }
     }, {
       "label" : "Keys",
       "type" : "Section",
+      "rule" : {
+        "effect" : "HIDE",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
+        }
+      },
       "elements" : [ {
         "type" : "Control",
         "scope" : "#/properties/model/properties/keys",
@@ -516,181 +587,12 @@
           } ],
           "arrayElementTitle" : "Key"
         },
-        "providedOptions" : [ "elementDefaultValue" ],
-        "rule" : {
-          "effect" : "HIDE",
-          "condition" : {
-            "scope" : "#/properties/model/properties/canUseDynamic",
-            "schema" : {
-              "const" : true
-            }
-          }
-        }
-      }, {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/disabledKeys",
-        "options" : {
-          "detail" : [ {
-            "type" : "Control",
-            "scope" : "#/properties/keyName",
-            "rule" : {
-              "effect" : "DISABLE",
-              "condition" : {
-                "schema" : { }
-              }
-            }
-          }, {
-            "type" : "Control",
-            "scope" : "#/properties/keyColumn",
-            "options" : {
-              "format" : "comboBox"
-            },
-            "providedOptions" : [ "possibleValues" ],
-            "rule" : {
-              "effect" : "DISABLE",
-              "condition" : {
-                "schema" : { }
-              }
-            }
-          }, {
-            "type" : "Control",
-            "scope" : "#/properties/primaryKey",
-            "options" : {
-              "format" : "checkbox"
-            },
-            "rule" : {
-              "effect" : "DISABLE",
-              "condition" : {
-                "schema" : { }
-              }
-            }
-          } ],
-          "arrayElementTitle" : "Dynamic key",
-          "hasFixedSize" : true
-        },
-        "rule" : {
-          "effect" : "SHOW",
-          "condition" : {
-            "scope" : "#/properties/model/properties/canUseDynamic",
-            "schema" : {
-              "const" : true
-            }
-          }
-        }
+        "providedOptions" : [ "elementDefaultValue" ]
       } ]
     }, {
-      "label" : "Additional Options",
-      "type" : "Section",
-      "elements" : [ {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/additionalSQL",
-        "options" : {
-          "rows" : 4,
-          "format" : "textArea"
-        }
-      }, {
-        "type" : "Control",
-        "id" : "#/properties/model/properties/dynamicMessage",
-        "options" : {
-          "format" : "textMessage"
-        },
-        "providedOptions" : [ "message" ]
-      } ]
-    }, {
-      "label" : "Dynamic Type Settings",
+      "label" : "Keys (dynamic)",
       "type" : "SettingsSubPanelLayout",
-      "rule" : {
-        "effect" : "SHOW",
-        "condition" : {
-          "scope" : "#/properties/model/properties/canUseDynamic",
-          "schema" : {
-            "const" : true
-          }
-        }
-      },
-      "elements" : [ {
-        "label" : "Name-Based SQL Type Mapping",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/dynamicTypeParameters/properties/nameBasedMapping",
-          "options" : {
-            "detail" : [ {
-              "type" : "Control",
-              "scope" : "#/properties/namePattern"
-            }, {
-              "type" : "Control",
-              "scope" : "#/properties/filterType"
-            }, {
-              "type" : "Control",
-              "scope" : "#/properties/sqlType",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues" ]
-            }, {
-              "type" : "Control",
-              "scope" : "#/properties/notNull",
-              "options" : {
-                "format" : "checkbox"
-              }
-            } ],
-            "arrayElementTitle" : "Name Based Mapping"
-          },
-          "rule" : {
-            "effect" : "SHOW",
-            "condition" : {
-              "scope" : "#/properties/model/properties/canUseDynamic",
-              "schema" : {
-                "const" : true
-              }
-            }
-          }
-        } ]
-      }, {
-        "label" : "KNIME-Based SQL Type Mapping",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/dynamicTypeParameters/properties/knimeBasedMapping",
-          "options" : {
-            "detail" : [ {
-              "type" : "Control",
-              "scope" : "#/properties/knimeType",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues", "possibleValues" ]
-            }, {
-              "type" : "Control",
-              "scope" : "#/properties/sqlType",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues" ]
-            }, {
-              "type" : "Control",
-              "scope" : "#/properties/notNull",
-              "options" : {
-                "format" : "checkbox"
-              }
-            } ],
-            "arrayElementTitle" : "Knime Based Mapping"
-          },
-          "rule" : {
-            "effect" : "SHOW",
-            "condition" : {
-              "scope" : "#/properties/model/properties/canUseDynamic",
-              "schema" : {
-                "const" : true
-              }
-            }
-          }
-        } ]
-      } ]
-    }, {
-      "label" : "Dynamic Keys Settings",
-      "type" : "SettingsSubPanelLayout",
+      "description" : "The Dynamic Keys Settings can be used to dynamically define the key definitions based on the column names.\n",
       "rule" : {
         "effect" : "SHOW",
         "condition" : {
@@ -742,16 +644,76 @@
           } ],
           "arrayElementTitle" : "Dynamic Keys Parameter"
         },
-        "providedOptions" : [ "elementDefaultValue" ],
-        "rule" : {
-          "effect" : "SHOW",
-          "condition" : {
-            "scope" : "#/properties/model/properties/canUseDynamic",
-            "schema" : {
-              "const" : true
+        "providedOptions" : [ "elementDefaultValue" ]
+      } ]
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/disabledKeys",
+      "options" : {
+        "detail" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/keyName",
+          "rule" : {
+            "effect" : "DISABLE",
+            "condition" : {
+              "schema" : { }
             }
           }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/keyColumn",
+          "options" : {
+            "format" : "comboBox"
+          },
+          "providedOptions" : [ "possibleValues" ],
+          "rule" : {
+            "effect" : "DISABLE",
+            "condition" : {
+              "schema" : { }
+            }
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/primaryKey",
+          "options" : {
+            "format" : "checkbox"
+          },
+          "rule" : {
+            "effect" : "DISABLE",
+            "condition" : {
+              "schema" : { }
+            }
+          }
+        } ],
+        "arrayElementTitle" : "Dynamic key",
+        "hasFixedSize" : true
+      },
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
         }
+      }
+    }, {
+      "label" : "Additional Options",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/additionalSQL",
+        "options" : {
+          "rows" : 4,
+          "format" : "textArea"
+        }
+      }, {
+        "type" : "Control",
+        "id" : "#/properties/model/properties/dynamicMessage",
+        "options" : {
+          "format" : "textMessage"
+        },
+        "providedOptions" : [ "message" ]
       } ]
     } ]
   },
@@ -783,15 +745,7 @@
             }
           },
           "disabledColumns" : {
-            "type" : "array",
-            "items" : {
-              "type" : "object",
-              "properties" : {
-                "columnName" : { },
-                "columnType" : { },
-                "notNull" : { }
-              }
-            }
+            "configPaths" : [ ]
           },
           "keys" : {
             "type" : "array",
@@ -808,15 +762,7 @@
             }
           },
           "disabledKeys" : {
-            "type" : "array",
-            "items" : {
-              "type" : "object",
-              "properties" : {
-                "keyName" : { },
-                "keyColumn" : { },
-                "primaryKey" : { }
-              }
-            }
+            "configPaths" : [ ]
           },
           "additionalSQL" : { },
           "canUseDynamic" : {
@@ -1315,8 +1261,8 @@
     "values" : [ {
       "indices" : [ ],
       "value" : {
-        "title" : "Enable Dynamic Settings with input port",
-        "description" : "Use dynamic settings to create the database table based on the input table structure",
+        "title" : "Enable Dynamic Settings with table input port",
+        "description" : "The node offers to set up dynamic columns and keys from a table input port.",
         "type" : "INFO"
       }
     } ]

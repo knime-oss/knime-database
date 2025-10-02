@@ -14,39 +14,7 @@
             <entry key="notNull" type="xboolean" value="false"/>
         </config>
     </config>
-    <config key="disabledColumns">
-        <config key="0">
-            <entry key="columnName" type="xstring" value="Universe_0_0"/>
-            <entry key="columnType" type="xstring" value="double"/>
-            <entry key="notNull" type="xboolean" value="false"/>
-        </config>
-        <config key="1">
-            <entry key="columnName" type="xstring" value="Universe_0_1"/>
-            <entry key="columnType" type="xstring" value="double"/>
-            <entry key="notNull" type="xboolean" value="false"/>
-        </config>
-        <config key="2">
-            <entry key="columnName" type="xstring" value="Universe_1_0"/>
-            <entry key="columnType" type="xstring" value="double"/>
-            <entry key="notNull" type="xboolean" value="false"/>
-        </config>
-        <config key="3">
-            <entry key="columnName" type="xstring" value="Universe_1_1"/>
-            <entry key="columnType" type="xstring" value="double"/>
-            <entry key="notNull" type="xboolean" value="false"/>
-        </config>
-    </config>
     <config key="keys"/>
-    <config key="disabledKeys">
-        <config key="0">
-            <entry key="keyName" type="xstring" value="Key1"/>
-            <config key="keyColumn">
-                <entry key="array-size" type="xint" value="1"/>
-                <entry key="0" type="xstring" value="Column1"/>
-            </config>
-            <entry key="primaryKey" type="xboolean" value="true"/>
-        </config>
-    </config>
     <entry key="additionalSQL" type="xstring" value=""/>
     <config key="dynamicTypeParameters">
         <config key="nameBasedMapping"/>

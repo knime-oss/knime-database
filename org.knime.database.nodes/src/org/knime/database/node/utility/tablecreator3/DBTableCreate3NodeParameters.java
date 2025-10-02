@@ -63,6 +63,8 @@ import java.util.stream.Stream;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.booleanhelpers.DoNotPersistBoolean;
@@ -81,14 +83,15 @@ import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameter
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.DynamicKeysParameters.DynamicKeysRef;
 import org.knime.database.node.utility.tablecreator3.DynamicTypeParameters.DynamicTypeParametersRef;
 import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
 import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Before;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.persistence.NodeParametersPersistor;
 import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
@@ -138,29 +141,49 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
     @Section(title = "Columns")
     @After(TableSettingsSection.class)
+    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.HIDE)
     interface ColumnsSection {
+    }
+
+    @Section(title = "Columns (dynamic)", sideDrawer = true, sideDrawerSetText = "Set Types")
+    @After(ColumnsSection.class)
+    @Before(DynamicColumnsPreview.class)
+    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
+    interface DynamicColumnsSection {
+    }
+
+    @After(DynamicColumnsSection.class)
+    @Before(KeysSection.class)
+    interface DynamicColumnsPreview {
+
     }
 
     @Section(title = "Keys")
     @After(ColumnsSection.class)
+    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.HIDE)
     interface KeysSection {
+    }
+
+    @Section(title = "Keys (dynamic)", sideDrawer = true, description = DynamicKeysSection.DESCRIPTION)
+    @After(KeysSection.class)
+    @Before(DynamicKeysPreview.class)
+    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
+    interface DynamicKeysSection {
+        String DESCRIPTION = """
+                The Dynamic Keys Settings can be used to dynamically define the key definitions \
+                based on the column names.
+                """;
+    }
+
+    @After(DynamicKeysSection.class)
+    @Before(AdditionalOptionsSection.class)
+    interface DynamicKeysPreview {
+
     }
 
     @Section(title = "Additional Options")
     @After(KeysSection.class)
     interface AdditionalOptionsSection {
-    }
-
-    @Section(title = "Dynamic Type Settings", sideDrawer = true)
-    @After(AdditionalOptionsSection.class)
-    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
-    interface DynamicTypeSection {
-    }
-
-    @Section(title = "Dynamic Keys Settings", sideDrawer = true)
-    @After(DynamicTypeSection.class)
-    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
-    interface DynamicKeysSection {
     }
 
     @Layout(TableSettingsSection.class)
@@ -230,28 +253,28 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
     @ArrayWidget(elementDefaultValueProvider = ColumnsDefaultValueProvider.class)
     @Layout(ColumnsSection.class)
     @ValueReference(ColumnsRef.class)
-    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.HIDE)
     ColumnsParameters[] m_columns = new ColumnsParameters[0];
 
     @Widget(title = "Columns preview", description = "")
     @ArrayWidget(hasFixedSize = true, elementTitle = "Dynamic column")
-    @Layout(ColumnsSection.class)
+    @Layout(DynamicColumnsPreview.class)
     @ValueProvider(DisabledColumnsProvider.class)
     @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
+    @Persistor(DoNotPersistDisabledColumns.class)
     DisabledColumnsParameters[] m_disabledColumns = new DisabledColumnsParameters[0];
 
     @Widget(title = "Keys", description = "")
     @ArrayWidget(elementDefaultValueProvider = KeysDefaultValueProvider.class)
     @Layout(KeysSection.class)
     @ValueReference(KeysRef.class)
-    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.HIDE)
     KeysParameters[] m_keys = new KeysParameters[0];
 
     @Widget(title = "Keys preview", description = "")
     @ArrayWidget(hasFixedSize = true, elementTitle = "Dynamic key")
-    @Layout(KeysSection.class)
+    @Layout(DynamicKeysPreview.class)
     @ValueProvider(DisabledKeysProvider.class)
     @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
+    @Persistor(DoNotPersistDisabledKeys.class)
     DisabledKeysParameters[] m_disabledKeys = new DisabledKeysParameters[0];
 
     @Widget(title = "SQL statement", description = """
@@ -272,19 +295,13 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
     @Layout(AdditionalOptionsSection.class)
     Void m_dynamicMessage;
 
-    @Layout(DynamicTypeSection.class)
-    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
+    @Layout(DynamicColumnsSection.class)
     @ValueReference(DynamicTypeParametersRef.class)
     DynamicTypeParameters m_dynamicTypeParameters = new DynamicTypeParameters();
 
-    @Widget(title = "Dynamic keys", description = """
-            The Dynamic Keys Settings can be used to dynamically define the key definitions based on the column names.
-            The name pattern can either be a string with wildcard or a regular expression. Take a look at the \
-            description of "Name-Based SQL Type Mapping" for examples of supported wildcards.
-            """)
+    @Widget(title = "Dynamic keys", description = DynamicKeysSection.DESCRIPTION)
     @ArrayWidget(elementDefaultValueProvider = DynamicKeyDefaultValueProvider.class)
     @Layout(DynamicKeysSection.class)
-    @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
     @ValueReference(DynamicKeysRef.class)
     DynamicKeysParameters[] m_dynamicKeysParameters = new DynamicKeysParameters[0];
 
@@ -407,12 +424,12 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
         @Override
         public String title() {
-            return "Enable Dynamic Settings with input port";
+            return "Enable Dynamic Settings with table input port";
         }
 
         @Override
         public String description() {
-            return "Use dynamic settings to create the database table based on the input table structure";
+            return "The node offers to set up dynamic columns and keys from a table input port.";
         }
 
         @Override
@@ -439,7 +456,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
             m_keyName = keyName;
         }
 
-        DynamicKeysParameters(final String namePattern, final FilterType filterType, final String keyName,
+        DynamicKeysParameters(final String namePattern, final RegexOrWildcard filterType, final String keyName,
             final boolean primaryKey) {
             m_namePattern = namePattern;
             m_filterType = filterType;
@@ -450,10 +467,9 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
         @Widget(title = "Name pattern", description = "The name pattern of the columns.")
         String m_namePattern = ".*";
 
-        @Widget(title = "Column selection type",
-            description = "The option allows you to select how the column is matched.")
+        @Widget(title = "Pattern type", description = "Choose how to match columns.")
         @ValueSwitchWidget
-        FilterType m_filterType = FilterType.REGEX;
+        RegexOrWildcard m_filterType = RegexOrWildcard.REGEX;
 
         @Widget(title = "Key name", description = "The name of the key.")
         String m_keyName = "";
@@ -586,5 +602,49 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
          * @return the choices as {@link SQLType} stream
          */
         protected abstract Stream<SQLType> getSQLTypeChoices(DBTypeMappingService<?, ?> mapping);
+    }
+
+    static final class DoNotPersistDisabledColumns extends DoNotPersistor<DisabledColumnsParameters[]> {
+
+        @Override
+        DisabledColumnsParameters[] loadDefault() {
+            return new DisabledColumnsParameters[0];
+        }
+    }
+
+    static final class DoNotPersistDisabledKeys extends DoNotPersistor<DisabledKeysParameters[]> {
+        @Override
+        DisabledKeysParameters[] loadDefault() {
+            return new DisabledKeysParameters[0];
+        }
+    }
+
+    abstract static class DoNotPersistor<T> implements NodeParametersPersistor<T> {
+
+        @Override
+        public T load(final NodeSettingsRO settings) throws InvalidSettingsException {
+            return loadDefault();
+        }
+
+        @Override
+        public void save(final T param, final NodeSettingsWO settings) {
+            // do nothing
+        }
+
+        @Override
+        public String[][] getConfigPaths() {
+            return new String[0][];
+        }
+
+        abstract T loadDefault();
+    }
+
+    enum RegexOrWildcard {
+            @Label(value = "Regex", description = "Use a regex expressions to select multiple columns.")
+            REGEX, //
+            @Label(value = "Wildcard", description = "Use a string with wildcard expressions."
+                + " Supported wildcards are '*' (matches zero or more characters) and "
+                + "'?' (matches exactly one character).")
+            WILDCARD; //
     }
 }

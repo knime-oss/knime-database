@@ -54,6 +54,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
@@ -78,9 +79,38 @@ final class DBTableCreate3Util {
         // Util
     }
 
+    /**
+     * Get the current columns. Either the same as the static keys, or the keys created from the specs and type
+     * settings.
+     *
+     * @param spec the incoming table spec
+     * @param dbPortObject the incoming db port object spec
+     * @param mappingService a type mapping service
+     * @param useDynamic whether the columns are dynamic
+     * @param columns the current static columns
+     * @param dynamicSettings the dynamic type mapping settings
+     * @return the current columns
+     * @throws InvalidSettingsException if the pattern syntax is invalid
+     */
     static ColumnsParameters[] getColumns(final DataTableSpec spec, final DBPortObject dbPortObject,
         final DBTypeMappingService<?, ?> mappingService, final boolean useDynamic, final ColumnsParameters[] columns,
         final DynamicTypeParameters dynamicSettings) throws InvalidSettingsException {
+        return getColumns(spec, dbPortObject, mappingService, useDynamic, columns, dynamicSettings,
+            PatternExceptionResolution.THROW);
+    }
+
+    static ColumnsParameters[] getColumnsIgnoringOnPatternException(final DataTableSpec spec,
+        final DBPortObject dbPortObject, final DBTypeMappingService<?, ?> mappingService, final boolean useDynamic,
+        final ColumnsParameters[] columns, final DynamicTypeParameters dynamicSettings)
+        throws InvalidSettingsException {
+        return getColumns(spec, dbPortObject, mappingService, useDynamic, columns, dynamicSettings,
+            PatternExceptionResolution.IGNORE);
+    }
+
+    private static ColumnsParameters[] getColumns(final DataTableSpec spec, final DBPortObject dbPortObject,
+        final DBTypeMappingService<?, ?> mappingService, final boolean useDynamic, final ColumnsParameters[] columns,
+        final DynamicTypeParameters dynamicSettings, final PatternExceptionResolution patternExceptionResolution)
+        throws InvalidSettingsException {
         if (!useDynamic || spec == null) {
             return columns;
         }
@@ -96,8 +126,17 @@ final class DBTableCreate3Util {
             boolean notNull = false;
 
             for (final var elem : dynamicSettings.m_nameBasedMapping) {
-                final var pattern = PatternUtil.compile(elem.m_namePattern, elem.m_filterType == RegexOrWildcard.REGEX,
-                    Pattern.CASE_INSENSITIVE);
+                Pattern pattern = null;
+                try {
+                    pattern = PatternUtil.compileOrThrowPatternSyntaxException(elem.m_namePattern,
+                        elem.m_filterType == RegexOrWildcard.REGEX, Pattern.CASE_INSENSITIVE);
+                } catch (PatternSyntaxException e) {
+                    if (patternExceptionResolution == PatternExceptionResolution.THROW) {
+                        throw new InvalidSettingsException(
+                            String.format("Invalid pattern \"%s\": %s", elem.m_namePattern, e), e);
+                    }
+                    continue; // NOSONAR
+                }
                 final var matcher = pattern.matcher(name);
                 if (matcher.matches()) {
                     sqlType = elem.m_sqlType;
@@ -133,8 +172,34 @@ final class DBTableCreate3Util {
 
     }
 
+    /**
+     * Retrieve the current keys. Either the same as the static keys, or the keys created from the dynamic keys
+     * parameters.
+     *
+     * @param useDynamic whether the keys are dynamic
+     * @param keysParameters the current static keys
+     * @param dynamicKeysParameters the current dynamic key parameters
+     * @param columnSettings the current column settings
+     * @return the current keys
+     * @throws InvalidSettingsException if the pattern syntax is invalid
+     */
     static KeysParameters[] getKeys(final boolean useDynamic, final KeysParameters[] keysParameters,
-        final DynamicKeysParameters[] dynamicKeysParameters, final BaseColumnsParameters[] columnSettings) {
+        final DynamicKeysParameters[] dynamicKeysParameters, final BaseColumnsParameters[] columnSettings)
+        throws InvalidSettingsException {
+        return getKeys(useDynamic, keysParameters, dynamicKeysParameters, columnSettings,
+            PatternExceptionResolution.THROW);
+    }
+
+    static KeysParameters[] getKeysIgnoringOnPatternException(final boolean useDynamic,
+        final KeysParameters[] keysParameters, final DynamicKeysParameters[] dynamicKeysParameters,
+        final BaseColumnsParameters[] columnSettings) throws InvalidSettingsException {
+        return getKeys(useDynamic, keysParameters, dynamicKeysParameters, columnSettings,
+            PatternExceptionResolution.IGNORE);
+    }
+
+    private static KeysParameters[] getKeys(final boolean useDynamic, final KeysParameters[] keysParameters,
+        final DynamicKeysParameters[] dynamicKeysParameters, final BaseColumnsParameters[] columnSettings,
+        final PatternExceptionResolution patternExceptionResolution) throws InvalidSettingsException {
         if (!useDynamic) {
             return keysParameters;
         }
@@ -143,8 +208,17 @@ final class DBTableCreate3Util {
             // Looking for columns that match the search pattern
             final Set<String> columns = new HashSet<>();
             final var searchPattern = elem.m_namePattern;
-            final var pattern = PatternUtil.compile(searchPattern, elem.m_filterType == RegexOrWildcard.REGEX,
-                Pattern.CASE_INSENSITIVE);
+            Pattern pattern = null;
+            try {
+                pattern = PatternUtil.compileOrThrowPatternSyntaxException(searchPattern,
+                    elem.m_filterType == RegexOrWildcard.REGEX, Pattern.CASE_INSENSITIVE);
+            } catch (PatternSyntaxException e) {
+                if (patternExceptionResolution == PatternExceptionResolution.THROW) {
+                    throw new InvalidSettingsException(String.format("Invalid pattern \"%s\": %s", searchPattern, e),
+                        e);
+                }
+                continue; // NOSONAR
+            }
             for (final var col : columnSettings) {
                 final var m = pattern.matcher(col.m_columnName);
                 if (m.matches()) {
@@ -161,5 +235,16 @@ final class DBTableCreate3Util {
         }
 
         return keyElements.toArray(KeysParameters[]::new);
+    }
+
+    private enum PatternExceptionResolution {
+            /**
+             * Throw an {@link InvalidSettingsException} if a pattern syntax is invalid.
+             */
+            THROW,
+            /**
+             * Ignore patterns with invalid syntax.
+             */
+            IGNORE;
     }
 }

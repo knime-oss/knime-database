@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.utility.tablecreator3;
 
-import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getColumns;
-import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getKeys;
+import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getColumnsIgnoringOnPatternException;
+import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getKeysIgnoringOnPatternException;
 
 import java.sql.JDBCType;
 import java.sql.SQLType;
@@ -63,6 +63,7 @@ import java.util.stream.Stream;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObjectSpec;
@@ -118,6 +119,8 @@ import org.knime.node.parameters.widget.text.TextAreaWidget;
 @SuppressWarnings("restriction")
 @DBTableAdapterProvider(value = DynamicDBTableAdapter.class, allowViews = false, validateTable = false)
 public final class DBTableCreate3NodeParameters implements NodeParameters {
+
+    static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableCreate3NodeParameters.class);
 
     static final class DynamicDBTableAdapter extends DefaultDBTableAdapter {
 
@@ -240,10 +243,19 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
         @Override
         public DisabledKeysParameters[] computeState(final NodeParametersInput context)
             throws StateComputationFailureException {
-            return Arrays
-                .stream(
-                    getKeys(m_useDynamic.get(), m_keys.get(), m_dynamicKeysParameters.get(), m_disabledColumns.get()))
-                .map(k -> new DisabledKeysParameters(k.m_keyName, k.m_keyColumn, k.m_primaryKey))
+            if (context.getInPortSpecs().length == 1) {
+                return new DisabledKeysParameters[0];
+            }
+            KeysParameters[] keys;
+            try {
+                keys = getKeysIgnoringOnPatternException(m_useDynamic.get(), m_keys.get(),
+                    m_dynamicKeysParameters.get(), m_disabledColumns.get());
+            } catch (InvalidSettingsException e) {
+                LOGGER.error("Could not determine keys from input table.", e);
+                return new DisabledKeysParameters[0];
+
+            }
+            return Arrays.stream(keys).map(k -> new DisabledKeysParameters(k.m_keyName, k.m_keyColumn, k.m_primaryKey))
                 .toArray(DisabledKeysParameters[]::new);
         }
 
@@ -356,8 +368,8 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
                 final var dbPortObject = DBNodeModelHelper.asDBPortObject(inputPorts[dbPortIdx]);
                 final var mappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
                 return Arrays
-                    .stream(getColumns(tableSpec, dbPortObject, mappingService, m_useDynamic.get(), m_columns.get(),
-                        m_dynamicTypeParameters.get()))
+                    .stream(getColumnsIgnoringOnPatternException(tableSpec, dbPortObject, mappingService,
+                        m_useDynamic.get(), m_columns.get(), m_dynamicTypeParameters.get()))
                     .map(c -> new DisabledColumnsParameters(c.m_columnName, c.m_columnType, c.m_notNull))
                     .toArray(DisabledColumnsParameters[]::new);
             } catch (InvalidSettingsException ex) {
@@ -642,9 +654,10 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
     enum RegexOrWildcard {
             @Label(value = "Regex", description = "Use a regex expressions to select multiple columns.")
             REGEX, //
-            @Label(value = "Wildcard", description = "Use a string with wildcard expressions."
-                + " Supported wildcards are '*' (matches zero or more characters) and "
-                + "'?' (matches exactly one character).")
+            @Label(value = "Wildcard",
+                description = "Use a string with wildcard expressions."
+                    + " Supported wildcards are '*' (matches zero or more characters) and "
+                    + "'?' (matches exactly one character).")
             WILDCARD; //
     }
 }

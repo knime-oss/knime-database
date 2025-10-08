@@ -69,24 +69,34 @@ public final class PatternUtil {
      * @param isRegex {@code true} if the given string is regex
      * @param flags the flags for the pattern
      * @return the compiled {@link Pattern} object
+     * @throws PatternSyntaxException if the pattern's syntax is invalid
      */
-    public static Pattern compile(final String stringPattern, final boolean isRegex, final int flags) {
+    public static Pattern compileOrThrowPatternSyntaxException(final String stringPattern, final boolean isRegex,
+        final int flags) {
         Pattern pattern = null;
         if (isRegex) {
-            try {
-                pattern = Pattern.compile(stringPattern, flags);
-            } catch (PatternSyntaxException e) {
-                //catch regular expression syntax exceptions
-            }
+            pattern = Pattern.compile(stringPattern, flags);
         } else {
             final String wildcardToRegex = WildcardMatcher.wildcardToRegex(stringPattern);
-            try {
-                pattern = Pattern.compile(wildcardToRegex, flags);
-            } catch (PatternSyntaxException ex) {
-                //catch regular expression syntax exceptions
-            }
+            pattern = Pattern.compile(wildcardToRegex, flags);
         }
         return pattern;
+    }
+
+    /**
+     * Compiles the given string.
+     *
+     * @param stringPattern the given string to compile
+     * @param isRegex {@code true} if the given string is regex
+     * @param flags the flags for the pattern
+     * @return the compiled {@link Pattern} object
+     */
+    static Pattern compile(final String stringPattern, final boolean isRegex, final int flags) {
+        try {
+            return compileOrThrowPatternSyntaxException(stringPattern, isRegex, flags);
+        } catch (PatternSyntaxException e) { // NOSONAR
+            return null; // NOSONAR
+        }
     }
 
     /**

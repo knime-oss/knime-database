@@ -83,7 +83,8 @@ try {
           'knime-ensembles',
           'knime-office365',
           'knime-expressions',
-          'knime-streaming'
+          'knime-streaming',
+          'knime-scripting-editor'
         ]
       ],
       sidecarContainers: [

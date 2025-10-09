@@ -14,6 +14,15 @@
         <revision>5.8.0</revision>
     </properties>
 
+    <dependencies>
+        <dependency>
+            <groupId>org.knime</groupId>
+            <artifactId>org.knime.database.nodes.sql-scripting-editor</artifactId>
+            <version>${revision}${changelist}</version>
+            <type>pom</type>
+        </dependency>
+    </dependencies>
+
     <build>
         <sourceDirectory>src/, src-deprecated</sourceDirectory>
         <plugins>

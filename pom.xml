@@ -58,6 +58,7 @@
             <modules>
                 <module>org.knime.database/lib/fetch_jars</module>
                 <module>org.knime.database</module>
+                <module>org.knime.database.nodes/js-src</module>
                 <module>org.knime.database.nodes</module>
                 <module>org.knime.database.connectors</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>

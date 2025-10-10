@@ -13,6 +13,7 @@ export default {};
 <script setup lang="ts">
 import { ScriptingEditor } from "@knime/scripting-editor";
 
+import DBMetadataBrowser from "@/shared/metadatabrowser/DBMetadataBrowser.vue";
 import DBEvaluateButton from "@/shared/preview/DBEvaluateButton.vue";
 import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
 </script>
@@ -35,6 +36,9 @@ import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
         },
       ]"
     >
+      <template #left-pane>
+        <DBMetadataBrowser />
+      </template>
       <template #bottomPaneTabSlot:outputPreview="{ grabFocus }">
         <DBOutputPreview @output-preview-updated="grabFocus()" />
       </template>

@@ -53,6 +53,8 @@ import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 
@@ -67,6 +69,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.node.util.DBNodeDialogHelper;
+import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeAPI;
+import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeService;
 import org.knime.database.node.webui.sql.DBFlowVariableProvider;
 import org.knime.database.node.webui.sql.SQLEditorScriptingServiceUtils;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -103,7 +107,30 @@ final class DBSQLQueryScriptingService extends ScriptingService {
         return new DBSQLQueryRpcService();
     }
 
-    public final class DBSQLQueryRpcService extends RpcService {
+    public final class DBSQLQueryRpcService extends RpcService implements DBBrowserTreeAPI {
+
+        private final Optional<DBPortObject> m_dbPortObject;
+
+        private final DBBrowserTreeAPI m_dbBrowserTreeService;
+
+        DBSQLQueryRpcService() {
+            var workflowControl = getWorkflowControl();
+
+            // Get the DBPortObject from the input port (if available)
+            m_dbPortObject = Optional.ofNullable(workflowControl.getInputData()[0]) //
+                .filter(DBPortObject.class::isInstance) //
+                .map(DBPortObject.class::cast);
+
+            // Initialize the metadata browser service (if a DB connection is available)
+            if (m_dbPortObject.isPresent() && m_dbPortObject.get().isSessionExists()) {
+                var dbPort = m_dbPortObject.get();
+                var session = dbPort.getDBSession();
+                m_dbBrowserTreeService = new DBBrowserTreeService(session, () -> getExternalToKnimeMapping(dbPort));
+            } else {
+                m_dbBrowserTreeService =
+                    DBBrowserTreeAPI.withStaticError("No valid database connection available.", null);
+            }
+        }
 
         /**
          * Thread-safe reference to the currently running execution monitor. This allows safe cancellation from any
@@ -141,13 +168,11 @@ final class DBSQLQueryScriptingService extends ScriptingService {
          *             the preview evaluation in this case)
          */
         private DBPortObject getDBPortObject() {
-            var inPort = getWorkflowControl().getInputData()[0];
-            if (inPort instanceof DBPortObject dbPortObject) {
-                return dbPortObject;
-            } else {
-                // this should never happen because the preview evaluation is disabled if the input is not usable
-                throw new IllegalStateException("No valid database connection available.");
+            if (m_dbPortObject.isPresent()) {
+                return m_dbPortObject.get();
             }
+            // this should never happen because the preview evaluation is disabled if the input is not usable
+            throw new IllegalStateException("No valid database connection available.");
         }
 
         /**
@@ -279,6 +304,29 @@ final class DBSQLQueryScriptingService extends ScriptingService {
         protected CodeGenerationRequest getCodeSuggestionRequest(final String userPrompt, final String currentCode,
             final InputOutputModel[] inputModels) {
             throw new UnsupportedOperationException("Code suggestions are not yet supported for this node.");
+        }
+
+        // Forward DBBrowserTreeAPI calls to the the service instance
+
+        @Override
+        public Result<List<String>> getCatalogs(final boolean forceReload) {
+            return m_dbBrowserTreeService.getCatalogs(forceReload);
+        }
+
+        @Override
+        public Result<List<String>> getSchemas(final String catalog, final boolean forceReload) {
+            return m_dbBrowserTreeService.getSchemas(catalog, forceReload);
+        }
+
+        @Override
+        public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
+            return m_dbBrowserTreeService.getTables(catalog, schema, forceReload);
+        }
+
+        @Override
+        public Result<List<Column>> getColumns(final String catalog, final String schema, final String table,
+            final boolean forceReload) {
+            return m_dbBrowserTreeService.getColumns(catalog, schema, table, forceReload);
         }
     }
 }

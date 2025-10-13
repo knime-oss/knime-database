@@ -48,7 +48,6 @@
  */
 package org.knime.database.node.utility.tablecreator3;
 
-import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -56,7 +55,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataColumnSpec;
@@ -67,11 +65,8 @@ import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.AbstractTypeChoicesProvider;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.DBTypeProvider;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.RegexOrWildcard;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.SQLTypeChoicesProvider;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -113,11 +108,13 @@ public class DynamicTypeParameters implements NodeParameters {
         RegexOrWildcard m_filterType = RegexOrWildcard.REGEX;
 
         @Widget(title = "SQL type", description = "The SQL type that should be mapped to the columns.")
-        @ChoicesProvider(SQLTypeChoicesProvider.class)
+        // TODO: UIEXT-2992: Enable sql type suggestions.
+        //@ChoicesProvider(SQLTypeChoicesProvider.class)
         String m_sqlType = "varchar(255)";
 
         @Widget(title = "Not null", description = "If checked, the column cannot be null.")
         boolean m_notNull = true;
+
     }
 
     static final class TypeBasedMappingParameters implements NodeParameters {
@@ -137,7 +134,8 @@ public class DynamicTypeParameters implements NodeParameters {
         DataType m_knimeType;
 
         @Widget(title = "SQL type", description = "The SQL type that should be mapped to the columns.")
-        @ChoicesProvider(KnimeSQLTypeProvider.class)
+        // TODO: UIEXT-2992: Enable sql type suggestions.
+        // @ChoicesProvider(KnimeSQLTypeProvider.class)
         String m_sqlType = "varchar(255)";
 
         @Widget(title = "Not null", description = "If checked, the column cannot be null.")
@@ -194,22 +192,23 @@ public class DynamicTypeParameters implements NodeParameters {
             }
         }
 
-        static final class KnimeSQLTypeProvider extends AbstractTypeChoicesProvider {
-
-            private Supplier<DataType> m_knimeType;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                m_knimeType = initializer.computeFromValueSupplier(KnimeTypeRef.class);
-                super.init(initializer);
-            }
-
-            @Override
-            protected Stream<SQLType> getSQLTypeChoices(final DBTypeMappingService<?, ?> mapping) {
-                return mapping.getSQLTypes(m_knimeType.get()).stream();
-            }
-
-        }
+        // TODO: UIEXT-2992: Enable sql type suggestions.
+        //        static final class KnimeSQLTypeProvider extends AbstractTypeChoicesProvider {
+        //
+        //            private Supplier<DataType> m_knimeType;
+        //
+        //            @Override
+        //            public void init(final StateProviderInitializer initializer) {
+        //                m_knimeType = initializer.computeFromValueSupplier(KnimeTypeRef.class);
+        //                super.init(initializer);
+        //            }
+        //
+        //            @Override
+        //            protected Stream<SQLType> getSQLTypeChoices(final DBTypeMappingService<?, ?> mapping) {
+        //                return mapping.getSQLTypes(m_knimeType.get()).stream();
+        //            }
+        //
+        //        }
 
     }
 

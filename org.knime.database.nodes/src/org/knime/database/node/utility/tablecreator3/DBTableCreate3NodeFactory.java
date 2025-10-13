@@ -93,8 +93,8 @@ public class DBTableCreate3NodeFactory extends ConfigurableNodeFactory<DBTableCr
                  name or KNIME data type, and default key definitions based on column names.
                  </p>
                  <p>
-                 Connect a KNIME Data Table for the node to use the data table specification
-                 of the input table. It is no longer possible to directly add or modify
+                 Connect a KNIME data table to use its specification to create the new database table.
+                 It is no longer possible to directly add or modify
                  columns and keys in this mode, but column types and keys can be set dynamically
                  instead. While in dynamic settings mode the "Columns" and "Keys"
                  section become read-only to allow you a preview of the dynamic settings.

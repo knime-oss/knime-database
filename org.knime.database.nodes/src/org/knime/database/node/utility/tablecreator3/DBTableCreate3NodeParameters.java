@@ -51,15 +51,11 @@ package org.knime.database.node.utility.tablecreator3;
 import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getColumnsIgnoringOnPatternException;
 import static org.knime.database.node.utility.tablecreator3.DBTableCreate3Util.getKeysIgnoringOnPatternException;
 
-import java.sql.JDBCType;
-import java.sql.SQLType;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
@@ -73,7 +69,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.D
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.DBNodeParameterUtil;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.ColumnsParameters;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.DisabledColumnsParameters;
@@ -105,7 +101,6 @@ import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.updates.util.BooleanReference;
 import org.knime.node.parameters.widget.choices.Label;
 import org.knime.node.parameters.widget.choices.RadioButtonsWidget;
-import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 import org.knime.node.parameters.widget.message.TextMessage;
 import org.knime.node.parameters.widget.message.TextMessage.MessageType;
@@ -562,15 +557,16 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
     interface ColumnsRef extends ParameterReference<ColumnsParameters[]> {
     }
 
-    static final class SQLTypeChoicesProvider extends AbstractTypeChoicesProvider {
+    // TODO: UIEXT-2992: Enable sql type suggestions.
+    //    static final class SQLTypeChoicesProvider extends AbstractTypeChoicesProvider {
+    //
+    //        @Override
+    //        protected Stream<SQLType> getSQLTypeChoices(final DBTypeMappingService<?, ?> mapping) {
+    //            return Arrays.stream(JDBCType.values());
+    //        }
+    //    }
 
-        @Override
-        protected Stream<SQLType> getSQLTypeChoices(final DBTypeMappingService<?, ?> mapping) {
-            return Arrays.stream(JDBCType.values());
-        }
-    }
-
-    static final class DBTypeProvider extends org.knime.database.node.DBNodeParameterUtil.DBTypeProvider {
+    static final class DBTypeProvider extends DBNodeParameterUtil.DBTypeProvider {
         @Override
         public Optional<PortObjectSpec> getDBPortObjectSpec(final NodeParametersInput context) {
             return DBTableCreate3NodeParameters.getDBPortObjectSpec(context);
@@ -588,33 +584,34 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
         }
     }
 
-    abstract static class AbstractTypeChoicesProvider implements StringChoicesProvider {
-        private Supplier<Optional<DBType>> m_dbTypeSupplier;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            StringChoicesProvider.super.init(initializer);
-            m_dbTypeSupplier = initializer.computeFromProvidedState(DBTypeProvider.class);
-        }
-
-        @Override
-        public final List<String> choices(final NodeParametersInput context) {
-            final var dbType = Optional.ofNullable(m_dbTypeSupplier).map(Supplier::get).orElse(Optional.empty());
-            if (dbType.isEmpty()) {
-                return List.of();
-            }
-            final DBTypeMappingService<?, ?> mapping =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
-            return Arrays.stream(JDBCType.values()).map(mapping::getColumnType).toList();
-        }
-
-        /**
-         *
-         * @param mapping the current mapping service
-         * @return the choices as {@link SQLType} stream
-         */
-        protected abstract Stream<SQLType> getSQLTypeChoices(DBTypeMappingService<?, ?> mapping);
-    }
+    // TODO: UIEXT-2992: Enable sql type suggestions.
+    //    abstract static class AbstractTypeChoicesProvider implements StringChoicesProvider {
+    //        private Supplier<Optional<DBType>> m_dbTypeSupplier;
+    //
+    //        @Override
+    //        public void init(final StateProviderInitializer initializer) {
+    //            StringChoicesProvider.super.init(initializer);
+    //            m_dbTypeSupplier = initializer.computeFromProvidedState(DBTypeProvider.class);
+    //        }
+    //
+    //        @Override
+    //        public final List<String> choices(final NodeParametersInput context) {
+    //            final var dbType = Optional.ofNullable(m_dbTypeSupplier).map(Supplier::get).orElse(Optional.empty());
+    //            if (dbType.isEmpty()) {
+    //                return List.of();
+    //            }
+    //            final DBTypeMappingService<?, ?> mapping =
+    //                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
+    //            return Arrays.stream(JDBCType.values()).map(mapping::getColumnType).toList();
+    //        }
+    //
+    //        /**
+    //         *
+    //         * @param mapping the current mapping service
+    //         * @return the choices as {@link SQLType} stream
+    //         */
+    //        protected abstract Stream<SQLType> getSQLTypeChoices(DBTypeMappingService<?, ?> mapping);
+    //    }
 
     static final class DoNotPersistDisabledColumns extends DoNotPersistor<DisabledColumnsParameters[]> {
 

@@ -51,12 +51,10 @@ package org.knime.database.node.utility.tablecreator3;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.ColumnsParameters.AddSQLTypeChoicesProviderModifier;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.AlwaysPredicate;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.SQLTypeChoicesProvider;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
-import org.knime.node.parameters.widget.choices.ChoicesProvider;
 
 /**
  * The parameters for the "Columns" settings used in the {@link DBTableCreate3NodeParameters}.
@@ -77,14 +75,16 @@ abstract class BaseColumnsParameters implements NodeParameters {
     String m_columnName;
 
     @Widget(title = "Column type", description = "The type of the column.")
-    @Modification.WidgetReference(ColumnTypeRef.class)
+    // TODO: UIEXT-2992: Enable sql type suggestions.
+    //    @Modification.WidgetReference(ColumnTypeRef.class)
     String m_columnType;
 
     @Widget(title = "Not null", description = "If checked, the column cannot be null.")
     boolean m_notNull;
 
-    interface ColumnTypeRef extends Modification.Reference {
-    }
+    // TODO: UIEXT-2992: Enable sql type suggestions.
+    //    interface ColumnTypeRef extends Modification.Reference {
+    //    }
 
     @Modification(AddSQLTypeChoicesProviderModifier.class)
     static final class ColumnsParameters extends BaseColumnsParameters {
@@ -98,8 +98,9 @@ abstract class BaseColumnsParameters implements NodeParameters {
         static final class AddSQLTypeChoicesProviderModifier implements Modification.Modifier {
             @Override
             public void modify(final Modification.WidgetGroupModifier group) {
-                group.find(ColumnTypeRef.class).addAnnotation(ChoicesProvider.class)
-                    .withValue(SQLTypeChoicesProvider.class).modify();
+                // TODO: UIEXT-2992: Enable sql type suggestions.
+                //                group.find(ColumnTypeRef.class).addAnnotation(ChoicesProvider.class)
+                //                    .withValue(SQLTypeChoicesProvider.class).modify();
             }
         }
     }

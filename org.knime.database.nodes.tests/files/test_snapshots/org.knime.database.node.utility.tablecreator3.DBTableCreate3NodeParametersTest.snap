@@ -379,11 +379,7 @@
             "scope" : "#/properties/columnName"
           }, {
             "type" : "Control",
-            "scope" : "#/properties/columnType",
-            "options" : {
-              "format" : "dropDown"
-            },
-            "providedOptions" : [ "possibleValues" ]
+            "scope" : "#/properties/columnType"
           }, {
             "type" : "Control",
             "scope" : "#/properties/notNull",
@@ -429,11 +425,7 @@
               }
             }, {
               "type" : "Control",
-              "scope" : "#/properties/sqlType",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues" ]
+              "scope" : "#/properties/sqlType"
             }, {
               "type" : "Control",
               "scope" : "#/properties/notNull",
@@ -461,11 +453,7 @@
               "providedOptions" : [ "possibleValues", "possibleValues" ]
             }, {
               "type" : "Control",
-              "scope" : "#/properties/sqlType",
-              "options" : {
-                "format" : "dropDown"
-              },
-              "providedOptions" : [ "possibleValues" ]
+              "scope" : "#/properties/sqlType"
             }, {
               "type" : "Control",
               "scope" : "#/properties/notNull",
@@ -814,130 +802,6 @@
       "value" : false
     } ]
   }, {
-    "scope" : "#/properties/model/properties/columns/items/properties/columnType",
-    "providedOptionName" : "possibleValues",
-    "values" : [ {
-      "indices" : [ ],
-      "value" : [ {
-        "id" : "bit",
-        "text" : "bit"
-      }, {
-        "id" : "tinyint",
-        "text" : "tinyint"
-      }, {
-        "id" : "smallint",
-        "text" : "smallint"
-      }, {
-        "id" : "integer",
-        "text" : "integer"
-      }, {
-        "id" : "bigint",
-        "text" : "bigint"
-      }, {
-        "id" : "float",
-        "text" : "float"
-      }, {
-        "id" : "real",
-        "text" : "real"
-      }, {
-        "id" : "double",
-        "text" : "double"
-      }, {
-        "id" : "numeric",
-        "text" : "numeric"
-      }, {
-        "id" : "decimal",
-        "text" : "decimal"
-      }, {
-        "id" : "char",
-        "text" : "char"
-      }, {
-        "id" : "varchar(255)",
-        "text" : "varchar(255)"
-      }, {
-        "id" : "longvarchar",
-        "text" : "longvarchar"
-      }, {
-        "id" : "date",
-        "text" : "date"
-      }, {
-        "id" : "time",
-        "text" : "time"
-      }, {
-        "id" : "timestamp",
-        "text" : "timestamp"
-      }, {
-        "id" : "binary",
-        "text" : "binary"
-      }, {
-        "id" : "varbinary",
-        "text" : "varbinary"
-      }, {
-        "id" : "longvarbinary",
-        "text" : "longvarbinary"
-      }, {
-        "id" : "null",
-        "text" : "null"
-      }, {
-        "id" : "other",
-        "text" : "other"
-      }, {
-        "id" : "java_object",
-        "text" : "java_object"
-      }, {
-        "id" : "distinct",
-        "text" : "distinct"
-      }, {
-        "id" : "struct",
-        "text" : "struct"
-      }, {
-        "id" : "array",
-        "text" : "array"
-      }, {
-        "id" : "blob",
-        "text" : "blob"
-      }, {
-        "id" : "clob",
-        "text" : "clob"
-      }, {
-        "id" : "ref",
-        "text" : "ref"
-      }, {
-        "id" : "datalink",
-        "text" : "datalink"
-      }, {
-        "id" : "boolean",
-        "text" : "boolean"
-      }, {
-        "id" : "rowid",
-        "text" : "rowid"
-      }, {
-        "id" : "nchar",
-        "text" : "nchar"
-      }, {
-        "id" : "nvarchar",
-        "text" : "nvarchar"
-      }, {
-        "id" : "longnvarchar",
-        "text" : "longnvarchar"
-      }, {
-        "id" : "nclob",
-        "text" : "nclob"
-      }, {
-        "id" : "sqlxml",
-        "text" : "sqlxml"
-      }, {
-        "id" : "ref_cursor",
-        "text" : "ref_cursor"
-      }, {
-        "id" : "time_with_timezone",
-        "text" : "time_with_timezone"
-      }, {
-        "id" : "timestamp with time zone",
-        "text" : "timestamp with time zone"
-      } ]
-    } ]
-  }, {
     "scope" : "#/properties/model/properties/columns",
     "providedOptionName" : "elementDefaultValue",
     "values" : [ {
@@ -1093,130 +957,6 @@
       } ]
     } ]
   }, {
-    "scope" : "#/properties/model/properties/dynamicTypeParameters/properties/nameBasedMapping/items/properties/sqlType",
-    "providedOptionName" : "possibleValues",
-    "values" : [ {
-      "indices" : [ ],
-      "value" : [ {
-        "id" : "bit",
-        "text" : "bit"
-      }, {
-        "id" : "tinyint",
-        "text" : "tinyint"
-      }, {
-        "id" : "smallint",
-        "text" : "smallint"
-      }, {
-        "id" : "integer",
-        "text" : "integer"
-      }, {
-        "id" : "bigint",
-        "text" : "bigint"
-      }, {
-        "id" : "float",
-        "text" : "float"
-      }, {
-        "id" : "real",
-        "text" : "real"
-      }, {
-        "id" : "double",
-        "text" : "double"
-      }, {
-        "id" : "numeric",
-        "text" : "numeric"
-      }, {
-        "id" : "decimal",
-        "text" : "decimal"
-      }, {
-        "id" : "char",
-        "text" : "char"
-      }, {
-        "id" : "varchar(255)",
-        "text" : "varchar(255)"
-      }, {
-        "id" : "longvarchar",
-        "text" : "longvarchar"
-      }, {
-        "id" : "date",
-        "text" : "date"
-      }, {
-        "id" : "time",
-        "text" : "time"
-      }, {
-        "id" : "timestamp",
-        "text" : "timestamp"
-      }, {
-        "id" : "binary",
-        "text" : "binary"
-      }, {
-        "id" : "varbinary",
-        "text" : "varbinary"
-      }, {
-        "id" : "longvarbinary",
-        "text" : "longvarbinary"
-      }, {
-        "id" : "null",
-        "text" : "null"
-      }, {
-        "id" : "other",
-        "text" : "other"
-      }, {
-        "id" : "java_object",
-        "text" : "java_object"
-      }, {
-        "id" : "distinct",
-        "text" : "distinct"
-      }, {
-        "id" : "struct",
-        "text" : "struct"
-      }, {
-        "id" : "array",
-        "text" : "array"
-      }, {
-        "id" : "blob",
-        "text" : "blob"
-      }, {
-        "id" : "clob",
-        "text" : "clob"
-      }, {
-        "id" : "ref",
-        "text" : "ref"
-      }, {
-        "id" : "datalink",
-        "text" : "datalink"
-      }, {
-        "id" : "boolean",
-        "text" : "boolean"
-      }, {
-        "id" : "rowid",
-        "text" : "rowid"
-      }, {
-        "id" : "nchar",
-        "text" : "nchar"
-      }, {
-        "id" : "nvarchar",
-        "text" : "nvarchar"
-      }, {
-        "id" : "longnvarchar",
-        "text" : "longnvarchar"
-      }, {
-        "id" : "nclob",
-        "text" : "nclob"
-      }, {
-        "id" : "sqlxml",
-        "text" : "sqlxml"
-      }, {
-        "id" : "ref_cursor",
-        "text" : "ref_cursor"
-      }, {
-        "id" : "time_with_timezone",
-        "text" : "time_with_timezone"
-      }, {
-        "id" : "timestamp with time zone",
-        "text" : "timestamp with time zone"
-      } ]
-    } ]
-  }, {
     "scope" : "#/properties/model/properties/keys/items/properties/keyColumn",
     "providedOptionName" : "possibleValues",
     "values" : [ {
@@ -1267,11 +1007,6 @@
       "scope" : "#/properties/model/properties/dynamicTypeParameters"
     },
     "dependencies" : [ "#/properties/model/properties/canUseDynamic", "#/properties/model/properties/columns", "#/properties/model/properties/dynamicKeysParameters", "#/properties/model/properties/dynamicTypeParameters", "#/properties/model/properties/keys" ]
-  }, {
-    "trigger" : {
-      "scope" : "#/properties/model/properties/dynamicTypeParameters/properties/knimeBasedMapping/items/properties/knimeType"
-    },
-    "dependencies" : [ "#/properties/model/properties/dynamicTypeParameters/properties/knimeBasedMapping/items/properties/knimeType" ]
   }, {
     "trigger" : {
       "scope" : "#/properties/model/properties/keys"

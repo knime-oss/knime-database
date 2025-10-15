@@ -20,6 +20,11 @@ import { loadingState, treeNodes } from "./store";
 
 type ColumnNode = TreeNodeOptions & {
   columnType: ColumnType;
+  insertionText: string;
+};
+
+type TableNode = TreeNodeOptions & {
+  insertionText: string;
 };
 
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
@@ -33,12 +38,13 @@ const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
   // A function to map the individual tables to tree nodes
   const childNode =
     (icon: Component) =>
-    (table: Table): TreeNodeOptions => ({
+    (table: Table): TableNode => ({
       nodeKey: `${schema}_table_${table.name}`,
       name: table.name,
       icon,
       hasChildren: true,
       customSlot: "table-node",
+      insertionText: table.insertionText,
     });
 
   // A node with all tables as children
@@ -78,6 +84,7 @@ const getColumnNodes = async (
     hasChildren: false,
     customSlot: "column-node",
     columnType: col.type,
+    insertionText: col.insertionText,
   }));
 };
 
@@ -126,6 +133,18 @@ onMounted(() => {
   // else: already loaded or loading - do nothing
 });
 
+// Drag and drop handler
+const onNodeDragStart = (node: BaseTreeNode, event: DragEvent) => {
+  if (!event.dataTransfer) {
+    return;
+  }
+
+  // Get the insertion text from the node origin (works for both tables and columns)
+  const nodeWithInsertionText = node.origin as TableNode | ColumnNode;
+  event.dataTransfer.setData("text/plain", nodeWithInsertionText.insertionText);
+  event.dataTransfer.effectAllowed = "copy";
+};
+
 const onTableNodeDoubleClick = (node: BaseTreeNode, event: MouseEvent) => {
   event.stopPropagation(); // Prevent the event from bubbling up to the tree
   event.preventDefault(); // Prevent default double-click behavior
@@ -154,15 +173,22 @@ const onColumnNodeDoubleClick = (node: BaseTreeNode) => {
   >
     <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
       <span
-        class="tree-node"
+        class="tree-node draggable"
+        draggable="true"
         @dblclick="onTableNodeDoubleClick(treeNode, $event)"
+        @dragstart="onNodeDragStart(treeNode, $event)"
       >
         <Component :is="treeNode.icon" v-if="treeNode.icon" />
         {{ treeNode.name }}
       </span>
     </template>
     <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <span class="tree-node" @dblclick="onColumnNodeDoubleClick(treeNode)">
+      <span
+        class="tree-node draggable"
+        draggable="true"
+        @dblclick="onColumnNodeDoubleClick(treeNode)"
+        @dragstart="onNodeDragStart(treeNode, $event)"
+      >
         <DataType
           :icon-name="(treeNode.origin as ColumnNode).columnType.knimeTypeId"
           :icon-title="(treeNode.origin as ColumnNode).columnType.sqlType"
@@ -201,6 +227,14 @@ const onColumnNodeDoubleClick = (node: BaseTreeNode) => {
     stroke: var(--knime-masala);
 
     @mixin svg-icon-size 16;
+  }
+
+  &.draggable {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
   }
 }
 

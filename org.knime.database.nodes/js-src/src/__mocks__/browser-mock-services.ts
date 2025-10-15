@@ -6,6 +6,7 @@ import type { PreviewState } from "@/shared/preview/preview-state";
 
 import { INITIAL_DATA } from "./initial-data";
 import { INITIAL_SETTINGS } from "./initial-settings";
+import metadataBrowserBackend from "./mock-metadata-browser-backend";
 
 const TIMEOUT_BEFORE_SHOWING_ERROR = 2000;
 
@@ -28,6 +29,7 @@ const scriptingService = createScriptingServiceMock({
 
       return Promise.resolve();
     },
+    ...metadataBrowserBackend,
   },
 });
 

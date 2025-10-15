@@ -111,11 +111,12 @@ getScriptingService().registerEventHandler(
   background-color: var(--knime-white);
   display: table-column;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow: hidden auto;
+
   /* No horizontal scroll */
-  overflow-y: auto;
+
   /* Vertical scroll when needed */
-  word-wrap: break-word;
+  overflow-wrap: break-word;
 
   .message-row {
     display: flex;
@@ -126,6 +127,7 @@ getScriptingService().registerEventHandler(
 
   .error-icon {
     @mixin svg-icon-size 20;
+
     stroke: var(--knime-coral-dark);
     color: var(--knime-coral-dark);
   }
@@ -135,12 +137,14 @@ getScriptingService().registerEventHandler(
     font-size: var(--space-12);
     line-height: 1.5;
     color: var(--knime-black);
+
     /* flex: 1 allows text to take remaining space after icon, enabling proper wrapping */
     flex: 1;
   }
 
   .info-icon {
     @mixin svg-icon-size 16;
+
     stroke: var(--knime-cornflower);
     color: var(--knime-cornflower);
   }
@@ -149,8 +153,10 @@ getScriptingService().registerEventHandler(
     font-family: Roboto, sans-serif;
     font-size: var(--space-12);
     line-height: 1.5;
+
     /* Align text with icon */
     color: var(--knime-black);
+
     /* flex: 1 allows text to take remaining space after icon, enabling proper wrapping */
     flex: 1;
   }
@@ -173,6 +179,7 @@ getScriptingService().registerEventHandler(
 
   .loading-icon {
     @mixin svg-icon-size 24;
+
     margin: auto;
     stroke: var(--knime-masala);
   }

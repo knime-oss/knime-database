@@ -1,0 +1,78 @@
+<script setup lang="ts">
+import { editor, getScriptingService } from "@knime/scripting-editor";
+
+import { getDBInitialData } from "../db-initial-data";
+
+import { DBBrowserTree, type DBBrowserTreeAPI, type ErrorResult } from "./base";
+
+const showDBBrowser = getDBInitialData().isSessionActive;
+
+const scriptingService = getScriptingService();
+
+const wrapServiceMethod = (method: string) => {
+  return async (...args: unknown[]) => {
+    const result = await scriptingService.sendToService(method, args);
+
+    // NOTE: Backend exceptions cause resolved promises with undefined result
+    // The BDBrowserTree expects an ErrorResult in this case
+    if (typeof result === "undefined") {
+      return {
+        data: null,
+        fetchedAt: null,
+        errorMessage: "An unexpected error occurred.",
+        errorDetail: "Check the KNIME log for details.",
+      } satisfies ErrorResult;
+    }
+    return result;
+  };
+};
+
+const backend: DBBrowserTreeAPI = {
+  getCatalogs: wrapServiceMethod("getCatalogs"),
+  getSchemas: wrapServiceMethod("getSchemas"),
+  getTables: wrapServiceMethod("getTables"),
+  getColumns: wrapServiceMethod("getColumns"),
+};
+
+const mainEditorState = editor.useMainCodeEditorStore();
+
+const onElementDblClick = ({ insertionText }: { insertionText: string }) => {
+  mainEditorState.value?.insertText(insertionText);
+};
+
+const showLoadingError = ({
+  errorMessage,
+  errorDetail,
+}: {
+  errorMessage: string;
+  errorDetail: string | null;
+}) => {
+  scriptingService.sendAlert({
+    type: "error",
+    message: errorMessage,
+    ...(errorDetail === null ? {} : { details: errorDetail }),
+  });
+};
+</script>
+
+<template>
+  <DBBrowserTree
+    v-if="showDBBrowser"
+    :backend="backend"
+    @element-dblclick="onElementDblClick"
+    @loading-error="showLoadingError"
+  />
+  <div v-else class="empty-state">No database connected</div>
+</template>
+
+<style scoped lang="postcss">
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--knime-dove-gray);
+  font-size: 12px;
+  font-weight: 500;
+}
+</style>

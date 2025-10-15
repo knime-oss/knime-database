@@ -1,5 +1,19 @@
 import DBBrowserTree from "./DBBrowserTree.vue";
-import type { DBBrowserTreeAPI } from "./backend";
+import type {
+  Column,
+  ColumnType,
+  DBBrowserTreeAPI,
+  ErrorResult,
+  SuccessResult,
+  Table,
+} from "./backend";
 
 export { DBBrowserTree };
-export type { DBBrowserTreeAPI };
+export type {
+  Column,
+  ColumnType,
+  DBBrowserTreeAPI,
+  ErrorResult,
+  SuccessResult,
+  Table,
+};

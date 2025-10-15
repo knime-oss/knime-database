@@ -11,11 +11,19 @@ export default {};
 </script>
 
 <script setup lang="ts">
-import { ScriptingEditor } from "@knime/scripting-editor";
+import { InputOutputPane, ScriptingEditor } from "@knime/scripting-editor";
 
-import DBMetadataBrowser from "@/shared/metadatabrowser/DBMetadataBrowser.vue";
+import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
+import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrowser.vue";
+import { getDBInitialData } from "@/shared/db-initial-data";
 import DBEvaluateButton from "@/shared/preview/DBEvaluateButton.vue";
 import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
+
+const initialData = getDBInitialData();
+const inputOutputItems = [
+  ...initialData.inputObjects,
+  initialData.flowVariables,
+];
 </script>
 
 <template>
@@ -37,7 +45,20 @@ import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
       ]"
     >
       <template #left-pane>
-        <DBMetadataBrowser />
+        <LeftPaneWithTabs
+          :tabs="[
+            { value: 'input', label: 'Input' },
+            { value: 'db-browser', label: 'Database Browser' },
+          ]"
+          initial-active-tab="input"
+        >
+          <template #input>
+            <InputOutputPane :input-output-items="inputOutputItems" />
+          </template>
+          <template #db-browser>
+            <DBSQLEditorTreeBrowser />
+          </template>
+        </LeftPaneWithTabs>
       </template>
       <template #bottomPaneTabSlot:outputPreview="{ grabFocus }">
         <DBOutputPreview @output-preview-updated="grabFocus()" />

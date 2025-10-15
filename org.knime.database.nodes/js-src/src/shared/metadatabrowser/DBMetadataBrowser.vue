@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Component, markRaw, onMounted } from "vue";
+import { type Component, markRaw, onMounted, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
 import { DataType } from "@knime/kds-components";
@@ -18,6 +18,10 @@ import type { ColumnType, Table } from "./backend";
 import backend from "./mock-backed";
 import { loadingState, treeNodes } from "./store";
 
+// Time to wait before firing single-click event on table nodes
+// to distinguish from double-click
+const TABLE_SINGLE_CLICK_DELAY = 250; // ms
+
 type ColumnNode = TreeNodeOptions & {
   columnType: ColumnType;
   insertionText: string;
@@ -26,6 +30,12 @@ type ColumnNode = TreeNodeOptions & {
 type TableNode = TreeNodeOptions & {
   insertionText: string;
 };
+
+const emit = defineEmits<{
+  (e: "element-dblclick", { insertionText }: { insertionText: string }): void;
+}>();
+
+const treeRef = ref<InstanceType<typeof Tree>>();
 
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
 const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
@@ -145,28 +155,43 @@ const onNodeDragStart = (node: BaseTreeNode, event: DragEvent) => {
   event.dataTransfer.effectAllowed = "copy";
 };
 
-const onTableNodeDoubleClick = (node: BaseTreeNode, event: MouseEvent) => {
-  event.stopPropagation(); // Prevent the event from bubbling up to the tree
-  event.preventDefault(); // Prevent default double-click behavior
-
-  // TODO prevent the collapsing and expanding of the node on double-click (need to figure out how)
-  // event.stopPropagation() or event.preventDefault() do not help
-
-  console.log("Node double-clicked:", node);
-
-  // TODO emit event for double-click handling
+// Double-click handler for column and table nodes
+const onNodeDoubleClick = (node: BaseTreeNode) => {
+  const nodeWithInsertionText = node.origin as TableNode | ColumnNode;
+  emit("element-dblclick", {
+    insertionText: nodeWithInsertionText.insertionText,
+  });
 };
 
-const onColumnNodeDoubleClick = (node: BaseTreeNode) => {
-  console.log("Column node double-clicked:", node);
+// Single-click handler for table nodes
+// Uses a timer to distinguish from double-click and handles them as well
+let singleClickTimer: null | ReturnType<typeof setTimeout> = null;
+const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
+  const count = event.detail; // 1 for first click, 2 for double click; 0 for keyboard "Enter/Space"
+  if (singleClickTimer) {
+    clearTimeout(singleClickTimer);
+    singleClickTimer = null;
+  }
 
-  // TODO emit event for double-click handling
+  if (count === 2) {
+    // Double-click: emit event
+    onNodeDoubleClick(node);
+    return;
+  }
+
+  // Treat keyboard activation (detail === 0) as single-click
+  singleClickTimer = setTimeout(() => {
+    // Single-click: expand/collapse the table to show/hide columns
+    treeRef.value?.toggleExpand(node.key);
+    singleClickTimer = null;
+  }, TABLE_SINGLE_CLICK_DELAY);
 };
 </script>
 
 <template>
   <Tree
     v-if="loadingState === 'loaded'"
+    ref="treeRef"
     class="metadata-tree"
     :source="treeNodes"
     :load-data="loadData"
@@ -175,7 +200,7 @@ const onColumnNodeDoubleClick = (node: BaseTreeNode) => {
       <span
         class="tree-node draggable"
         draggable="true"
-        @dblclick="onTableNodeDoubleClick(treeNode, $event)"
+        @click.stop="onTableNodeClick(treeNode, $event)"
         @dragstart="onNodeDragStart(treeNode, $event)"
       >
         <Component :is="treeNode.icon" v-if="treeNode.icon" />
@@ -186,7 +211,7 @@ const onColumnNodeDoubleClick = (node: BaseTreeNode) => {
       <span
         class="tree-node draggable"
         draggable="true"
-        @dblclick="onColumnNodeDoubleClick(treeNode)"
+        @dblclick="onNodeDoubleClick(treeNode)"
         @dragstart="onNodeDragStart(treeNode, $event)"
       >
         <DataType

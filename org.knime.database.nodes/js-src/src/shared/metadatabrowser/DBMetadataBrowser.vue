@@ -15,8 +15,7 @@ import {
   type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
-import type { ColumnType, Table } from "./backend";
-import backend from "./mock-backed";
+import type { ColumnType, MetadataBrowserAPI, Table } from "./backend";
 import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
 // Time to wait before firing single-click event on table nodes
@@ -31,6 +30,10 @@ type ColumnNode = TreeNodeOptions & {
 type TableNode = TreeNodeOptions & {
   insertionText: string;
 };
+
+const { backend } = defineProps<{
+  backend: MetadataBrowserAPI;
+}>();
 
 const emit = defineEmits<{
   (e: "element-dblclick", { insertionText }: { insertionText: string }): void;

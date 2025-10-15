@@ -7,3 +7,4 @@ export const treeNodes = ref<TreeNodeOptions[]>([]);
 export const loadingState = ref<"not loaded" | "loading" | "loaded">(
   "not loaded",
 );
+export const supportsCatalogs = ref<boolean>(false);

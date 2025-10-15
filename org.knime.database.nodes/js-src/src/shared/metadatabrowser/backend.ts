@@ -33,23 +33,36 @@ export interface Table extends Insertable {
 // API function signatures
 export interface MetadataBrowserAPI {
   /**
+   * Retrieves all available database catalogs.
+   * @returns Promise that resolves to an array of catalog names, or null if the database doesn't support catalogs
+   */
+  getCatalogs(): Promise<string[] | null>;
+
+  /**
    * Retrieves all available database schemas.
+   * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @returns Promise that resolves to an array of schema names
    */
-  getSchemas(): Promise<string[]>;
+  getSchemas(catalog: string | null): Promise<string[]>;
 
   /**
    * Retrieves all tables within a specific schema.
+   * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @param schema - The name of the schema to query
    * @returns Promise that resolves to an array of Table objects
    */
-  getTables(schema: string): Promise<Table[]>;
+  getTables(catalog: string | null, schema: string): Promise<Table[]>;
 
   /**
    * Retrieves all columns for a specific table within a schema.
+   * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @param schema - The name of the schema containing the table
    * @param table - The name of the table to query
    * @returns Promise that resolves to an array of Column objects
    */
-  getColumns(schema: string, table: string): Promise<Column[]>;
+  getColumns(
+    catalog: string | null,
+    schema: string,
+    table: string,
+  ): Promise<Column[]>;
 }

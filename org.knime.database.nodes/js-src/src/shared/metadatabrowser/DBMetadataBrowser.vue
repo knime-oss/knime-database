@@ -6,6 +6,7 @@ import { DataType } from "@knime/kds-components";
 import DBSchemaIcon from "@knime/styles/img/icons/db-schema.svg";
 import DBTableViewIcon from "@knime/styles/img/icons/db-table-view.svg";
 import DBTableIcon from "@knime/styles/img/icons/db-table.svg";
+import DBIcon from "@knime/styles/img/icons/db.svg";
 import FolderIcon from "@knime/styles/img/icons/folder.svg";
 import {
   type BaseTreeNode,
@@ -16,7 +17,7 @@ import {
 
 import type { ColumnType, Table } from "./backend";
 import backend from "./mock-backed";
-import { loadingState, treeNodes } from "./store";
+import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
 // Time to wait before firing single-click event on table nodes
 // to distinguish from double-click
@@ -37,9 +38,30 @@ const emit = defineEmits<{
 
 const treeRef = ref<InstanceType<typeof Tree>>();
 
+// ================================== DYNAMIC LOADING ==================================
+
+/**
+ * Called when a catalog node is expanded to load its schemas or initially if there
+ * are no catalogs. Returns the schema nodes.
+ */
+const getSchemaNodes = async (
+  catalog: string | null,
+): Promise<TreeNodeOptions[]> => {
+  const schemas = await backend.getSchemas(catalog);
+  return schemas.map((schema) => ({
+    nodeKey: `${catalog ?? ""}_${schema}`,
+    name: schema,
+    hasChildren: true,
+    icon: markRaw(DBSchemaIcon),
+  }));
+};
+
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
-const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
-  const tablesAndViews = await backend.getTables(schema);
+const getTableNodes = async (
+  catalog: string | null,
+  schema: string,
+): Promise<TreeNodeOptions[]> => {
+  const tablesAndViews = await backend.getTables(catalog, schema);
 
   // Separate tables and views
   const tables = tablesAndViews.filter((t) => t.type === "TABLE");
@@ -49,7 +71,7 @@ const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
   const childNode =
     (icon: Component) =>
     (table: Table): TableNode => ({
-      nodeKey: `${schema}_table_${table.name}`,
+      nodeKey: `${catalog ?? ""}_${schema}_table_${table.name}`,
       name: table.name,
       icon,
       hasChildren: true,
@@ -59,7 +81,7 @@ const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
 
   // A node with all tables as children
   const tablesNode = {
-    nodeKey: `${schema}_tables`,
+    nodeKey: `${catalog ?? ""}_${schema}_tables`,
     name: "Table",
     hasChildren: true,
     icon: markRaw(FolderIcon),
@@ -68,7 +90,7 @@ const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
 
   // A node with all views as children
   const viewsNode = {
-    nodeKey: `${schema}_views`,
+    nodeKey: `${catalog ?? ""}_${schema}_views`,
     name: "View",
     hasChildren: true,
     icon: markRaw(FolderIcon),
@@ -84,12 +106,13 @@ const getTableNodes = async (schema: string): Promise<TreeNodeOptions[]> => {
 
 /** Called when a table node is expanded to load its columns. Returns the column nodes. */
 const getColumnNodes = async (
+  catalog: string | null,
   schema: string,
   table: string,
 ): Promise<ColumnNode[]> => {
-  const columns = await backend.getColumns(schema, table);
+  const columns = await backend.getColumns(catalog, schema, table);
   return columns.map((col) => ({
-    nodeKey: `${schema}_${table}_${col.name}`,
+    nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
     name: col.name,
     hasChildren: false,
     customSlot: "column-node",
@@ -98,50 +121,68 @@ const getColumnNodes = async (
   }));
 };
 
+/**
+ * Called by the tree when a node is expanded to load its children.
+ * Delegates to the appropriate data loading function based on the node's level.
+ */
 const loadData: LoadDataFunc = async (node, callback) => {
-  // TODO support catalogs
+  const levelsForCatalog = supportsCatalogs.value ? 1 : 0;
+  const catalogName = supportsCatalogs.value
+    ? ((node.parentKeys[0] as string) ?? (node.key as string))
+    : null;
 
-  if (node.level === 0) {
+  if (supportsCatalogs.value && node.level === 0) {
+    // ================= CATALOG LEVEL -> LOAD SCHEMAS (only when catalogs supported) =================
+    callback(await getSchemaNodes(catalogName));
+  } else if (node.level === 0 + levelsForCatalog) {
     // ================= SCHEMA LEVEL -> LOAD TABLES =================
-    // The node is a schema, load its tables/views
-    const schemaName = node.key as string; // key is a string for schema nodes
-    callback(await getTableNodes(schemaName));
-  } else if (node.level === 2) {
+    const schemaName = node.name;
+    callback(await getTableNodes(catalogName, schemaName));
+  } else if (node.level === 2 + levelsForCatalog) {
     // ================= TABLE LEVEL -> LOAD COLUMNS =================
-    const schemaName = node.parentKeys[0] as string; // parentKeys[0] is the schema name and a string
+    const schemaName = node.parentKeys[levelsForCatalog] as string;
     const tableName = node.name;
-    callback(await getColumnNodes(schemaName, tableName));
+    callback(await getColumnNodes(catalogName, schemaName, tableName));
   } else {
-    // ================= OTHER LEVELS -> NO CHILDREN =================
-    // TODO should this be handled gracefully? (it should not happen if there is no bug)
     throw new Error(`Unexpected node level: ${node.level}`);
   }
 };
 
-onMounted(() => {
+// ================================== INITIAL LOAD ==================================
+
+onMounted(async () => {
   if (loadingState.value === "not loaded") {
-    // First open of the metadata browser - load the schemas
     loadingState.value = "loading";
 
-    backend
-      .getSchemas()
-      .then((schemas) => {
-        treeNodes.value = schemas.map((schema) => ({
-          nodeKey: schema,
-          name: schema,
+    try {
+      // First check if the database supports catalogs
+      const catalogs: string[] | null = await backend.getCatalogs();
+
+      if (catalogs !== null && catalogs.length > 0) {
+        // Database supports catalogs - load catalogs as root level
+        supportsCatalogs.value = true;
+        treeNodes.value = catalogs.map((catalog: string) => ({
+          nodeKey: catalog,
+          name: catalog,
           hasChildren: true,
-          type: "schema",
-          icon: markRaw(DBSchemaIcon),
+          icon: markRaw(DBIcon),
         }));
-        loadingState.value = "loaded";
-      })
-      .catch((error) => {
-        // TODO handle error state
-        console.error("Failed to load schemas:", error);
-      });
+      } else {
+        // Database doesn't support catalogs - load schemas as root level
+        supportsCatalogs.value = false;
+        treeNodes.value = await getSchemaNodes(null);
+      }
+
+      loadingState.value = "loaded";
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error("Failed to load metadata:", error);
+    }
   }
   // else: already loaded or loading - do nothing
 });
+
+// ============================= USER INTERACTIONS =============================
 
 // Drag and drop handler
 const onNodeDragStart = (node: BaseTreeNode, event: DragEvent) => {

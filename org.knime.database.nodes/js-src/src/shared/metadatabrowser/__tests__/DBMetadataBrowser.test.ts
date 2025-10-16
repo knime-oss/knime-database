@@ -1,24 +1,30 @@
+/* eslint-disable max-lines */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { mount } from "@vue/test-utils";
+import { VueWrapper, flushPromises, mount } from "@vue/test-utils";
 
-import type {
-  BaseTreeNode,
-  LoadDataFunc,
-  TreeNodeOptions,
+import {
+  type BaseTreeNode,
+  type LoadDataFunc,
+  Tree,
+  type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
 import DBMetadataBrowser from "../DBMetadataBrowser.vue";
+import DBMetadataNode from "../DBMetadataNode.vue";
 import type { Column, MetadataBrowserAPI, Table } from "../backend";
 import { loadingState, supportsCatalogs, treeNodes } from "../store";
 
+const NO_RELOAD_TIMESTAMP = new Date(2000, 0, 1).getTime();
+const RELOAD_TIMESTAMP = NO_RELOAD_TIMESTAMP + 1000 * 60; // +1 min
+
 const DEFAULT_CATALOGS = ["catalog1", "catalog2"];
 const DEFAULT_SCHEMAS = ["schema1", "schema2"];
-const DEFAULT_TABLES = [
+const DEFAULT_TABLES: Table[] = [
   { name: "table1", type: "TABLE", insertionText: "table1" },
   { name: "view1", type: "VIEW", insertionText: "view1" },
 ];
-const DEFAULT_COLUMNS = [
+const DEFAULT_COLUMNS: Column[] = [
   {
     name: "column1",
     type: { knimeTypeId: "string", sqlType: "VARCHAR" },
@@ -53,9 +59,19 @@ describe("DBMetadataBrowser", () => {
     getCatalogs: vi.fn(() =>
       Promise.resolve(catalogs === undefined ? DEFAULT_CATALOGS : catalogs),
     ),
-    getSchemas: vi.fn().mockResolvedValue(schemas ?? DEFAULT_SCHEMAS),
-    getTables: vi.fn().mockResolvedValue(tables ?? DEFAULT_TABLES),
-    getColumns: vi.fn().mockResolvedValue(columns ?? DEFAULT_COLUMNS),
+    getSchemas: vi.fn(() => Promise.resolve(schemas ?? DEFAULT_SCHEMAS)),
+    getTables: vi.fn((_, __, forceReload) =>
+      Promise.resolve({
+        data: tables ?? DEFAULT_TABLES,
+        fetchedAt: forceReload ? RELOAD_TIMESTAMP : NO_RELOAD_TIMESTAMP,
+      }),
+    ),
+    getColumns: vi.fn((_, __, ___, forceReload) =>
+      Promise.resolve({
+        data: columns ?? DEFAULT_COLUMNS,
+        fetchedAt: forceReload ? RELOAD_TIMESTAMP : NO_RELOAD_TIMESTAMP,
+      }),
+    ),
   });
 
   /** Mounts the component and waits for loading to complete */
@@ -65,7 +81,19 @@ describe("DBMetadataBrowser", () => {
     await vi.waitFor(() => {
       expect(loadingState.value).toBe("loaded");
     });
-    return wrapper;
+
+    // Helper for expanding tree nodes
+    const treeComponent = wrapper.findComponent(Tree);
+    const expandTreeNode = async (
+      keyOrNode: string | VueWrapper<InstanceType<typeof DBMetadataNode>>,
+    ) => {
+      const key =
+        typeof keyOrNode === "string" ? keyOrNode : keyOrNode.props().node.key;
+      treeComponent.vm.toggleExpand(key, true);
+      await flushPromises();
+    };
+
+    return { wrapper, treeComponent, expandTreeNode };
   };
 
   const getLoadDataFunction = (wrapper: ReturnType<typeof mount>) => {
@@ -94,7 +122,7 @@ describe("DBMetadataBrowser", () => {
   describe("lazy loading of tree nodes", () => {
     it("should load correct level data without catalogs", async () => {
       const backend = setupBackend({ catalogs: null });
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Component should detect no catalogs and set supportsCatalogs=false
@@ -104,7 +132,11 @@ describe("DBMetadataBrowser", () => {
       const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
       const schemaCallback = vi.fn();
       await loadData(schemaNode, schemaCallback);
-      expect(backend.getTables).toHaveBeenCalledWith(null, schemaNode.name);
+      expect(backend.getTables).toHaveBeenCalledWith(
+        null,
+        schemaNode.name,
+        false,
+      );
 
       // Use actual returned table data for next level
       const returnedTableNodes = schemaCallback.mock
@@ -126,12 +158,13 @@ describe("DBMetadataBrowser", () => {
         null,
         schemaNode.name,
         tableNode.name,
+        false,
       );
     });
 
     it("should load correct level data with catalogs", async () => {
       const backend = setupBackend({});
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Component should detect catalogs and set supportsCatalogs=true
@@ -156,6 +189,7 @@ describe("DBMetadataBrowser", () => {
       expect(backend.getTables).toHaveBeenCalledWith(
         catalogNode.name,
         schemaNode.name,
+        false,
       );
 
       // Use actual returned table data for next level
@@ -177,12 +211,13 @@ describe("DBMetadataBrowser", () => {
         catalogNode.name,
         schemaNode.name,
         tableNode.name,
+        false,
       );
     });
 
     it("should throw error for unexpected node levels", async () => {
       const backend = setupBackend({});
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
       const mockCallback = vi.fn();
 
@@ -267,7 +302,7 @@ describe("DBMetadataBrowser", () => {
         tables: mixedTables,
       });
 
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Load tables for a schema
@@ -305,7 +340,7 @@ describe("DBMetadataBrowser", () => {
         tables: tablesOnly,
       });
 
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
@@ -322,7 +357,7 @@ describe("DBMetadataBrowser", () => {
 
     it("should preserve insertionText for drag and drop", async () => {
       const backend = setupBackend({});
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Load down to column level to check insertionText preservation
@@ -380,7 +415,7 @@ describe("DBMetadataBrowser", () => {
         tables: [],
       });
 
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Try to load tables for a schema
@@ -389,7 +424,7 @@ describe("DBMetadataBrowser", () => {
       await loadData(schemaNode, callback);
 
       // Should return empty array, no folders created
-      expect(backend.getTables).toHaveBeenCalledWith(null, "schema1");
+      expect(backend.getTables).toHaveBeenCalledWith(null, "schema1", false);
       expect(callback.mock.calls[0][0]).toEqual([]);
     });
 
@@ -399,7 +434,7 @@ describe("DBMetadataBrowser", () => {
         columns: [],
       });
 
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Load to table level first
@@ -423,6 +458,7 @@ describe("DBMetadataBrowser", () => {
         null,
         "schema1",
         "table1",
+        false,
       );
       expect(columnCallback.mock.calls[0][0]).toEqual([]);
     });
@@ -445,7 +481,7 @@ describe("DBMetadataBrowser", () => {
   describe("node key generation edge cases", () => {
     it("should generate correct keys with null catalog", async () => {
       const backend = setupBackend({ catalogs: null });
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Check schema node key format without catalog
@@ -465,7 +501,7 @@ describe("DBMetadataBrowser", () => {
 
     it("should generate correct keys with catalog", async () => {
       const backend = setupBackend({});
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Check catalog node key format
@@ -496,7 +532,7 @@ describe("DBMetadataBrowser", () => {
 
     it("should generate correct column keys", async () => {
       const backend = setupBackend({ catalogs: null });
-      const wrapper = await doMount(backend);
+      const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
       // Load to column level
@@ -539,6 +575,152 @@ describe("DBMetadataBrowser", () => {
       expect(treeNodes.value[0].nodeKey).toBe("_schema-with-dashes");
       expect(treeNodes.value[1].nodeKey).toBe("_schema.with.dots");
       expect(treeNodes.value[2].nodeKey).toBe("_schema with spaces");
+    });
+  });
+
+  describe("re-loading nodes", () => {
+    it("sets the timestamp retuned by the backend in shema nodes", async () => {
+      const backend = setupBackend({ catalogs: null });
+      const { wrapper, expandTreeNode } = await doMount(backend);
+      const schemaNode = wrapper.findComponent(DBMetadataNode);
+
+      // Did not load the tables yet
+      expect(schemaNode.props().timestamp).toBeNull();
+
+      // Expand schema to load tables and set timestamp
+      await expandTreeNode(schemaNode);
+
+      // Expect the backend getTables to have been called with forceReload=false
+      expect(backend.getTables).toHaveBeenLastCalledWith(
+        null,
+        schemaNode.props().node.name,
+        false, // forceReload
+      );
+
+      // After loading tables, the timestamp prop should be set (without force reload)
+      expect(schemaNode.props().timestamp).toBe(NO_RELOAD_TIMESTAMP);
+
+      // Trigger a re-load by emitting the event from the DBMetadataNode
+      schemaNode.vm.$emit("reload");
+      await flushPromises();
+
+      // Expect the backend getTables to have been called with forceReload=true
+      expect(backend.getTables).toHaveBeenLastCalledWith(
+        null,
+        schemaNode.props().node.name,
+        true, // forceReload
+      );
+
+      // Now the timestamp prop should be updated to the re-load timestamp
+      expect(schemaNode.props().timestamp).toBe(RELOAD_TIMESTAMP);
+    });
+
+    it("sets the timestamp returned by the backend in table nodes", async () => {
+      const backend = setupBackend({ catalogs: null });
+      const { wrapper, expandTreeNode } = await doMount(backend);
+
+      // First load tables for the schema to populate the data
+      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(schemaNode);
+
+      // Find the table node (needs to expand the "tables" folder)
+      await expandTreeNode("_schema1_tables");
+      const tableNode = wrapper
+        .findAllComponents(DBMetadataNode)
+        .find((comp) => comp.props().node.origin?.customSlot === "table-node");
+
+      // Did not load the columns yet - timestamp should be null
+      expect(tableNode?.props().timestamp).toBeNull();
+
+      // Now load columns for this table to trigger timestamp update
+      await expandTreeNode(tableNode!);
+      expect(tableNode?.props().timestamp).toBe(NO_RELOAD_TIMESTAMP);
+
+      // Trigger a re-load by emitting the event from the DBMetadataNode
+      tableNode!.vm.$emit("reload");
+      await flushPromises();
+
+      // Expect the backend getColumns to have been called with forceReload=true
+      expect(backend.getColumns).toHaveBeenLastCalledWith(
+        null,
+        schemaNode.props().node.name,
+        tableNode!.props().node.name,
+        true, // forceReload
+      );
+
+      // Now the timestamp prop should be updated to the re-load timestamp
+      expect(tableNode?.props().timestamp).toBe(RELOAD_TIMESTAMP);
+    });
+
+    it("collapses the children of a node when re-loading is triggered", async () => {
+      const backend = setupBackend({ catalogs: null });
+      const { wrapper, treeComponent, expandTreeNode } = await doMount(backend);
+
+      // First load tables for the schema to populate the data
+      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(schemaNode);
+
+      // Find the table node (needs to expand the "tables" folder)
+      await expandTreeNode("_schema1_tables");
+      const tableNode = wrapper
+        .findAllComponents(DBMetadataNode)
+        .find((comp) => comp.props().node.origin?.customSlot === "table-node");
+
+      // Expand the table to load columns
+      await expandTreeNode(tableNode!);
+
+      // Verify that schema, tables folder, and table are expanded
+      expect(treeComponent.vm.getExpandedKeys()?.length).toBe(3);
+
+      // Trigger a re-load by emitting the event from the DBMetadataNode
+      schemaNode.vm.$emit("reload");
+      await flushPromises();
+
+      // Verify that only the schema node remains expanded, children are collapsed
+      expect(treeComponent.vm.getExpandedKeys()).toEqual([
+        schemaNode.props().node.key,
+      ]);
+    });
+
+    it("clears timestamps of child nodes when re-loading a parent node", async () => {
+      const backend = setupBackend({ catalogs: null });
+      const { wrapper, expandTreeNode } = await doMount(backend);
+
+      // First load tables for the schema to populate the data
+      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(schemaNode);
+
+      // Find the table node (needs to expand the "tables" folder)
+      await expandTreeNode("_schema1_tables");
+      const tableNode = wrapper
+        .findAllComponents(DBMetadataNode)
+        .find((comp) => comp.props().node.origin?.customSlot === "table-node");
+
+      // Now load columns for this table and set the initial timestamp
+      await expandTreeNode(tableNode!);
+      expect(tableNode?.props().timestamp).toBe(NO_RELOAD_TIMESTAMP);
+
+      // Trigger a re-load of the schema
+      schemaNode.vm.$emit("reload");
+      await flushPromises();
+
+      // Re-open the tables folder to find the table node again
+      await expandTreeNode("_schema1_tables");
+      const reloadedTableNode = wrapper
+        .findAllComponents(DBMetadataNode)
+        .find((comp) => comp.props().node.origin?.customSlot === "table-node");
+
+      // The timestamp of the table node should be cleared (null)
+      expect(reloadedTableNode?.props().timestamp).toBeNull();
+
+      // Re-opening the table node should consider a new timestamp from the backend
+      const NEW_RELOAD_TIMESTAMP = RELOAD_TIMESTAMP + 1000 * 60 * 2; // +2 min
+      vi.mocked(backend.getColumns).mockResolvedValueOnce({
+        data: DEFAULT_COLUMNS,
+        fetchedAt: NEW_RELOAD_TIMESTAMP,
+      });
+      await expandTreeNode(reloadedTableNode!);
+      expect(reloadedTableNode?.props().timestamp).toBe(NEW_RELOAD_TIMESTAMP);
     });
   });
 });

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { type Component, markRaw, onMounted, ref } from "vue";
+import { type Component, markRaw, onMounted, reactive, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
-import { DataType } from "@knime/kds-components";
 import DBSchemaIcon from "@knime/styles/img/icons/db-schema.svg";
 import DBTableViewIcon from "@knime/styles/img/icons/db-table-view.svg";
 import DBTableIcon from "@knime/styles/img/icons/db-table.svg";
@@ -15,19 +14,19 @@ import {
   type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
-import type { ColumnType, MetadataBrowserAPI, Table } from "./backend";
+import DBMetadataNode, { type DBTreeNodeOptions } from "./DBMetadataNode.vue";
+import type { MetadataBrowserAPI, Table } from "./backend";
 import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
 // Time to wait before firing single-click event on table nodes
 // to distinguish from double-click
 const TABLE_SINGLE_CLICK_DELAY = 250; // ms
 
-type ColumnNode = TreeNodeOptions & {
-  columnType: ColumnType;
+type ColumnNode = DBTreeNodeOptions & {
   insertionText: string;
 };
 
-type TableNode = TreeNodeOptions & {
+type TableNode = DBTreeNodeOptions & {
   insertionText: string;
 };
 
@@ -40,6 +39,45 @@ const emit = defineEmits<{
 }>();
 
 const treeRef = ref<InstanceType<typeof Tree>>();
+
+// ================================== TIMESTAMP MANAGEMENT ==================================
+
+// Store timestamps for nodes that have been loaded
+const nodeTimestamps = reactive(new Map<string, number>());
+
+/**
+ * If true, the next load of the node should use forceReload.
+ * Use getAndResetForceReload to access it once.
+ */
+const forceReload = ref(false);
+/** Get the current value of forceReload and reset it to false */
+const getAndResetForceReload = () => {
+  const force = forceReload.value;
+  forceReload.value = false; // reset
+  return force;
+};
+
+const clearNodesAndTimestamps = (node: BaseTreeNode) => {
+  // Note: we do not clear the expanded state of the node itself,
+  // only its children to not collapse the node that was just reloaded
+  node.children.forEach((child) => {
+    // Recursively clear child's children
+    clearNodesAndTimestamps(child);
+
+    // Collapse child if expanded
+    treeRef.value?.toggleExpand(child.key, false);
+  });
+
+  nodeTimestamps.delete(node.key as string);
+  treeRef.value?.clearChildren(node.key);
+};
+
+/** Trigger a forceReload of the given node */
+const reloadNode = (node: BaseTreeNode) => {
+  clearNodesAndTimestamps(node);
+  forceReload.value = true;
+  treeRef.value?.loadChildren(node.key);
+};
 
 // ================================== DYNAMIC LOADING ==================================
 
@@ -56,6 +94,7 @@ const getSchemaNodes = async (
     name: schema,
     hasChildren: true,
     icon: markRaw(DBSchemaIcon),
+    customSlot: "schema-node",
   }));
 };
 
@@ -63,8 +102,9 @@ const getSchemaNodes = async (
 const getTableNodes = async (
   catalog: string | null,
   schema: string,
-): Promise<TreeNodeOptions[]> => {
-  const tablesAndViews = await backend.getTables(catalog, schema);
+): Promise<{ children: TreeNodeOptions[]; timestamp: number }> => {
+  const { data: tablesAndViews, fetchedAt: timestamp } =
+    await backend.getTables(catalog, schema, getAndResetForceReload());
 
   // Separate tables and views
   const tables = tablesAndViews.filter((t) => t.type === "TABLE");
@@ -101,10 +141,13 @@ const getTableNodes = async (
   };
 
   // Only show the tables or views node if there are tables or views
-  return [
-    ...(tables.length > 0 ? [tablesNode] : []),
-    ...(views.length > 0 ? [viewsNode] : []),
-  ];
+  return {
+    children: [
+      ...(tables.length > 0 ? [tablesNode] : []),
+      ...(views.length > 0 ? [viewsNode] : []),
+    ],
+    timestamp,
+  };
 };
 
 /** Called when a table node is expanded to load its columns. Returns the column nodes. */
@@ -112,16 +155,25 @@ const getColumnNodes = async (
   catalog: string | null,
   schema: string,
   table: string,
-): Promise<ColumnNode[]> => {
-  const columns = await backend.getColumns(catalog, schema, table);
-  return columns.map((col) => ({
-    nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
-    name: col.name,
-    hasChildren: false,
-    customSlot: "column-node",
-    columnType: col.type,
-    insertionText: col.insertionText,
-  }));
+): Promise<{ children: ColumnNode[]; timestamp: number }> => {
+  const { data: columns, fetchedAt: timestamp } = await backend.getColumns(
+    catalog,
+    schema,
+    table,
+    getAndResetForceReload(),
+  );
+
+  return {
+    children: columns.map((col) => ({
+      nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
+      name: col.name,
+      hasChildren: false,
+      customSlot: "column-node",
+      dataType: col.type,
+      insertionText: col.insertionText,
+    })),
+    timestamp,
+  };
 };
 
 /**
@@ -140,12 +192,23 @@ const loadData: LoadDataFunc = async (node, callback) => {
   } else if (node.level === 0 + levelsForCatalog) {
     // ================= SCHEMA LEVEL -> LOAD TABLES =================
     const schemaName = node.name;
-    callback(await getTableNodes(catalogName, schemaName));
+    const { children, timestamp } = await getTableNodes(
+      catalogName,
+      schemaName,
+    );
+    nodeTimestamps.set(node.key as string, timestamp);
+    callback(children);
   } else if (node.level === 2 + levelsForCatalog) {
     // ================= TABLE LEVEL -> LOAD COLUMNS =================
     const schemaName = node.parentKeys[levelsForCatalog] as string;
     const tableName = node.name;
-    callback(await getColumnNodes(catalogName, schemaName, tableName));
+    const { children, timestamp } = await getColumnNodes(
+      catalogName,
+      schemaName,
+      tableName,
+    );
+    nodeTimestamps.set(node.key as string, timestamp);
+    callback(children);
   } else {
     throw new Error(`Unexpected node level: ${node.level}`);
   }
@@ -239,31 +302,34 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
     class="metadata-tree"
     :source="treeNodes"
     :load-data="loadData"
+    :selectable="false"
   >
+    <template #schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
+      <DBMetadataNode
+        :node="treeNode"
+        :timestamp="nodeTimestamps.get(treeNode.key as string)"
+        @reload="reloadNode(treeNode)"
+      />
+    </template>
     <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <span
-        class="tree-node draggable"
+      <DBMetadataNode
+        :node="treeNode"
+        :timestamp="nodeTimestamps.get(treeNode.key as string)"
+        class="draggable"
         draggable="true"
         @click.stop="onTableNodeClick(treeNode, $event)"
         @dragstart="onNodeDragStart(treeNode, $event)"
-      >
-        <Component :is="treeNode.icon" v-if="treeNode.icon" />
-        {{ treeNode.name }}
-      </span>
+        @reload="reloadNode(treeNode)"
+      />
     </template>
     <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <span
-        class="tree-node draggable"
+      <DBMetadataNode
+        :node="treeNode"
+        class="draggable"
         draggable="true"
         @dblclick="onNodeDoubleClick(treeNode)"
         @dragstart="onNodeDragStart(treeNode, $event)"
-      >
-        <DataType
-          :icon-name="(treeNode.origin as ColumnNode).columnType.knimeTypeId"
-          :icon-title="(treeNode.origin as ColumnNode).columnType.sqlType"
-        />
-        {{ treeNode.name }}
-      </span>
+      />
     </template>
   </Tree>
   <div v-else class="loading-skeleton-container">
@@ -282,28 +348,11 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
 }
 
 /* Tree nodes */
-.tree-node {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.draggable {
+  cursor: grab;
 
-  & svg {
-    stroke: var(--knime-masala);
-
-    @mixin svg-icon-size 16;
-  }
-
-  &.draggable {
-    cursor: grab;
-
-    &:active {
-      cursor: grabbing;
-    }
+  &:active {
+    cursor: grabbing;
   }
 }
 

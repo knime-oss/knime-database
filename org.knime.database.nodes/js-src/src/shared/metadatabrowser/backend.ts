@@ -30,6 +30,16 @@ export interface Table extends Insertable {
   type: "TABLE" | "VIEW";
 }
 
+export interface Result<T> {
+  /** The data payload */
+  data: T;
+  /** Epoch timestamp when this data was fetched from the database */
+  fetchedAt: number;
+}
+
+export type TablesResult = Result<Table[]>;
+export type ColumnsResult = Result<Column[]>;
+
 // API function signatures
 export interface MetadataBrowserAPI {
   /**
@@ -49,20 +59,27 @@ export interface MetadataBrowserAPI {
    * Retrieves all tables within a specific schema.
    * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @param schema - The name of the schema to query
-   * @returns Promise that resolves to an array of Table objects
+   * @param forceReload - If true, bypasses cache and fetches fresh data from database
+   * @returns Promise that resolves to TablesResult containing tables and fetch timestamp
    */
-  getTables(catalog: string | null, schema: string): Promise<Table[]>;
+  getTables(
+    catalog: string | null,
+    schema: string,
+    forceReload: boolean,
+  ): Promise<TablesResult>;
 
   /**
    * Retrieves all columns for a specific table within a schema.
    * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @param schema - The name of the schema containing the table
    * @param table - The name of the table to query
-   * @returns Promise that resolves to an array of Column objects
+   * @param forceReload - If true, bypasses cache and fetches fresh data from database
+   * @returns Promise that resolves to ColumnsResult containing columns and fetch timestamp
    */
   getColumns(
     catalog: string | null,
     schema: string,
     table: string,
-  ): Promise<Column[]>;
+    forceReload: boolean,
+  ): Promise<ColumnsResult>;
 }

@@ -46,16 +46,34 @@
 
 package org.knime.database.model;
 
+import java.sql.SQLException;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 
 /**
  * Interface of DBSchema
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBSchema extends DBObject {
+public interface DBSchema extends DBObject, LazyLoading {
 
+    /**
+     * @since 5.7
+     */
+    @FunctionalInterface
+    public interface ContainerProvider {
+        /**
+         * @param exec {@link ExecutionMonitor}
+         * @return an {@link Iterable} of {@link DBSchema} objects
+         * @throws CanceledExecutionException if the execution was canceled by the user
+         * @throws SQLException if a database throws exception
+         */
+        Iterable<DBColumnContainer> getContainer(ExecutionMonitor exec)
+                throws CanceledExecutionException, SQLException;
+    }
     /**
      * Get all column containers (Table, View, etc) ordered by catalog name, schema name, type and item name.
      *
@@ -82,5 +100,17 @@ public interface DBSchema extends DBObject {
         return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBView)
             .map(c -> (DBView)c).collect(Collectors.toList());
     }
+
+    /**
+     * Fetch and get containers.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor}
+     * @return an {@link Iterable} of {@link DBColumnContainer} objects
+     * @throws CanceledExecutionException if the operation was canceled by the user
+     * @throws SQLException if a database throws exception
+     * @since 5.7
+     */
+    Iterable<DBColumnContainer> fetchChildren(ExecutionMonitor executionMonitor)
+        throws CanceledExecutionException, SQLException;
 
 }

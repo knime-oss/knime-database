@@ -45,14 +45,33 @@
  */
 package org.knime.database.model;
 
+import java.sql.SQLException;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
+
 /**
  * DB catalog interface that represents a database which contains one or several {@link DBSchema}.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @since 4.4
  */
-public interface DBCatalog extends DBObject {
+public interface DBCatalog extends DBObject, LazyLoading {
 
+    /**
+     * @since 5.7
+     */
+    @FunctionalInterface
+    public interface SchemaProvider {
+        /**
+         * @param exec {@link ExecutionMonitor}
+         * @return an {@link Iterable} of {@link DBSchema} objects
+         * @throws CanceledExecutionException if the execution was canceled by the user
+         * @throws SQLException if a database throws exception
+         */
+        Iterable<DBSchema> getSchemas(ExecutionMonitor exec)
+                throws CanceledExecutionException, SQLException;
+    }
 
     /**
      * Returns all schemas in this catalog.
@@ -60,4 +79,16 @@ public interface DBCatalog extends DBObject {
      * @return all the schemas in this catalog
      */
     Iterable<DBSchema> getSchemas();
+
+    /**
+     * Fetch and get schemas.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor}
+     * @return an {@link Iterable} of {@link DBSchema} objects
+     * @throws CanceledExecutionException if the operation was canceled by the user
+     * @throws SQLException if a database throws exception
+     * @since 5.7
+     */
+    Iterable<DBSchema> fetchChildren(ExecutionMonitor executionMonitor)
+        throws CanceledExecutionException, SQLException;
 }

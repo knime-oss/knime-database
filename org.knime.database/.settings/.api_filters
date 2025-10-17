@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database" version="2">
+    <resource path="META-INF/MANIFEST.MF">
+        <filter id="923795461">
+            <message_arguments>
+                <message_argument value="5.7.0"/>
+                <message_argument value="5.7.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/model/DBCatalog.java" type="org.knime.database.model.DBCatalog">
+        <filter id="403804204">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBCatalog"/>
+                <message_argument value="fetchChildren(ExecutionMonitor)"/>
+            </message_arguments>
+        </filter>
+        <filter id="403984517">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBCatalog"/>
+                <message_argument value="org.knime.database.model.LazyLoading"/>
+                <message_argument value="getFetchTime()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/model/DBColumnContainer.java" type="org.knime.database.model.DBColumnContainer">
+        <filter id="403984517">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBColumnContainer"/>
+                <message_argument value="org.knime.database.model.LazyLoading"/>
+                <message_argument value="getFetchTime()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/model/DBSchema.java" type="org.knime.database.model.DBSchema">
+        <filter id="403804204">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBSchema"/>
+                <message_argument value="fetchChildren(ExecutionMonitor)"/>
+            </message_arguments>
+        </filter>
+        <filter id="403984517">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBSchema"/>
+                <message_argument value="org.knime.database.model.LazyLoading"/>
+                <message_argument value="getFetchTime()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/model/DBTable.java" type="org.knime.database.model.DBTable">
+        <filter id="403984517">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBTable"/>
+                <message_argument value="org.knime.database.model.LazyLoading"/>
+                <message_argument value="getFetchTime()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/model/DBView.java" type="org.knime.database.model.DBView">
+        <filter id="403984517">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.DBView"/>
+                <message_argument value="org.knime.database.model.LazyLoading"/>
+                <message_argument value="getFetchTime()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/model/impl/DefaultDBCatalog.java" type="org.knime.database.model.impl.DefaultDBCatalog">
+        <filter id="336658481">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.impl.DefaultDBCatalog"/>
+                <message_argument value="DEFAULT_CATALOG"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

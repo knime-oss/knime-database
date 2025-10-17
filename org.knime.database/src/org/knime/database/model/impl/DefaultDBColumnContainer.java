@@ -48,6 +48,7 @@ package org.knime.database.model.impl;
 
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -84,6 +85,8 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     private final Optional<String> m_catalog;
 
     private final Optional<String> m_typeName;
+
+    private Instant m_fetchTime = Instant.ofEpochMilli(0);
 
     /**
      * Constructs a {@link DefaultDBColumnContainer} object.
@@ -216,11 +219,17 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
         final List<DBColumn> dbColumns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         m_columns = dbColumns;
+        m_fetchTime = Instant.now();
 
         final DataTableSpec knimeTableSpec = dbDataObject.getKNIMETableSpec();
         return dbColumns.stream().map(
             column -> new Pair<>(column, knimeTableSpec.getColumnSpec(column.getName()).getType()))
             .collect(Collectors.toList());
+    }
+
+    @Override
+    public Instant getFetchTime() {
+        return m_fetchTime;
     }
 
 }

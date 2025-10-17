@@ -49,6 +49,8 @@
 package org.knime.database.node.webui.dbbrowser;
 
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -62,6 +64,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider.DBTableAdapter;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBCatalog;
+import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.DBView;
@@ -81,6 +84,11 @@ import org.knime.node.parameters.NodeParametersInput;
 @SuppressWarnings("restriction")
 public class DefaultDBTableAdapter extends DBTableAdapter {
 
+    /**
+     * The duration after which the metadata is automatically refreshed in minutes.
+     */
+    private static final Duration AUTO_REFRESH_TIME_MIN = Duration.ofMinutes(5);
+
     private DBMetadataReader m_reader;
 
     private final Supplier<PortObjectSpec[]> m_specsSupplier;
@@ -92,6 +100,21 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
                 .orElseThrow(() -> new IllegalStateException("No DBSession found"));
         }
         return m_reader;
+    }
+
+    private DBMetadata getMetadata() throws SQLException {
+        var optional = getReader().getMetadata();
+        if (optional.isEmpty()
+                || optional.get().getTimestamp().toInstant().isBefore(Instant.now().minus(AUTO_REFRESH_TIME_MIN))) {
+            try {
+                //refresh metadata if not present or older than AUTO_REFRESH_TIME_MIN
+                getReader().refreshMetadata(monitor());
+                optional = getReader().getMetadata();
+            } catch (CanceledExecutionException ex) {
+                throw new IllegalStateException("Execution was canceled", ex);
+            }
+        }
+        return optional.orElseThrow(() -> new IllegalStateException("No metadata found"));
     }
 
     ExecutionMonitor monitor() {
@@ -159,18 +182,14 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
 
     @Override
     public Optional<List<String>> listCatalogs() throws SQLException {
-        return getReader().supportsCatalogs() //
+        return getMetadata().supportsCatalogs() //
             ? Optional.of(listCataloguesInternal().stream().map(DBCatalog::getName).toList()) //
             : Optional.empty();
     }
 
     private List<DBCatalog> listCataloguesInternal() throws SQLException {
-        try {
-            return getReader().getDBCatalogs(monitor()).stream() //
-                .toList();
-        } catch (CanceledExecutionException ex) {
-            throw new IllegalStateException("Execution was canceled", ex);
-        }
+        return StreamSupport.stream(getMetadata().getCatalogs().spliterator(), false) //
+            .toList();
     }
 
     @Override
@@ -182,12 +201,20 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
 
     private List<DBSchema> listSchemasInternal(final String catalogue) throws SQLException {
         try {
-            return getReader().supportsCatalogs() //
-                ? getReader().getDBCatalogs(monitor()).stream() //
-                    .filter(c -> c.getName().equalsIgnoreCase(catalogue)) //
-                    .flatMap(c -> iterableToStream(c.getSchemas())) //
-                    .toList()
-                : getReader().getDBSchemas(monitor());
+            if (getMetadata().supportsCatalogs()) {
+                final var optionalCatalog = StreamSupport.stream(getMetadata().getCatalogs().spliterator(), false) //
+                    .filter(c -> c.getName().equalsIgnoreCase(catalogue)).findFirst();
+                if (optionalCatalog.isEmpty()) {
+                    return List.of();
+                }
+                final var dbCatalog = optionalCatalog.get();
+                if (!dbCatalog.childrenFetchedAlready()) {
+                    dbCatalog.fetchChildren(monitor());
+                }
+                return StreamSupport.stream(dbCatalog.getSchemas().spliterator(), false) //
+                    .toList();
+            }
+            return StreamSupport.stream(getMetadata().getSchemas().spliterator(), false).toList();
         } catch (CanceledExecutionException ex) {
             throw new IllegalStateException("Execution was canceled", ex);
         }
@@ -201,9 +228,20 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
     }
 
     private List<DBTable> listTablesInternal(final String database, final String schema) throws SQLException {
-        return listSchemasInternal(database).stream() //
-            .filter(s -> s.getName().equalsIgnoreCase(schema)) //
-            .flatMap(s -> iterableToStream(s.getTables())) //
+        final Optional<DBSchema> optionalSchema = listSchemasInternal(database).stream() //
+            .filter(s -> s.getName().equalsIgnoreCase(schema)).findFirst();
+        if (optionalSchema.isEmpty()) {
+            return List.of();
+        }
+        final var dbSchema = optionalSchema.get();
+        if (!dbSchema.childrenFetchedAlready()) {
+            try {
+                dbSchema.fetchChildren(monitor());
+            } catch (CanceledExecutionException ex) {
+                throw new IllegalStateException("Execution was canceled", ex);
+            }
+        }
+        return StreamSupport.stream(dbSchema.getTables().spliterator(), false) //
             .toList();
     }
 
@@ -215,9 +253,20 @@ public class DefaultDBTableAdapter extends DBTableAdapter {
     }
 
     private List<DBView> listViewsInternal(final String database, final String schema) throws SQLException {
-        return listSchemasInternal(database).stream() //
-            .filter(s -> s.getName().equalsIgnoreCase(schema)) //
-            .flatMap(s -> iterableToStream(s.getViews())) //
+        final Optional<DBSchema> optionalSchema = listSchemasInternal(database).stream() //
+            .filter(s -> s.getName().equalsIgnoreCase(schema)).findFirst();
+        if (optionalSchema.isEmpty()) {
+            return List.of();
+        }
+        final var dbSchema = optionalSchema.get();
+        if (!dbSchema.childrenFetchedAlready()) {
+            try {
+                dbSchema.fetchChildren(monitor());
+            } catch (CanceledExecutionException ex) {
+                throw new IllegalStateException("Execution was canceled", ex);
+            }
+        }
+        return StreamSupport.stream(dbSchema.getViews().spliterator(), false) //
             .toList();
     }
 

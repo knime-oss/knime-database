@@ -46,8 +46,12 @@
 
 package org.knime.database.model.impl;
 
+import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Collection;
 
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
 
@@ -65,14 +69,21 @@ public class DefaultDBSchema implements DBSchema {
 
     private final String m_name;
 
-    private final Collection<DBColumnContainer> m_columnContainers;
+    private Iterable<DBColumnContainer> m_columnContainers;
+
+    private final ContainerProvider m_containerProvider;
+
+    private Instant m_fetchTime = Instant.ofEpochMilli(0);
+
 
     /**
      * Constructor for class DefaultDBSchema.
      *
      * @param columnContainers e.g. tables or views ordered by catalog name, schema name, type and item name.
      * @since 4.4
+     * @deprecated since 5.7, use {@link #DefaultDBSchema(ContainerProvider)} instead
      */
+    @Deprecated(since = "5.7")
     public DefaultDBSchema(final Collection<DBColumnContainer> columnContainers) {
         this(DEFAULT_SCHEMA, columnContainers);
     }
@@ -80,15 +91,37 @@ public class DefaultDBSchema implements DBSchema {
     /**
      * Constructor for class DefaultDBSchema.
      *
+     * @param containerProvider function to provide column containers for this schema
+     * @since 5.7
+     */
+    public DefaultDBSchema(final ContainerProvider containerProvider) {
+        this(DEFAULT_SCHEMA, containerProvider);
+    }
+    /**
+     * Constructor for class DefaultDBSchema.
+     *
      * @param name schema name
      * @param columnContainers e.g. tables or views ordered by catalog name, schema name, type and item name.
+     * @deprecated since 5.7, use {@link #DefaultDBSchema(String, ContainerProvider)} instead
      */
+    @Deprecated(since = "5.7")
     public DefaultDBSchema(final String name, final Collection<DBColumnContainer> columnContainers) {
-        super();
         m_name = name;
         m_columnContainers = columnContainers;
+        m_containerProvider = (e) -> columnContainers;
     }
 
+    /**
+     * Constructor for class DefaultDBSchema.
+     *
+     * @param name schema name
+     * @param containerProvider function to provide column containers for this schema
+     * @since 5.7
+     */
+    public DefaultDBSchema(final String name, final ContainerProvider containerProvider) {
+        m_name = name;
+        m_containerProvider = containerProvider;
+    }
     @Override
     public String getName() {
         return m_name;
@@ -98,6 +131,28 @@ public class DefaultDBSchema implements DBSchema {
     public Iterable<DBColumnContainer> getColumnContainers() {
         return m_columnContainers;
     }
+
+    @Override
+    public boolean childrenFetchedAlready() {
+        return m_columnContainers != null;
+    }
+
+    @Override
+    public Iterable<DBColumnContainer> fetchChildren(final ExecutionMonitor executionMonitor)
+        throws CanceledExecutionException, SQLException {
+        m_columnContainers = m_containerProvider.getContainer(executionMonitor);
+        m_fetchTime = Instant.now();
+        return m_columnContainers;
+    }
+
+    /**
+     * @since 5.7
+     */
+    @Override
+    public Instant getFetchTime() {
+        return m_fetchTime;
+    }
+
 
     @Override
     public String toString() {

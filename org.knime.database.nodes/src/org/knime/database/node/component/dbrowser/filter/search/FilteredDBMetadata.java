@@ -46,9 +46,13 @@
 
 package org.knime.database.node.component.dbrowser.filter.search;
 
+import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Objects;
 
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
@@ -149,7 +153,33 @@ public class FilteredDBMetadata implements DBMetadata {
                                 return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
                                     colContainerObject -> colContainerObject);
                             }
+                            @Override
+                            public boolean childrenFetchedAlready() {
+                                return schemaObject.childrenFetchedAlready();
+                            }
+                            @Override
+                            public Iterable<DBColumnContainer> fetchChildren(final ExecutionMonitor executionMonitor)
+                                throws CanceledExecutionException, SQLException {
+                                return schemaObject.fetchChildren(executionMonitor);
+                            }
+                            @Override
+                            public Instant getFetchTime() {
+                                return schemaObject.getFetchTime();
+                            }
                         });
+                    }
+                    @Override
+                    public boolean childrenFetchedAlready() {
+                        return catalogObject.childrenFetchedAlready();
+                    }
+                    @Override
+                    public Iterable<DBSchema> fetchChildren(final ExecutionMonitor executionMonitor)
+                        throws CanceledExecutionException, SQLException {
+                        return catalogObject.fetchChildren(executionMonitor);
+                    }
+                    @Override
+                    public Instant getFetchTime() {
+                        return catalogObject.getFetchTime();
                     }
                 };
             }
@@ -178,6 +208,22 @@ public class FilteredDBMetadata implements DBMetadata {
                     public Iterable<DBColumnContainer> getColumnContainers() {
                         return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
                             colContainerObject -> colContainerObject);
+                    }
+
+                    @Override
+                    public boolean childrenFetchedAlready() {
+                        return schemaObject.childrenFetchedAlready();
+                    }
+
+                    @Override
+                    public Iterable<DBColumnContainer> fetchChildren(final ExecutionMonitor executionMonitor)
+                        throws CanceledExecutionException, SQLException {
+                        return schemaObject.fetchChildren(executionMonitor);
+                    }
+
+                    @Override
+                    public Instant getFetchTime() {
+                        return schemaObject.getFetchTime();
                     }
 
                 };

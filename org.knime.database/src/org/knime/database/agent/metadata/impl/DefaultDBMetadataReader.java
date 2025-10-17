@@ -264,27 +264,32 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             throw new IllegalStateException("DB does not support catalogs");
         }
         final List<DBCatalog> catalogs = new ArrayList<>();
+        final List<String> catalogNames = new LinkedList<>();
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             final DatabaseMetaData dbMetaData = connection.getMetaData();
-            final List<String> catalogNames = new LinkedList<>();
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                 while (rsCatalogs.next()) {
                     catalogNames.add(rsCatalogs.getString(TABLE_CAT));
                 }
             }
-            //sort alphabetically
-            Collections.sort(catalogNames);
-
-            for (String catalogName : catalogNames) {
-                try {
-                    catalogs.add(
-                        new DefaultDBCatalog(catalogName, getDBSchemasForCatalog(exec, dbMetaData, catalogName)));
-                } catch (Exception ex) {
-                    LOGGER.debug("Could not fetch schema information for catalog:" + catalogName, ex);
-                }
-            }
-            return catalogs;
         }
+        //sort alphabetically
+        Collections.sort(catalogNames);
+
+        for (String catalogName : catalogNames) {
+            try {
+                catalogs.add(
+                    new DefaultDBCatalog(catalogName, (e) -> {
+                        try (Connection connection = getConnectionProvider().getConnection(exec)) {
+                            final DatabaseMetaData dbMetaData = connection.getMetaData();
+                            return getDBSchemasForCatalog(e, dbMetaData, catalogName);
+                        }
+                    }));
+            } catch (Exception ex) {
+                LOGGER.debug("Could not fetch schema information for catalog:" + catalogName, ex);
+            }
+        }
+        return catalogs;
     }
 
     @Override
@@ -322,8 +327,13 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
         final List<DBSchema> schemas = new ArrayList<>(schemaNames.size());
         for (String schemaName : schemaNames) {
-            final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, dbMetaData, catalog, schemaName);
-            schemas.add(new DefaultDBSchema(schemaName, columnContainers));
+            schemas.add(new DefaultDBSchema(schemaName, (e) -> {
+                try (Connection connection = getConnectionProvider().getConnection(exec)) {
+                    //we need to fetch the meta data again to get the latest info
+                    final DatabaseMetaData metaData = connection.getMetaData();
+                    return getTablesAndViews(e, metaData, catalog, schemaName);
+                }
+            }));
         }
         return schemas;
     }
@@ -345,8 +355,13 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
             while (rsSchemas.next()) {
                 final String schema = rsSchemas.getString(TABLE_SCHEM);
-                final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, dbMetaData, null, schema);
-                schemas.add(new DefaultDBSchema(schema, columnContainers));
+                schemas.add(new DefaultDBSchema(schema, (e) -> {
+                    //get a fresh connection and metadata to get the latest info
+                    try (Connection con = getConnectionProvider().getConnection(exec)) {
+                        final DatabaseMetaData metaData = con.getMetaData();
+                        return getTablesAndViews(e, metaData, null, schema);
+                    }
+                }));
             }
         }
         if (schemas.isEmpty()) {
@@ -354,17 +369,25 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                 while (rsCatalogs.next()) {
                     final String catalog = rsCatalogs.getString(TABLE_CAT);
-                    final List<DBColumnContainer> columnContainers =
-                        getTablesAndViews(exec, dbMetaData, catalog, null);
-                    schemas.add(new DefaultDBSchema(catalog, columnContainers));
+                    schemas.add(new DefaultDBSchema(catalog, (e) -> {
+                        //get a fresh connection and metadata to get the latest info
+                        try (Connection con = getConnectionProvider().getConnection(exec)) {
+                            final DatabaseMetaData metaData = con.getMetaData();
+                            return getTablesAndViews(e, metaData, catalog, null);
+                        }
+                    }));
                 }
             }
         }
         if (schemas.isEmpty()) {
             //db has no schemas and catalogs e.g. Firebird
-            final List<DBColumnContainer> columnContainers =
-                    getTablesAndViews(exec, dbMetaData, null, null);
-            schemas.add(new DefaultDBSchema(columnContainers));
+            schemas.add(new DefaultDBSchema((e) -> {
+                //get a fresh connection and metadata to get the latest info
+                try (Connection con = getConnectionProvider().getConnection(exec)) {
+                    final DatabaseMetaData metaData = con.getMetaData();
+                    return getTablesAndViews(e, metaData, null, null);
+                }
+            }));
         }
         return schemas;
     }

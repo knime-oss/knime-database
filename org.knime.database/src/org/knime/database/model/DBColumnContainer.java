@@ -61,7 +61,7 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBColumnContainer extends DBSchemaObject {
+public interface DBColumnContainer extends DBSchemaObject, LazyLoading {
 
     /**
      * Get the columns that have already fetched before, or {@code null}.
@@ -89,4 +89,8 @@ public interface DBColumnContainer extends DBSchemaObject {
      */
     boolean isColumnsFetchedAlready();
 
+    @Override
+    default boolean childrenFetchedAlready() {
+        return isColumnsFetchedAlready();
+    }
 }

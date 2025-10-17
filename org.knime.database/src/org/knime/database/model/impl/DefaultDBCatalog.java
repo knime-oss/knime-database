@@ -45,6 +45,11 @@
  */
 package org.knime.database.model.impl;
 
+import java.sql.SQLException;
+import java.time.Instant;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBSchema;
 
@@ -55,27 +60,58 @@ import org.knime.database.model.DBSchema;
  */
 public class DefaultDBCatalog implements DBCatalog {
 
+    /**
+     * @since 5.7
+     */
+    public static final String DEFAULT_CATALOG = "root";
+
     private String m_name;
     private Iterable<DBSchema> m_schemas;
+    private SchemaProvider m_schemaProvider;
+    private Instant m_fetchTime = Instant.ofEpochMilli(0);
 
     /**
      * Constructor.
      * @param schemas the schemas in this catalog
-     *
+     * @deprecated since 5.7, use {@link #DefaultDBCatalog(SchemaProvider)} instead
      */
+    @Deprecated(since = "5.7")
     public DefaultDBCatalog(final Iterable<DBSchema> schemas) {
-        this("root", schemas);
+        this(DEFAULT_CATALOG, schemas);
+    }
+
+    /**
+     * Constructor.
+     * @param schemaProvider function to provide schemas for this catalog
+     * @since 5.7
+     */
+    public DefaultDBCatalog(final SchemaProvider schemaProvider) {
+        this(DEFAULT_CATALOG, schemaProvider);
     }
 
     /**
      * Constructor.
      * @param name the catalog name
      * @param schemas the schemas in this catalog
-     *
+     * @deprecated since 5.7, use {@link #DefaultDBCatalog(String, SchemaProvider)} instead
      */
+    @Deprecated(since = "5.7")
     public DefaultDBCatalog(final String name, final Iterable<DBSchema> schemas) {
         m_name = name;
         m_schemas = schemas;
+        m_schemaProvider = (e) -> schemas;
+    }
+
+
+    /**
+     * Constructor.
+     * @param name the catalog name
+     * @param schemaProvider function to provide schemas for this catalog
+     * @since 5.7
+     */
+    public DefaultDBCatalog(final String name, final SchemaProvider schemaProvider) {
+        m_name = name;
+        m_schemaProvider = schemaProvider;
     }
 
     @Override
@@ -86,6 +122,27 @@ public class DefaultDBCatalog implements DBCatalog {
     @Override
     public Iterable<DBSchema> getSchemas() {
         return m_schemas;
+    }
+
+    @Override
+    public boolean childrenFetchedAlready() {
+        return m_schemas != null;
+    }
+
+    @Override
+    public Iterable<DBSchema> fetchChildren(final ExecutionMonitor exec)
+        throws CanceledExecutionException, SQLException {
+        m_schemas = m_schemaProvider.getSchemas(exec);
+        m_fetchTime = Instant.now();
+        return m_schemas;
+    }
+
+    /**
+     * @since 5.7
+     */
+    @Override
+    public Instant getFetchTime() {
+        return m_fetchTime;
     }
 
     @Override

@@ -96,7 +96,7 @@ public class DBSearchFilterPanel extends JPanel {
     public DBSearchFilterPanel(final DBMetadataBrowser metadataBrowser, final String labelText) {
 
         m_metadataBrowser = metadataBrowser;
-        m_keyword.setToolTipText("Search using a keyword");
+        m_keyword.setToolTipText("Search using a keyword in the loaded elements");
         m_keyword.addKeyListener(new KeyListener() {
 
             @Override
@@ -165,7 +165,7 @@ public class DBSearchFilterPanel extends JPanel {
         final JButton searchButton = new JButton(SharedIcons.SEARCH.get());
         searchButton.setPreferredSize(new Dimension(22, 22));
         searchButton.addActionListener(l -> doSearch());
-        searchButton.setToolTipText("Start search");
+        searchButton.setToolTipText("Start search in the loaded elements");
         panelForm.add(searchButton);
 
         return panelForm;

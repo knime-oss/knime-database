@@ -61,7 +61,7 @@ import org.knime.core.node.ExecutionMonitor;
 public interface DBSchema extends DBObject, LazyLoading {
 
     /**
-     * @since 5.7
+     * @since 5.9
      */
     @FunctionalInterface
     public interface ContainerProvider {
@@ -82,9 +82,10 @@ public interface DBSchema extends DBObject, LazyLoading {
     Iterable<DBColumnContainer> getColumnContainers();
 
     /**
-     * Get all tables in this schema.
+     * Get all tables in this schema or <code>null</code> until they are fetched.
      *
-     * @return the tables
+     * @return the tables or <code>null</code> until fetched
+     * @see #fetchChildren(ExecutionMonitor)
      */
     default Iterable<DBTable> getTables() {
         return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBTable)
@@ -92,9 +93,10 @@ public interface DBSchema extends DBObject, LazyLoading {
     }
 
     /**
-     * Get all views in this schema.
+     * Get all views in this schema or <code>null</code> until they are fetched.
      *
-     * @return the views
+     * @return the views or <code>null</code> until fetched
+     * @see #fetchChildren(ExecutionMonitor)
      */
     default Iterable<DBView> getViews() {
         return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBView)
@@ -108,7 +110,7 @@ public interface DBSchema extends DBObject, LazyLoading {
      * @return an {@link Iterable} of {@link DBColumnContainer} objects
      * @throws CanceledExecutionException if the operation was canceled by the user
      * @throws SQLException if a database throws exception
-     * @since 5.7
+     * @since 5.9
      */
     Iterable<DBColumnContainer> fetchChildren(ExecutionMonitor executionMonitor)
         throws CanceledExecutionException, SQLException;

@@ -132,51 +132,28 @@ public class FilteredDBMetadata implements DBMetadata {
                     public String toString() {
                         return getName();
                     }
+
                     @Override
                     public String getName() {
                         return catalogObject.getName();
                     }
+
                     @Override
                     public Iterable<DBSchema> getSchemas() {
-                        final Iterable<DBSchema> schemas = catalogObject.getSchemas();
-                        return new DBObjectFilterIterator<>(schemas, m_searchFilter, schemaObject -> new DBSchema() {
-                            @Override
-                            public String toString() {
-                                return getName();
-                            }
-                            @Override
-                            public String getName() {
-                                return schemaObject.getName();
-                            }
-                            @Override
-                            public Iterable<DBColumnContainer> getColumnContainers() {
-                                return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
-                                    colContainerObject -> colContainerObject);
-                            }
-                            @Override
-                            public boolean childrenFetchedAlready() {
-                                return schemaObject.childrenFetchedAlready();
-                            }
-                            @Override
-                            public Iterable<DBColumnContainer> fetchChildren(final ExecutionMonitor executionMonitor)
-                                throws CanceledExecutionException, SQLException {
-                                return schemaObject.fetchChildren(executionMonitor);
-                            }
-                            @Override
-                            public Instant getFetchTime() {
-                                return schemaObject.getFetchTime();
-                            }
-                        });
+                        return filterSchemas(catalogObject.getSchemas(), m_searchFilter);
                     }
+
                     @Override
                     public boolean childrenFetchedAlready() {
                         return catalogObject.childrenFetchedAlready();
                     }
+
                     @Override
                     public Iterable<DBSchema> fetchChildren(final ExecutionMonitor executionMonitor)
                         throws CanceledExecutionException, SQLException {
-                        return catalogObject.fetchChildren(executionMonitor);
+                        return filterSchemas(catalogObject.fetchChildren(executionMonitor), m_searchFilter);
                     }
+
                     @Override
                     public Instant getFetchTime() {
                         return catalogObject.getFetchTime();
@@ -186,49 +163,59 @@ public class FilteredDBMetadata implements DBMetadata {
         });
     }
 
+    private static DBObjectFilterIterator<DBSchema> filterSchemas(final Iterable<DBSchema> schemas,
+        final SearchFilter searchFilter) {
+        return new DBObjectFilterIterator<>(schemas, searchFilter,
+            schemaObject -> createFilteredSchema(schemaObject, searchFilter));
+    }
+
     private Iterable<DBSchema> fetchSchemas() {
         final Iterable<DBSchema> schemas = m_metadata.getSchemas();
         return new DBObjectFilterIterator<>(schemas, m_searchFilter, new ElementWrapper<DBSchema, DBSchema>() {
 
             @Override
             public DBSchema wrapElement(final DBSchema schemaObject) {
-                return new DBSchema() {
-
-                    @Override
-                    public String toString() {
-                        return getName();
-                    }
-
-                    @Override
-                    public String getName() {
-                        return schemaObject.getName();
-                    }
-
-                    @Override
-                    public Iterable<DBColumnContainer> getColumnContainers() {
-                        return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
-                            colContainerObject -> colContainerObject);
-                    }
-
-                    @Override
-                    public boolean childrenFetchedAlready() {
-                        return schemaObject.childrenFetchedAlready();
-                    }
-
-                    @Override
-                    public Iterable<DBColumnContainer> fetchChildren(final ExecutionMonitor executionMonitor)
-                        throws CanceledExecutionException, SQLException {
-                        return schemaObject.fetchChildren(executionMonitor);
-                    }
-
-                    @Override
-                    public Instant getFetchTime() {
-                        return schemaObject.getFetchTime();
-                    }
-
-                };
+                return createFilteredSchema(schemaObject, m_searchFilter);
             }
         });
     }
 
+    private static DBSchema createFilteredSchema(final DBSchema schemaObject, final SearchFilter searchFilter) {
+        return new DBSchema() {
+
+            @Override
+            public String toString() {
+                return getName();
+            }
+
+            @Override
+            public String getName() {
+                return schemaObject.getName();
+            }
+
+            @Override
+            public Iterable<DBColumnContainer> getColumnContainers() {
+                return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), searchFilter,
+                    colContainerObject -> colContainerObject);
+            }
+
+            @Override
+            public boolean childrenFetchedAlready() {
+                return schemaObject.childrenFetchedAlready();
+            }
+
+            @Override
+            public Iterable<DBColumnContainer> fetchChildren(final ExecutionMonitor executionMonitor)
+                throws CanceledExecutionException, SQLException {
+                return new DBObjectFilterIterator<>(schemaObject.fetchChildren(executionMonitor), searchFilter,
+                    colContainerObject -> colContainerObject);
+            }
+
+            @Override
+            public Instant getFetchTime() {
+                return schemaObject.getFetchTime();
+            }
+
+        };
+    }
 }

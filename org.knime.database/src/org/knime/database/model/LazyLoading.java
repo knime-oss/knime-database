@@ -54,14 +54,15 @@ import java.time.Instant;
  * Interface for database metadata objects that support lazy loading of their children.
  *
  * @author Tobias Koetter
- * @since 5.7
+ * @since 5.9
  */
 public interface LazyLoading {
 
     /**
-     * The timestamp when the columns where last refreshed or January 1, 1970, 00:00:00 GMT if never refreshed.
+     * The timestamp when the objects children where last refreshed or January 1, 1970, 00:00:00 GMT
+     * if never refreshed.
      *
-     * @return the timestamp
+     * @return the Instant the children were last fetched
      * @see #childrenFetchedAlready()
      * @since 5.7
      */

@@ -266,6 +266,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             assertThat(dbSchema, Matchers.notNullValue());
 
+            // fetch children to populate tables
+            dbSchema.fetchChildren(EXECUTION_MONITOR);
             // has table "USER"
             final List<DBTable> tables = new ArrayList<>();
             dbSchema.getTables().forEach(t -> {
@@ -300,6 +302,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             assertThat(dbSchema, Matchers.notNullValue());
 
+            // fetch children to populate views
+            dbSchema.fetchChildren(EXECUTION_MONITOR);
             // has view "USER_VIEW"
             final List<DBView> views = new ArrayList<>();
             dbSchema.getViews().forEach(v -> {
@@ -552,6 +556,9 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                     .filter(schema -> schemaName.equals(schema.getName().toUpperCase())).findAny().orElse(null);
 
                 assertThat(dbSchema, Matchers.notNullValue());
+
+                //fetch the children first to populate the views
+                dbSchema.fetchChildren(EXECUTION_MONITOR);
 
                 // has view "materialized_user_view"
                 final List<DBView> viewsWithMatchingName = new ArrayList<>();

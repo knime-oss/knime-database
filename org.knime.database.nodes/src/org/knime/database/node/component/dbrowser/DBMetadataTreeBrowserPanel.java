@@ -51,6 +51,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
+import java.sql.SQLException;
+import java.sql.SQLType;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -82,7 +84,9 @@ import javax.swing.tree.TreeSelectionModel;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.util.InvocationTargetRuntimeException;
 import org.knime.core.node.util.SharedIcons;
@@ -96,6 +100,7 @@ import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
+import org.knime.database.model.LazyLoading;
 import org.knime.database.node.component.dbrowser.filter.search.FilteredDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
@@ -103,6 +108,7 @@ import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilt
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.util.swing.DoubleOrSingleClickMouseAdapter;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The metadata tree browser. This panel contains the metadata tree browser and a refresh button to refresh the content
@@ -125,26 +131,55 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private static final DBObject LABEL_UNKNOWN = createDBObject("UNKNOWN");
 
-    private static DefaultMutableTreeNode createCatalogNodeWithChildren(final DBCatalog catalog) {
-        final DefaultMutableTreeNode catalogNode =
-            new DefaultMutableTreeNode(catalog.getName().isEmpty() ? LABEL_UNKNOWN : catalog);
-        catalogNode.setAllowsChildren(true);
-        final Iterable<DBSchema> schemas = catalog.getSchemas();
-        for (DBSchema schema : schemas) {
-            final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
-            if (schemaNode.getChildCount() > 0) {
-                catalogNode.add(schemaNode);
-            }
-        }
-        return catalogNode;
+    private static DefaultMutableTreeNode createCatalogNode(final DBCatalog catalog) {
+        return new DefaultMutableTreeNode(catalog.getName().isEmpty() ? LABEL_UNKNOWN : catalog);
     }
 
-    private static DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
-        final DefaultMutableTreeNode schemaNode =
-            new DefaultMutableTreeNode(StringUtils.isBlank(schema.getName()) ? LABEL_UNKNOWN : schema);
-        schemaNode.setAllowsChildren(true);
+    private static DefaultMutableTreeNode createSchemaNode(final DBSchema schema) {
+        return new DefaultMutableTreeNode(StringUtils.isBlank(schema.getName()) ? LABEL_UNKNOWN : schema);
+    }
 
-        //All column containers (Table, View, etc) ordered by catalog name, schema name, type and item name!
+    private static void addChildrenToNode(final DefaultMutableTreeNode parentNode) {
+        if (parentNode == null) {
+            return;
+        }
+        parentNode.setAllowsChildren(true);
+        final Object parent = parentNode.getUserObject();
+        if (parent instanceof DBCatalog catalog) {
+            addCatalogToNode(parentNode, catalog);
+        } else if (parent instanceof DBSchema schema) {
+            adSchemaToNode(parentNode, schema);
+        } else if (parent instanceof DBColumnContainer container) {
+            addColumnContainerToNode(parentNode, container);
+        }
+        if (parentNode.getChildCount() == 0) {
+            parentNode.add(new DefaultMutableTreeNode("No elements."));
+        }
+    }
+
+    private static void addCatalogToNode(final DefaultMutableTreeNode parentNode, final DBCatalog catalog) {
+        final Iterable<DBSchema> schemas = catalog.getSchemas();
+        for (DBSchema schema : schemas) {
+
+            final DefaultMutableTreeNode schemaNode = createSchemaNode(schema);
+            if (schema.childrenFetchedAlready()) {
+                addChildrenToNode(schemaNode);
+            }
+            parentNode.add(schemaNode);
+        }
+    }
+
+    private static void addColumnContainerToNode(final DefaultMutableTreeNode parentNode,
+        final DBColumnContainer container) {
+        final Iterable<DBColumn> columns = container.getStoredColumns();
+        for (DBObject column : columns) {
+            final DefaultMutableTreeNode child = new DefaultMutableTreeNode(column);
+            child.setAllowsChildren(false);
+            parentNode.add(child);
+        }
+    }
+
+    private static void adSchemaToNode(final DefaultMutableTreeNode parentNode, final DBSchema schema) {
         final Iterable<DBColumnContainer> columnContainers = schema.getColumnContainers();
         Optional<String> currentTypeName = null;
         DefaultMutableTreeNode typeNode = null;
@@ -154,7 +189,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 currentTypeName = typeName;
                 //add the previous type node to the schema node if it exists
                 if (typeNode != null) {
-                    schemaNode.add(typeNode);
+                    parentNode.add(typeNode);
                 }
                 final DBObject typeObject;
                 if (typeName.isEmpty()) {
@@ -170,16 +205,15 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             }
 
             final DefaultMutableTreeNode containerNode = new DefaultMutableTreeNode(columnContainer);
-            if (columnContainer.isColumnsFetchedAlready()) {
-                addColumnsToNode(containerNode, columnContainer.getStoredColumns());
+            if (columnContainer.childrenFetchedAlready()) {
+                addChildrenToNode(containerNode);
             }
             typeNode.add(containerNode);
         }
         //add the last processed type node if it exists to the schema node as well
         if (typeNode != null) {
-            schemaNode.add(typeNode);
+            parentNode.add(typeNode);
         }
-        return schemaNode;
     }
 
     /**
@@ -366,8 +400,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     private void singleClick() {
         final DefaultMutableTreeNode node = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
 
-        if (isColumnFetchingNeeded(node)) {
-            lazyLoadColumns(node);
+        if (isChildFetchingNeeded(node)) {
+            lazyLoadChildren(node);
         } else {
             toogleNode(node);
         }
@@ -382,40 +416,40 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
     }
 
-    private static boolean isColumnFetchingNeeded(final DefaultMutableTreeNode node) {
-        return node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer;
+    private static boolean isChildFetchingNeeded(final DefaultMutableTreeNode node) {
+        if (node.getUserObject() instanceof LazyLoading lazy) {
+            return !lazy.childrenFetchedAlready();
+        }
+        return false;
     }
 
-    private void lazyLoadColumns(final DefaultMutableTreeNode node) {
+    private void lazyLoadChildren(final DefaultMutableTreeNode parentNode) {
         final ExecutionMonitor monitor = new ExecutionMonitor();
         if (!m_executionMonitor.compareAndSet(null, monitor)) {
             return;
         }
         m_refreshButton.setIcon(SharedIcons.DELETE_CROSS.get());
-        m_refreshButton.setToolTipText("Cancel column fetching");
-        final DefaultMutableTreeNode infoNode = new DefaultMutableTreeNode("Fetching columns...", ALLOWS_CHILDREN);
-        node.add(infoNode);
-        m_tree.expandPath(new TreePath(node.getPath()));
+        m_refreshButton.setToolTipText("Cancel children fetching");
+        final DefaultMutableTreeNode infoNode = new DefaultMutableTreeNode("Fetching children...", ALLOWS_CHILDREN);
+        parentNode.setAllowsChildren(true);
+        parentNode.add(infoNode);
+        m_tree.expandPath(new TreePath(parentNode.getPath()));
         new SwingWorkerWithContext<Void, Void>() {
             @Override
             protected Void doInBackgroundWithContext() throws Exception {
-                final DBColumnContainer table = (DBColumnContainer)node.getUserObject();
+                final DBObject parent = (DBObject)parentNode.getUserObject();
+
+
                 DefaultMutableTreeNode errorNode = null;
-                Iterable<Pair<DBColumn, DataType>> columns = null;
                 try {
-                    columns = table.fetchColumns(monitor, m_externalToKnimeSupplier.get());
+                    fetchChildren(monitor, parent, m_externalToKnimeSupplier.get());
                 } catch (Exception e) {
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }
 
-                final Iterable<DBColumn> columnsToAdd = columns == null ? null
-                    : StreamSupport
-                        .stream(Spliterators.spliteratorUnknownSize(columns.iterator(), Spliterator.ORDERED), false)
-                        .map(Pair::getFirst).collect(Collectors.toList());
-
                 final DefaultMutableTreeNode errorNodeToAdd = errorNode;
                 SwingUtilities.invokeLater(() -> {
-                    node.remove(infoNode);
+                    parentNode.remove(infoNode);
                     if (m_executionMonitor.get() != monitor) {
                         // This is no longer the current operation. (It has been canceled.)
                         return;
@@ -423,16 +457,16 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                     resetRefreshPanel();
                     boolean expand = false;
                     if (errorNodeToAdd != null) {
-                        node.add(errorNodeToAdd);
+                        parentNode.add(errorNodeToAdd);
                         expand = true;
-                    } else if (columnsToAdd != null) {
-                        addColumnsToNode(node, columnsToAdd);
+                    } else {
+                        addChildrenToNode(parentNode);
                         m_refreshListener.run();
                         expand = true;
                     }
                     if (expand) {
-                        m_tree.expandPath(new TreePath(node.getPath()));
-                        ((DefaultTreeModel)m_tree.getModel()).reload(node);
+                        m_tree.expandPath(new TreePath(parentNode.getPath()));
+                        ((DefaultTreeModel)m_tree.getModel()).reload(parentNode);
                     }
                     // Only remove the monitor of this load operation.
                     // Not in a finally block to allow canceling if an exception slips through.
@@ -444,6 +478,27 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 return null;
             }
         }.execute();
+    }
+
+    private static Iterable<? extends DBObject> fetchChildren(final ExecutionMonitor monitor,
+        final DBObject parent, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        throws CanceledExecutionException, SQLException, InvalidSettingsException {
+        Iterable<? extends DBObject> children = null;
+        if (parent instanceof DBCatalog catalog) {
+            children = catalog.fetchChildren(monitor);
+        } else if (parent instanceof DBSchema schema) {
+            children = schema.fetchChildren(monitor);
+        } else if (parent instanceof DBColumnContainer table) {
+            Iterable<Pair<DBColumn, DataType>> columns = null;
+            columns = table.fetchColumns(monitor, dataTypeMappingConfiguration);
+            children = columns == null ? null : StreamSupport
+                .stream(Spliterators.spliteratorUnknownSize(columns.iterator(), Spliterator.ORDERED), false)
+                .map(Pair::getFirst).collect(Collectors.toList());
+        } else {
+            throw new IllegalStateException(
+                "Lazy loading is only supported for Catalog, Schema, and Column Container objects.");
+        }
+        return children;
     }
 
     private void doubleClick() {
@@ -496,32 +551,20 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         if (metadata.supportsCatalogs()) {
             final Iterable<DBCatalog> catalogs = metadata.getCatalogs();
             for (DBCatalog catalog : catalogs) {
-                final DefaultMutableTreeNode catalogNode = createCatalogNodeWithChildren(catalog);
-                if (catalogNode.getChildCount() > 0) {
-                    root.add(catalogNode);
+                final DefaultMutableTreeNode catalogNode = createCatalogNode(catalog);
+                if (catalog.childrenFetchedAlready()) {
+                    addChildrenToNode(catalogNode);
                 }
+                root.add(catalogNode);
             }
         } else {
             final Iterable<DBSchema> schemas = metadata.getSchemas();
             for (final DBSchema schema : schemas) {
-                final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
-                if (schemaNode.getChildCount() > 0) {
-                    root.add(schemaNode);
+                final DefaultMutableTreeNode schemaNode = createSchemaNode(schema);
+                if (schema.childrenFetchedAlready()) {
+                    addChildrenToNode(schemaNode);
                 }
-            }
-        }
-    }
-
-    private static void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {
-        if (node == null) {
-            return;
-        }
-        if (node.getUserObject() instanceof DBColumnContainer && columns != null) {
-            node.setAllowsChildren(true);
-            for (DBColumn column : columns) {
-                final DefaultMutableTreeNode child = new DefaultMutableTreeNode(column);
-                child.setAllowsChildren(false);
-                node.add(child);
+                root.add(schemaNode);
             }
         }
     }
@@ -657,9 +700,10 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         if (node == null) {
             return null;
         }
-        final DBObject selectedObject = (DBObject)node.getUserObject();
-        if (m_selectionFilter.filter(selectedObject)) {
-            return selectedObject;
+        if (node.getUserObject() instanceof DBObject selectedObject) {
+            if (m_selectionFilter.filter(selectedObject)) {
+                return selectedObject;
+            }
         }
         return null;
     }

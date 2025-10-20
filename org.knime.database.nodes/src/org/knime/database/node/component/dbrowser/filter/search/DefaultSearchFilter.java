@@ -92,6 +92,9 @@ public class DefaultSearchFilter implements SearchFilter {
     }
 
     private boolean filterDBSchema(final DBSchema schema) {
+        if (!schema.childrenFetchedAlready()) {
+            return false;
+        }
         final Iterator<DBColumnContainer> iterator = schema.getColumnContainers().iterator();
         if (!m_regex.matcher(schema.getName()).matches()) {
             if (!iterator.hasNext()) {

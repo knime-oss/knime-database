@@ -58,25 +58,12 @@ import org.knime.core.node.ExecutionMonitor;
  */
 public interface DBCatalog extends DBObject, LazyLoading {
 
-    /**
-     * @since 5.7
-     */
-    @FunctionalInterface
-    public interface SchemaProvider {
-        /**
-         * @param exec {@link ExecutionMonitor}
-         * @return an {@link Iterable} of {@link DBSchema} objects
-         * @throws CanceledExecutionException if the execution was canceled by the user
-         * @throws SQLException if a database throws exception
-         */
-        Iterable<DBSchema> getSchemas(ExecutionMonitor exec)
-                throws CanceledExecutionException, SQLException;
-    }
 
     /**
-     * Returns all schemas in this catalog.
+     * Returns all schemas in this catalog or <code>null</code> until they are fetched.
      *
-     * @return all the schemas in this catalog
+     * @return all the schemas in this catalog or <code>null</code> until fetched
+     * @see #fetchChildren(ExecutionMonitor)
      */
     Iterable<DBSchema> getSchemas();
 
@@ -87,7 +74,7 @@ public interface DBCatalog extends DBObject, LazyLoading {
      * @return an {@link Iterable} of {@link DBSchema} objects
      * @throws CanceledExecutionException if the operation was canceled by the user
      * @throws SQLException if a database throws exception
-     * @since 5.7
+     * @since 5.9
      */
     Iterable<DBSchema> fetchChildren(ExecutionMonitor executionMonitor)
         throws CanceledExecutionException, SQLException;

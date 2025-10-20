@@ -61,9 +61,21 @@ import org.knime.database.model.DBSchema;
 public class DefaultDBCatalog implements DBCatalog {
 
     /**
-     * @since 5.7
+     * @since 5.9
      */
-    public static final String DEFAULT_CATALOG = "root";
+    @FunctionalInterface
+    public interface SchemaProvider {
+        /**
+         * @param exec {@link ExecutionMonitor}
+         * @return an {@link Iterable} of {@link DBSchema} objects
+         * @throws CanceledExecutionException if the execution was canceled by the user
+         * @throws SQLException if a database throws exception
+         */
+        Iterable<DBSchema> getSchemas(ExecutionMonitor exec)
+                throws CanceledExecutionException, SQLException;
+    }
+
+    private static final String DEFAULT_CATALOG = "root";
 
     private String m_name;
     private Iterable<DBSchema> m_schemas;
@@ -83,7 +95,7 @@ public class DefaultDBCatalog implements DBCatalog {
     /**
      * Constructor.
      * @param schemaProvider function to provide schemas for this catalog
-     * @since 5.7
+     * @since 5.9
      */
     public DefaultDBCatalog(final SchemaProvider schemaProvider) {
         this(DEFAULT_CATALOG, schemaProvider);
@@ -107,7 +119,7 @@ public class DefaultDBCatalog implements DBCatalog {
      * Constructor.
      * @param name the catalog name
      * @param schemaProvider function to provide schemas for this catalog
-     * @since 5.7
+     * @since 5.9
      */
     public DefaultDBCatalog(final String name, final SchemaProvider schemaProvider) {
         m_name = name;

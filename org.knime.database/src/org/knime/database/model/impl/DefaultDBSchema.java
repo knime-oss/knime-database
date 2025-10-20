@@ -92,7 +92,7 @@ public class DefaultDBSchema implements DBSchema {
      * Constructor for class DefaultDBSchema.
      *
      * @param containerProvider function to provide column containers for this schema
-     * @since 5.7
+     * @since 5.9
      */
     public DefaultDBSchema(final ContainerProvider containerProvider) {
         this(DEFAULT_SCHEMA, containerProvider);
@@ -116,7 +116,7 @@ public class DefaultDBSchema implements DBSchema {
      *
      * @param name schema name
      * @param containerProvider function to provide column containers for this schema
-     * @since 5.7
+     * @since 5.9
      */
     public DefaultDBSchema(final String name, final ContainerProvider containerProvider) {
         m_name = name;

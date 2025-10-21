@@ -10,17 +10,23 @@ import FolderIcon from "@knime/styles/img/icons/folder.svg";
 import {
   type BaseTreeNode,
   type LoadDataFunc,
+  type NodeKey,
   Tree,
   type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
+import DBMetadataErrorNode from "./DBMetadataErrorNode.vue";
 import DBMetadataNode, { type DBTreeNodeOptions } from "./DBMetadataNode.vue";
-import type { MetadataBrowserAPI, Table } from "./backend";
+import type { ErrorResult, MetadataBrowserAPI, Result, Table } from "./backend";
 import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
 // Time to wait before firing single-click event on table nodes
 // to distinguish from double-click
 const TABLE_SINGLE_CLICK_DELAY = 250; // ms
+
+type ErrorNode = DBTreeNodeOptions & {
+  hasChildren: false;
+};
 
 type SchemaNode = DBTreeNodeOptions & {
   catalogName: string | null;
@@ -41,7 +47,11 @@ const { backend } = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "element-dblclick", { insertionText }: { insertionText: string }): void;
+  (e: "element-dblclick", args: { insertionText: string }): void;
+  (
+    e: "loading-error",
+    args: { errorMessage: string; errorDetail: string | null },
+  ): void;
 }>();
 
 const treeRef = ref<InstanceType<typeof Tree>>();
@@ -85,7 +95,50 @@ const reloadNode = (node: BaseTreeNode) => {
   treeRef.value?.loadChildren(node.key);
 };
 
+/**
+ * Retry loading the children of a node after an initial load has failed
+ * and is currently showing the error node
+ */
+const retryLoadChildren = (key: NodeKey | undefined) => {
+  if (typeof key === "undefined") {
+    // TODO the root is an error node - reload everything
+  } else {
+    // Clear error node and try loading children again
+    treeRef.value?.clearChildren(key);
+    treeRef.value?.loadChildren(key);
+  }
+};
+
 // ================================== DYNAMIC LOADING ==================================
+
+const isError = <T,>(result: Result<T>): result is ErrorResult => {
+  return result.errorMessage !== null;
+};
+
+let nextErrorKey = 0;
+const createErrorNode = (): ErrorNode => ({
+  nodeKey: nextErrorKey++,
+  name: "Fetching data failed",
+  hasChildren: false,
+  customSlot: "error-node",
+});
+
+const emitError = (errorResult: ErrorResult) =>
+  emit("loading-error", {
+    errorMessage: errorResult.errorMessage,
+    errorDetail: errorResult.errorDetail,
+  });
+
+const resultToChildrenAndTimestamp = <T, R>(
+  result: Result<T>,
+  dataToNodes: (data: T) => R[],
+) => {
+  if (isError(result)) {
+    emitError(result);
+    return { children: [createErrorNode()], timestamp: null };
+  }
+  return { children: dataToNodes(result.data), timestamp: result.fetchedAt };
+};
 
 /**
  * Called when a catalog node is expanded to load its schemas or initially if there
@@ -93,97 +146,93 @@ const reloadNode = (node: BaseTreeNode) => {
  */
 const getSchemaNodes = async (
   catalog: string | null,
-): Promise<SchemaNode[]> => {
-  const schemas = await backend.getSchemas(catalog);
-  return schemas.map((schema) => ({
-    catalogName: catalog,
-    nodeKey: `${catalog ?? ""}_${schema}`,
-    name: schema,
-    hasChildren: true,
-    icon: markRaw(DBSchemaIcon),
-    customSlot: "schema-node",
-  }));
-};
+): Promise<SchemaNode[] | ErrorNode[]> =>
+  resultToChildrenAndTimestamp(await backend.getSchemas(catalog), (schemas) =>
+    schemas.map(
+      (schema): SchemaNode => ({
+        catalogName: catalog,
+        nodeKey: `${catalog ?? ""}_${schema}`,
+        name: schema,
+        hasChildren: true,
+        icon: markRaw(DBSchemaIcon),
+        customSlot: "schema-node",
+      }),
+    ),
+  ).children;
 
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
 const getTableNodes = async (
   catalog: string | null,
   schema: string,
-): Promise<{ children: TreeNodeOptions[]; timestamp: number }> => {
-  const { data: tablesAndViews, fetchedAt: timestamp } =
-    await backend.getTables(catalog, schema, getAndResetForceReload());
+): Promise<{ children: TreeNodeOptions[]; timestamp: number | null }> =>
+  resultToChildrenAndTimestamp(
+    await backend.getTables(catalog, schema, getAndResetForceReload()),
+    (tablesAndViews) => {
+      // Separate tables and views
+      const tables = tablesAndViews.filter((t) => t.type === "TABLE");
+      const views = tablesAndViews.filter((t) => t.type === "VIEW");
 
-  // Separate tables and views
-  const tables = tablesAndViews.filter((t) => t.type === "TABLE");
-  const views = tablesAndViews.filter((t) => t.type === "VIEW");
+      // A function to map the individual tables to tree nodes
+      const childNode =
+        (icon: Component) =>
+        (table: Table): TableNode => ({
+          catalogName: catalog,
+          schemaName: schema,
+          nodeKey: `${catalog ?? ""}_${schema}_table_${table.name}`,
+          name: table.name,
+          icon,
+          hasChildren: true,
+          customSlot: "table-node",
+          insertionText: table.insertionText,
+        });
 
-  // A function to map the individual tables to tree nodes
-  const childNode =
-    (icon: Component) =>
-    (table: Table): TableNode => ({
-      catalogName: catalog,
-      schemaName: schema,
-      nodeKey: `${catalog ?? ""}_${schema}_table_${table.name}`,
-      name: table.name,
-      icon,
-      hasChildren: true,
-      customSlot: "table-node",
-      insertionText: table.insertionText,
-    });
+      // A node with all tables as children
+      const tablesNode = {
+        nodeKey: `${catalog ?? ""}_${schema}_tables`,
+        name: "Table",
+        hasChildren: true,
+        icon: markRaw(FolderIcon),
+        children: tables.map(childNode(markRaw(DBTableIcon))),
+      };
 
-  // A node with all tables as children
-  const tablesNode = {
-    nodeKey: `${catalog ?? ""}_${schema}_tables`,
-    name: "Table",
-    hasChildren: true,
-    icon: markRaw(FolderIcon),
-    children: tables.map(childNode(markRaw(DBTableIcon))),
-  };
+      // A node with all views as children
+      const viewsNode = {
+        nodeKey: `${catalog ?? ""}_${schema}_views`,
+        name: "View",
+        hasChildren: true,
+        icon: markRaw(FolderIcon),
+        children: views.map(childNode(markRaw(DBTableViewIcon))),
+      };
 
-  // A node with all views as children
-  const viewsNode = {
-    nodeKey: `${catalog ?? ""}_${schema}_views`,
-    name: "View",
-    hasChildren: true,
-    icon: markRaw(FolderIcon),
-    children: views.map(childNode(markRaw(DBTableViewIcon))),
-  };
-
-  // Only show the tables or views node if there are tables or views
-  return {
-    children: [
-      ...(tables.length > 0 ? [tablesNode] : []),
-      ...(views.length > 0 ? [viewsNode] : []),
-    ],
-    timestamp,
-  };
-};
+      // Only show the tables or views node if there are tables or views
+      return [
+        ...(tables.length > 0 ? [tablesNode] : []),
+        ...(views.length > 0 ? [viewsNode] : []),
+      ];
+    },
+  );
 
 /** Called when a table node is expanded to load its columns. Returns the column nodes. */
 const getColumnNodes = async (
   catalog: string | null,
   schema: string,
   table: string,
-): Promise<{ children: ColumnNode[]; timestamp: number }> => {
-  const { data: columns, fetchedAt: timestamp } = await backend.getColumns(
-    catalog,
-    schema,
-    table,
-    getAndResetForceReload(),
+): Promise<{
+  children: ColumnNode[] | ErrorNode[];
+  timestamp: number | null;
+}> =>
+  resultToChildrenAndTimestamp(
+    await backend.getColumns(catalog, schema, table, getAndResetForceReload()),
+    (columns) =>
+      columns.map((col) => ({
+        nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
+        name: col.name,
+        hasChildren: false,
+        customSlot: "column-node",
+        dataType: col.type,
+        insertionText: col.insertionText,
+      })),
   );
-
-  return {
-    children: columns.map((col) => ({
-      nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
-      name: col.name,
-      hasChildren: false,
-      customSlot: "column-node",
-      dataType: col.type,
-      insertionText: col.insertionText,
-    })),
-    timestamp,
-  };
-};
 
 /**
  * Called by the tree when a node is expanded to load its children.
@@ -202,7 +251,9 @@ const loadData: LoadDataFunc = async (node, callback) => {
       schemaOptions.catalogName,
       node.name,
     );
-    nodeTimestamps.set(node.key as string, timestamp);
+    if (timestamp) {
+      nodeTimestamps.set(node.key as string, timestamp);
+    }
     callback(children);
   } else if (node.level === 2 + levelsForCatalog) {
     // ================= TABLE LEVEL -> LOAD COLUMNS =================
@@ -212,7 +263,9 @@ const loadData: LoadDataFunc = async (node, callback) => {
       tableOptions.schemaName,
       node.name,
     );
-    nodeTimestamps.set(node.key as string, timestamp);
+    if (timestamp) {
+      nodeTimestamps.set(node.key as string, timestamp);
+    }
     callback(children);
   } else {
     throw new Error(`Unexpected node level: ${node.level}`);
@@ -227,12 +280,16 @@ onMounted(async () => {
 
     try {
       // First check if the database supports catalogs
-      const catalogs: string[] | null = await backend.getCatalogs();
+      const result = await backend.getCatalogs();
 
-      if (catalogs !== null && catalogs.length > 0) {
+      if (isError(result)) {
+        // Error fetching catalogs - show error node
+        emitError(result);
+        treeNodes.value = [createErrorNode()];
+      } else if (result.data !== null && result.data.length > 0) {
         // Database supports catalogs - load catalogs as root level
         supportsCatalogs.value = true;
-        treeNodes.value = catalogs.map((catalog: string) => ({
+        treeNodes.value = result.data.map((catalog: string) => ({
           nodeKey: catalog,
           name: catalog,
           hasChildren: true,
@@ -334,6 +391,12 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
         draggable="true"
         @dblclick="onNodeDoubleClick(treeNode)"
         @dragstart="onNodeDragStart(treeNode, $event)"
+      />
+    </template>
+    <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
+      <DBMetadataErrorNode
+        :error-message="treeNode.name"
+        @retry="retryLoadChildren(treeNode.parentKey)"
       />
     </template>
   </Tree>

@@ -14,6 +14,7 @@ import DBMetadataBrowser from "../DBMetadataBrowser.vue";
 import DBMetadataNode from "../DBMetadataNode.vue";
 import type { Column, MetadataBrowserAPI, Table } from "../backend";
 import { loadingState, supportsCatalogs, treeNodes } from "../store";
+import DBMetadataErrorNode from "../DBMetadataErrorNode.vue";
 
 const NO_RELOAD_TIMESTAMP = new Date(2000, 0, 1).getTime();
 const RELOAD_TIMESTAMP = NO_RELOAD_TIMESTAMP + 1000 * 60; // +1 min
@@ -44,6 +45,14 @@ describe("DBMetadataBrowser", () => {
     loadingState.value = "not loaded";
   });
 
+  const successResult = <T>(data: T, forceReload: boolean = false) =>
+    Promise.resolve({
+      data,
+      fetchedAt: forceReload ? RELOAD_TIMESTAMP : NO_RELOAD_TIMESTAMP,
+      errorMessage: null,
+      errorDetail: null,
+    });
+
   /** Sets up a mock backend with the given data. */
   const setupBackend = ({
     catalogs,
@@ -57,20 +66,14 @@ describe("DBMetadataBrowser", () => {
     columns?: Column[];
   }): MetadataBrowserAPI => ({
     getCatalogs: vi.fn(() =>
-      Promise.resolve(catalogs === undefined ? DEFAULT_CATALOGS : catalogs),
+      successResult(catalogs === undefined ? DEFAULT_CATALOGS : catalogs),
     ),
-    getSchemas: vi.fn(() => Promise.resolve(schemas ?? DEFAULT_SCHEMAS)),
+    getSchemas: vi.fn(() => successResult(schemas ?? DEFAULT_SCHEMAS)),
     getTables: vi.fn((_, __, forceReload) =>
-      Promise.resolve({
-        data: tables ?? DEFAULT_TABLES,
-        fetchedAt: forceReload ? RELOAD_TIMESTAMP : NO_RELOAD_TIMESTAMP,
-      }),
+      successResult(tables ?? DEFAULT_TABLES, forceReload),
     ),
     getColumns: vi.fn((_, __, ___, forceReload) =>
-      Promise.resolve({
-        data: columns ?? DEFAULT_COLUMNS,
-        fetchedAt: forceReload ? RELOAD_TIMESTAMP : NO_RELOAD_TIMESTAMP,
-      }),
+      successResult(columns ?? DEFAULT_COLUMNS, forceReload),
     ),
   });
 
@@ -719,9 +722,211 @@ describe("DBMetadataBrowser", () => {
       vi.mocked(backend.getColumns).mockResolvedValueOnce({
         data: DEFAULT_COLUMNS,
         fetchedAt: NEW_RELOAD_TIMESTAMP,
+        errorMessage: null,
+        errorDetail: null,
       });
       await expandTreeNode(reloadedTableNode!);
       expect(reloadedTableNode?.props().timestamp).toBe(NEW_RELOAD_TIMESTAMP);
+    });
+  });
+
+  describe("error handling during data loading", () => {
+    it("shows error when getCatalogs fails", async () => {
+      const backend = setupBackend({});
+      backend.getCatalogs = vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          fetchedAt: null,
+          errorMessage: "Failed to fetch catalogs",
+          errorDetail: "Network error",
+        }),
+      );
+
+      const { wrapper } = await doMount(backend);
+
+      // Shows error node
+      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(true);
+
+      // Error message and detail were emitted to be shown by the parent
+      const loadingErrorEvents = wrapper.emitted("loading-error");
+      expect(loadingErrorEvents).toEqual([
+        [
+          {
+            errorMessage: "Failed to fetch catalogs",
+            errorDetail: "Network error",
+          },
+        ],
+      ]);
+    });
+
+    it("shows error when getSchemas fails at root", async () => {
+      const backend = setupBackend({ catalogs: null });
+      backend.getSchemas = vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          fetchedAt: null,
+          errorMessage: "Failed to fetch schemas",
+          errorDetail: "Server error",
+        }),
+      );
+
+      const { wrapper } = await doMount(backend);
+
+      // Shows error node
+      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(true);
+
+      // Error message and detail were emitted to be shown by the parent
+      const loadingErrorEvents = wrapper.emitted("loading-error");
+      expect(loadingErrorEvents).toEqual([
+        [
+          {
+            errorMessage: "Failed to fetch schemas",
+            errorDetail: "Server error",
+          },
+        ],
+      ]);
+    });
+
+    it("shows error when getSchemas fails", async () => {
+      const backend = setupBackend({});
+      backend.getSchemas = vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          fetchedAt: null,
+          errorMessage: "Failed to fetch schemas",
+          errorDetail: "Timeout error",
+        }),
+      );
+      
+      const { wrapper, expandTreeNode } = await doMount(backend);
+      // Expand first catalog to trigger schema loading
+      const catalogNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(catalogNode);
+
+      // Shows error node
+      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(true);
+      
+      // Error message and detail were emitted to be shown by the parent
+      const loadingErrorEvents = wrapper.emitted("loading-error");
+      expect(loadingErrorEvents).toEqual([
+        [
+          {
+            errorMessage: "Failed to fetch schemas",
+            errorDetail: "Timeout error",
+          },
+        ],
+      ]);
+    });
+
+    it("shows error when getTables fails", async () => {
+      const backend = setupBackend({ catalogs: null });
+      backend.getTables = vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          fetchedAt: null,
+          errorMessage: "Failed to fetch tables",
+          errorDetail: "Database error",
+        }),
+      );
+
+      const { wrapper, expandTreeNode } = await doMount(backend);
+      // Expand first schema to trigger table loading
+      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(schemaNode);
+
+      // Shows error node
+      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(true);
+
+      // Error message and detail were emitted to be shown by the parent
+      const loadingErrorEvents = wrapper.emitted("loading-error");
+      expect(loadingErrorEvents).toEqual([
+        [
+          {
+            errorMessage: "Failed to fetch tables",
+            errorDetail: "Database error",
+          },
+        ],
+      ]);
+    });
+
+    it("shows error when getColumns fails", async () => {
+      const backend = setupBackend({ catalogs: null });
+      backend.getColumns = vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          fetchedAt: null,
+          errorMessage: "Failed to fetch columns",
+          errorDetail: "Permission denied",
+        }),
+      );
+      
+      const { wrapper, expandTreeNode } = await doMount(backend);
+      // Expand to table level to trigger column loading
+      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(schemaNode);
+      await expandTreeNode("_schema1_tables");
+      
+      const tableNode = wrapper
+        .findAllComponents(DBMetadataNode)
+        .find((comp) => comp.props().node.origin?.customSlot === "table-node");
+      await expandTreeNode(tableNode!);
+      // Shows error node
+      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(true);
+      
+      // Error message and detail were emitted to be shown by the parent
+      const loadingErrorEvents = wrapper.emitted("loading-error");
+      expect(loadingErrorEvents).toEqual([
+        [
+          {
+            errorMessage: "Failed to fetch columns",
+            errorDetail: "Permission denied",
+          },
+        ],
+      ]);
+    });
+
+    it("reloads children on error node reload", async () => {
+      const backend = setupBackend({ });
+      backend.getSchemas = vi.fn(() =>
+        Promise.resolve({
+          data: null,
+          fetchedAt: null,
+          errorMessage: "Failed to fetch schemas",
+          errorDetail: "Simulated error",
+        }),
+      );
+      
+      const { wrapper, expandTreeNode } = await doMount(backend);
+      // Expand first catalog to trigger schema loading and error
+      const catalogNode = wrapper.findComponent(DBMetadataNode);
+      await expandTreeNode(catalogNode);
+      
+      // Shows error node
+      let errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(true);
+      
+      // Now mock successful schema loading on reload
+      backend.getSchemas = vi.fn(() => successResult(DEFAULT_SCHEMAS, false));
+      
+      // Trigger reload from the error node
+      errorNode.vm.$emit("retry");
+      await flushPromises();
+      
+      // Error node should be replaced by actual schema nodes
+      errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      expect(errorNode.exists()).toBe(false);
+      
+      const schemaNodes = wrapper
+        .findAllComponents(DBMetadataNode)
+        .filter(
+          (comp) => DEFAULT_SCHEMAS.includes(comp.props().node.origin?.name),
+        );
+      expect(schemaNodes.length).toBe(DEFAULT_SCHEMAS.length);
     });
   });
 });

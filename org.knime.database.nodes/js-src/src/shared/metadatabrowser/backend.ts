@@ -30,15 +30,27 @@ export interface Table extends Insertable {
   type: "TABLE" | "VIEW";
 }
 
-export interface Result<T> {
+export type SuccessResult<T> = {
   /** The data payload */
   data: T;
   /** Epoch timestamp when this data was fetched from the database */
   fetchedAt: number;
-}
 
-export type TablesResult = Result<Table[]>;
-export type ColumnsResult = Result<Column[]>;
+  errorMessage: null;
+  errorDetail: null;
+};
+
+export type ErrorResult = {
+  /** Error message if the request failed */
+  errorMessage: string;
+  /** Detailed error information */
+  errorDetail: string | null;
+
+  data: null;
+  fetchedAt: null;
+};
+
+export type Result<T> = SuccessResult<T> | ErrorResult;
 
 // API function signatures
 export interface MetadataBrowserAPI {
@@ -46,14 +58,14 @@ export interface MetadataBrowserAPI {
    * Retrieves all available database catalogs.
    * @returns Promise that resolves to an array of catalog names, or null if the database doesn't support catalogs
    */
-  getCatalogs(): Promise<string[] | null>;
+  getCatalogs(): Promise<Result<string[] | null>>;
 
   /**
    * Retrieves all available database schemas.
    * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @returns Promise that resolves to an array of schema names
    */
-  getSchemas(catalog: string | null): Promise<string[]>;
+  getSchemas(catalog: string | null): Promise<Result<string[]>>;
 
   /**
    * Retrieves all tables within a specific schema.
@@ -66,7 +78,7 @@ export interface MetadataBrowserAPI {
     catalog: string | null,
     schema: string,
     forceReload: boolean,
-  ): Promise<TablesResult>;
+  ): Promise<Result<Table[]>>;
 
   /**
    * Retrieves all columns for a specific table within a schema.
@@ -81,5 +93,5 @@ export interface MetadataBrowserAPI {
     schema: string,
     table: string,
     forceReload: boolean,
-  ): Promise<ColumnsResult>;
+  ): Promise<Result<Column[]>>;
 }

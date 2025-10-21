@@ -117,6 +117,7 @@ describe("DBMetadataBrowser", () => {
       name: options.name,
       level: parentKeys.length,
       parentKeys,
+      origin: options,
     }) as BaseTreeNode;
 
   describe("lazy loading of tree nodes", () => {
@@ -148,8 +149,8 @@ describe("DBMetadataBrowser", () => {
 
       const firstTableNode = tablesContainer!.children![0] as TreeNodeOptions;
       const tableNode = baseTreeNodeFromOptions(firstTableNode, [
-        schemaNode.name,
-        "tables",
+        schemaNode.key as string,
+        tablesContainer!.nodeKey as string,
       ]);
 
       const tableCallback = vi.fn();

@@ -22,11 +22,17 @@ import { loadingState, supportsCatalogs, treeNodes } from "./store";
 // to distinguish from double-click
 const TABLE_SINGLE_CLICK_DELAY = 250; // ms
 
-type ColumnNode = DBTreeNodeOptions & {
-  insertionText: string;
+type SchemaNode = DBTreeNodeOptions & {
+  catalogName: string | null;
 };
 
 type TableNode = DBTreeNodeOptions & {
+  insertionText: string;
+  catalogName: string | null;
+  schemaName: string;
+};
+
+type ColumnNode = DBTreeNodeOptions & {
   insertionText: string;
 };
 
@@ -87,9 +93,10 @@ const reloadNode = (node: BaseTreeNode) => {
  */
 const getSchemaNodes = async (
   catalog: string | null,
-): Promise<TreeNodeOptions[]> => {
+): Promise<SchemaNode[]> => {
   const schemas = await backend.getSchemas(catalog);
   return schemas.map((schema) => ({
+    catalogName: catalog,
     nodeKey: `${catalog ?? ""}_${schema}`,
     name: schema,
     hasChildren: true,
@@ -114,6 +121,8 @@ const getTableNodes = async (
   const childNode =
     (icon: Component) =>
     (table: Table): TableNode => ({
+      catalogName: catalog,
+      schemaName: schema,
       nodeKey: `${catalog ?? ""}_${schema}_table_${table.name}`,
       name: table.name,
       icon,
@@ -182,30 +191,26 @@ const getColumnNodes = async (
  */
 const loadData: LoadDataFunc = async (node, callback) => {
   const levelsForCatalog = supportsCatalogs.value ? 1 : 0;
-  const catalogName = supportsCatalogs.value
-    ? ((node.parentKeys[0] as string) ?? (node.key as string))
-    : null;
 
   if (supportsCatalogs.value && node.level === 0) {
     // ================= CATALOG LEVEL -> LOAD SCHEMAS (only when catalogs supported) =================
-    callback(await getSchemaNodes(catalogName));
+    callback(await getSchemaNodes(node.name));
   } else if (node.level === 0 + levelsForCatalog) {
     // ================= SCHEMA LEVEL -> LOAD TABLES =================
-    const schemaName = node.name;
+    const schemaOptions = node.origin as SchemaNode;
     const { children, timestamp } = await getTableNodes(
-      catalogName,
-      schemaName,
+      schemaOptions.catalogName,
+      node.name,
     );
     nodeTimestamps.set(node.key as string, timestamp);
     callback(children);
   } else if (node.level === 2 + levelsForCatalog) {
     // ================= TABLE LEVEL -> LOAD COLUMNS =================
-    const schemaName = node.parentKeys[levelsForCatalog] as string;
-    const tableName = node.name;
+    const tableOptions = node.origin as TableNode;
     const { children, timestamp } = await getColumnNodes(
-      catalogName,
-      schemaName,
-      tableName,
+      tableOptions.catalogName,
+      tableOptions.schemaName,
+      node.name,
     );
     nodeTimestamps.set(node.key as string, timestamp);
     callback(children);

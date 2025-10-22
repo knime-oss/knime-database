@@ -61,7 +61,7 @@ import org.knime.node.parameters.updates.StateProvider;
  * This utility contains common logic used in class implementing NodeParameters.
  *
  * @author Robin Gerling
- * @since 5.8
+ * @since 5.9
  */
 public final class DBNodeParameterUtil {
 

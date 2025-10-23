@@ -2,9 +2,7 @@
 import { ref } from "vue";
 import { formatDistanceToNow } from "date-fns";
 
-import { FunctionButton } from "@knime/components";
-import { DataType } from "@knime/kds-components";
-import ReloadIcon from "@knime/styles/img/icons/reload.svg";
+import { Button, DataType } from "@knime/kds-components";
 import { type BaseTreeNode, type TreeNodeOptions } from "@knime/virtual-tree";
 
 /**
@@ -49,16 +47,16 @@ const updateReloadTooltip = () => {
       />
       {{ node.name }}
     </span>
-    <FunctionButton
+    <Button
       v-if="timestamp"
-      compact
       class="reload-button"
+      variant="transparent"
+      icon="reload"
+      size="small"
       :title="reloadTooltip"
       @mouseover="updateReloadTooltip"
       @click.stop="emit('reload')"
-    >
-      <ReloadIcon />
-    </FunctionButton>
+    />
   </span>
 </template>
 

@@ -3,9 +3,7 @@ import { markRaw } from "vue";
 import { mount } from "@vue/test-utils";
 import { formatDistanceToNow } from "date-fns";
 
-import { FunctionButton } from "@knime/components";
 import { DataType } from "@knime/kds-components";
-import ReloadIcon from "@knime/styles/img/icons/reload.svg";
 
 import DBMetadataNode, {
   type DBMetadataTreeNode,
@@ -106,23 +104,17 @@ describe("DBMetadataNode", () => {
     it("should show reload button only when timestamp provided", () => {
       // With timestamp
       const wrapperWithTimestamp = doMount();
-      expect(wrapperWithTimestamp.findComponent(FunctionButton).exists()).toBe(
-        true,
-      );
+      const reloadButton = wrapperWithTimestamp.findComponent({
+        name: "Button",
+      });
+      expect(reloadButton.exists()).toBe(true);
+      expect(reloadButton.props("icon")).toBe("reload");
 
       // Without timestamp
       const wrapperWithoutTimestamp = doMount({ timestamp: null });
-      expect(
-        wrapperWithoutTimestamp.findComponent(FunctionButton).exists(),
-      ).toBe(false);
-    });
-
-    it("should render ReloadIcon in the reload button", () => {
-      const wrapper = doMount();
-
-      const reloadButton = wrapper.findComponent(FunctionButton);
-      const reloadIcon = reloadButton.findComponent(ReloadIcon);
-      expect(reloadIcon.exists()).toBe(true);
+      expect(wrapperWithoutTimestamp.findComponent({ name: "Button" }).exists()).toBe(
+        false,
+      );
     });
   });
 
@@ -131,7 +123,7 @@ describe("DBMetadataNode", () => {
 
     const wrapper = doMount({ timestamp });
 
-    const reloadButton = wrapper.findComponent(FunctionButton);
+    const reloadButton = wrapper.findComponent({ name: "Button" });
     expect(reloadButton.exists()).toBe(true);
 
     // Initial tooltip should be empty
@@ -162,7 +154,7 @@ describe("DBMetadataNode", () => {
 
     const wrapper = doMount({ timestamp });
 
-    const reloadButton = wrapper.findComponent(FunctionButton);
+    const reloadButton = wrapper.findComponent({ name: "Button" });
     expect(reloadButton.exists()).toBe(true);
 
     // Click the reload button

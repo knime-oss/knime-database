@@ -58,14 +58,14 @@ export interface DBBrowserTreeAPI {
    * Retrieves all available database catalogs.
    * @returns Promise that resolves to an array of catalog names, or null if the database doesn't support catalogs
    */
-  getCatalogs(): Promise<Result<string[] | null>>;
+  getCatalogs(forceReload: boolean): Promise<Result<string[] | null>>;
 
   /**
    * Retrieves all available database schemas.
    * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @returns Promise that resolves to an array of schema names
    */
-  getSchemas(catalog: string | null): Promise<Result<string[]>>;
+  getSchemas(catalog: string | null, forceReload: boolean): Promise<Result<string[]>>;
 
   /**
    * Retrieves all tables within a specific schema.

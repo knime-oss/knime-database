@@ -65,10 +65,15 @@ describe("DBBrowserTree", () => {
     tables?: Table[];
     columns?: Column[];
   }): DBBrowserTreeAPI => ({
-    getCatalogs: vi.fn(() =>
-      successResult(catalogs === undefined ? DEFAULT_CATALOGS : catalogs),
+    getCatalogs: vi.fn((forceReload) =>
+      successResult(
+        catalogs === undefined ? DEFAULT_CATALOGS : catalogs,
+        forceReload,
+      ),
     ),
-    getSchemas: vi.fn(() => successResult(schemas ?? DEFAULT_SCHEMAS)),
+    getSchemas: vi.fn((_, forceReload) =>
+      successResult(schemas ?? DEFAULT_SCHEMAS, forceReload),
+    ),
     getTables: vi.fn((_, __, forceReload) =>
       successResult(tables ?? DEFAULT_TABLES, forceReload),
     ),
@@ -178,7 +183,7 @@ describe("DBBrowserTree", () => {
       const catalogNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
       const catalogCallback = vi.fn();
       await loadData(catalogNode, catalogCallback);
-      expect(backend.getSchemas).toHaveBeenCalledWith(catalogNode.name);
+      expect(backend.getSchemas).toHaveBeenCalledWith(catalogNode.name, false);
 
       // Use actual returned schema data for next level
       const returnedSchemaNodes = catalogCallback.mock
@@ -258,7 +263,7 @@ describe("DBBrowserTree", () => {
 
       // Component should detect no catalogs and load schemas directly
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
-      expect(backend.getSchemas).toHaveBeenCalledWith(null);
+      expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
       expect(supportsCatalogs.value).toBe(false);
       expect(treeNodes.value).toHaveLength(2);
       expect(treeNodes.value[0].name).toBe("schema1");
@@ -408,7 +413,7 @@ describe("DBBrowserTree", () => {
 
       // Should load successfully with empty tree
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
-      expect(backend.getSchemas).toHaveBeenCalledWith(null);
+      expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
       expect(supportsCatalogs.value).toBe(false);
       expect(treeNodes.value).toEqual([]);
     });
@@ -476,7 +481,7 @@ describe("DBBrowserTree", () => {
 
       // Should treat empty catalog array same as null - no catalog support
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
-      expect(backend.getSchemas).toHaveBeenCalledWith(null);
+      expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
       expect(supportsCatalogs.value).toBe(false);
       expect(treeNodes.value).toHaveLength(2); // Should load schemas directly
     });
@@ -564,6 +569,7 @@ describe("DBBrowserTree", () => {
     it("should handle special characters in names", async () => {
       const specialSchemas = [
         "schema-with-dashes",
+        "schema_with_underscores",
         "schema.with.dots",
         "schema with spaces",
       ];
@@ -575,14 +581,49 @@ describe("DBBrowserTree", () => {
       await doMount(backend);
 
       // Should generate keys correctly even with special characters
-      expect(treeNodes.value).toHaveLength(3);
+      expect(treeNodes.value).toHaveLength(4);
       expect(treeNodes.value[0].nodeKey).toBe("_schema-with-dashes");
-      expect(treeNodes.value[1].nodeKey).toBe("_schema.with.dots");
-      expect(treeNodes.value[2].nodeKey).toBe("_schema with spaces");
+      expect(treeNodes.value[1].nodeKey).toBe("_schema_with_underscores");
+      expect(treeNodes.value[2].nodeKey).toBe("_schema.with.dots");
+      expect(treeNodes.value[3].nodeKey).toBe("_schema with spaces");
     });
   });
 
   describe("re-loading nodes", () => {
+    it("sets the timestamp retuned by the backend in catalog nodes", async () => {
+      const backend = setupBackend({});
+      const { wrapper, expandTreeNode } = await doMount(backend);
+      const catalogNode = wrapper.findComponent(DBBrowserNode);
+
+      // Did not load the tables yet
+      expect(catalogNode.props().timestamp).toBeNull();
+
+      // Expand schema to load tables and set timestamp
+      await expandTreeNode(catalogNode);
+
+      // Expect the backend getSchemas to have been called with forceReload=false
+      expect(backend.getSchemas).toHaveBeenLastCalledWith(
+        catalogNode.props().node.name,
+        false, // forceReload
+      );
+
+      // After loading tables, the timestamp prop should be set (without force reload)
+      expect(catalogNode.props().timestamp).toBe(NO_RELOAD_TIMESTAMP);
+
+      // Trigger a re-load by emitting the event from the DBBrowserNode
+      catalogNode.vm.$emit("reload");
+      await flushPromises();
+
+      // Expect the backend getSchemas to have been called with forceReload=true
+      expect(backend.getSchemas).toHaveBeenLastCalledWith(
+        catalogNode.props().node.name,
+        true, // forceReload
+      );
+
+      // Now the timestamp prop should be updated to the re-load timestamp
+      expect(catalogNode.props().timestamp).toBe(RELOAD_TIMESTAMP);
+    });
+
     it("sets the timestamp retuned by the backend in shema nodes", async () => {
       const backend = setupBackend({ catalogs: null });
       const { wrapper, expandTreeNode } = await doMount(backend);
@@ -799,7 +840,7 @@ describe("DBBrowserTree", () => {
           errorDetail: "Timeout error",
         }),
       );
-      
+
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand first catalog to trigger schema loading
       const catalogNode = wrapper.findComponent(DBBrowserNode);
@@ -808,7 +849,7 @@ describe("DBBrowserTree", () => {
       // Shows error node
       const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
-      
+
       // Error message and detail were emitted to be shown by the parent
       const loadingErrorEvents = wrapper.emitted("loading-error");
       expect(loadingErrorEvents).toEqual([
@@ -863,13 +904,13 @@ describe("DBBrowserTree", () => {
           errorDetail: "Permission denied",
         }),
       );
-      
+
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand to table level to trigger column loading
       const schemaNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(schemaNode);
       await expandTreeNode("_schema1_tables");
-      
+
       const tableNode = wrapper
         .findAllComponents(DBBrowserNode)
         .find((comp) => comp.props().node.origin?.customSlot === "table-node");
@@ -877,7 +918,7 @@ describe("DBBrowserTree", () => {
       // Shows error node
       const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
-      
+
       // Error message and detail were emitted to be shown by the parent
       const loadingErrorEvents = wrapper.emitted("loading-error");
       expect(loadingErrorEvents).toEqual([
@@ -891,7 +932,7 @@ describe("DBBrowserTree", () => {
     });
 
     it("reloads children on error node reload", async () => {
-      const backend = setupBackend({ });
+      const backend = setupBackend({});
       backend.getSchemas = vi.fn(() =>
         Promise.resolve({
           data: null,
@@ -900,31 +941,31 @@ describe("DBBrowserTree", () => {
           errorDetail: "Simulated error",
         }),
       );
-      
+
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand first catalog to trigger schema loading and error
       const catalogNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(catalogNode);
-      
+
       // Shows error node
       let errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
-      
+
       // Now mock successful schema loading on reload
       backend.getSchemas = vi.fn(() => successResult(DEFAULT_SCHEMAS, false));
-      
+
       // Trigger reload from the error node
       errorNode.vm.$emit("retry");
       await flushPromises();
-      
+
       // Error node should be replaced by actual schema nodes
       errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(false);
-      
+
       const schemaNodes = wrapper
         .findAllComponents(DBBrowserNode)
-        .filter(
-          (comp) => DEFAULT_SCHEMAS.includes(comp.props().node.origin?.name),
+        .filter((comp) =>
+          DEFAULT_SCHEMAS.includes(comp.props().node.origin?.name),
         );
       expect(schemaNodes.length).toBe(DEFAULT_SCHEMAS.length);
     });

@@ -12,7 +12,6 @@ import {
   type LoadDataFunc,
   type NodeKey,
   Tree,
-  type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
 import DBBrowserErrorNode from "./DBBrowserErrorNode.vue";
@@ -144,27 +143,24 @@ const resultToChildrenAndTimestamp = <T, R>(
  * Called when a catalog node is expanded to load its schemas or initially if there
  * are no catalogs. Returns the schema nodes.
  */
-const getSchemaNodes = async (
-  catalog: string | null,
-): Promise<SchemaNode[] | ErrorNode[]> =>
-  resultToChildrenAndTimestamp(await backend.getSchemas(catalog), (schemas) =>
-    schemas.map(
-      (schema): SchemaNode => ({
-        catalogName: catalog,
-        nodeKey: `${catalog ?? ""}_${schema}`,
-        name: schema,
-        hasChildren: true,
-        icon: markRaw(DBSchemaIcon),
-        customSlot: "schema-node",
-      }),
-    ),
-  ).children;
+const getSchemaNodes = async (catalog: string | null) =>
+  resultToChildrenAndTimestamp(
+    await backend.getSchemas(catalog, getAndResetForceReload()),
+    (schemas) =>
+      schemas.map(
+        (schema): SchemaNode => ({
+          catalogName: catalog,
+          nodeKey: `${catalog ?? ""}_${schema}`,
+          name: schema,
+          hasChildren: true,
+          icon: markRaw(DBSchemaIcon),
+          customSlot: "catalog-schema-node",
+        }),
+      ),
+  );
 
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
-const getTableNodes = async (
-  catalog: string | null,
-  schema: string,
-): Promise<{ children: TreeNodeOptions[]; timestamp: number | null }> =>
+const getTableNodes = async (catalog: string | null, schema: string) =>
   resultToChildrenAndTimestamp(
     await backend.getTables(catalog, schema, getAndResetForceReload()),
     (tablesAndViews) => {
@@ -217,10 +213,7 @@ const getColumnNodes = async (
   catalog: string | null,
   schema: string,
   table: string,
-): Promise<{
-  children: ColumnNode[] | ErrorNode[];
-  timestamp: number | null;
-}> =>
+) =>
   resultToChildrenAndTimestamp(
     await backend.getColumns(catalog, schema, table, getAndResetForceReload()),
     (columns) =>
@@ -235,41 +228,41 @@ const getColumnNodes = async (
   );
 
 /**
- * Called by the tree when a node is expanded to load its children.
  * Delegates to the appropriate data loading function based on the node's level.
+ * @returns The children nodes and their timestamp
  */
-const loadData: LoadDataFunc = async (node, callback) => {
+const getChildrenNodes = (node: BaseTreeNode) => {
   const levelsForCatalog = supportsCatalogs.value ? 1 : 0;
 
   if (supportsCatalogs.value && node.level === 0) {
     // ================= CATALOG LEVEL -> LOAD SCHEMAS (only when catalogs supported) =================
-    callback(await getSchemaNodes(node.name));
+    return getSchemaNodes(node.name);
   } else if (node.level === 0 + levelsForCatalog) {
     // ================= SCHEMA LEVEL -> LOAD TABLES =================
     const schemaOptions = node.origin as SchemaNode;
-    const { children, timestamp } = await getTableNodes(
-      schemaOptions.catalogName,
-      node.name,
-    );
-    if (timestamp) {
-      nodeTimestamps.set(node.key as string, timestamp);
-    }
-    callback(children);
+    return getTableNodes(schemaOptions.catalogName, node.name);
   } else if (node.level === 2 + levelsForCatalog) {
     // ================= TABLE LEVEL -> LOAD COLUMNS =================
     const tableOptions = node.origin as TableNode;
-    const { children, timestamp } = await getColumnNodes(
+    return getColumnNodes(
       tableOptions.catalogName,
       tableOptions.schemaName,
       node.name,
     );
-    if (timestamp) {
-      nodeTimestamps.set(node.key as string, timestamp);
-    }
-    callback(children);
   } else {
     throw new Error(`Unexpected node level: ${node.level}`);
   }
+};
+
+/** Called by the tree when a node is expanded to load its children. */
+const loadData: LoadDataFunc = async (node, callback) => {
+  const { children, timestamp } = await getChildrenNodes(node);
+  if (timestamp) {
+    // Store the timestamp for the loaded node (if the children were loaded successfully)
+    nodeTimestamps.set(node.key as string, timestamp);
+  }
+  // Return the loaded children to the tree
+  callback(children);
 };
 
 // ================================== INITIAL LOAD ==================================
@@ -294,11 +287,13 @@ onMounted(async () => {
           name: catalog,
           hasChildren: true,
           icon: markRaw(DBIcon),
+          customSlot: "catalog-schema-node",
         }));
       } else {
         // Database doesn't support catalogs - load schemas as root level
         supportsCatalogs.value = false;
-        treeNodes.value = await getSchemaNodes(null);
+        const { children } = await getSchemaNodes(null);
+        treeNodes.value = children;
       }
 
       loadingState.value = "loaded";

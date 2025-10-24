@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <config key="tableName_Internals">
+        <entry key="SettingsModelID" type="xstring" value="SMID_dbmetadata"/>
+        <entry key="EnabledStatus" type="xboolean" value="true"/>
+    </config>
+    <config key="tableName">
+        <entry key="database" type="xstring" value=""/>
+        <entry key="schema" type="xstring" value=""/>
+        <entry key="table" type="xstring" value="dbLoaderTest"/>
+    </config>
+    <entry key="checkConstraints" type="xboolean" value="false"/>
+    <entry key="fireTriggers" type="xboolean" value="false"/>
+    <entry key="keepIdentity" type="xboolean" value="false"/>
+    <entry key="keepNulls" type="xboolean" value="false"/>
+    <entry key="tableLock" type="xboolean" value="true"/>
+    <entry key="allowEncryptedValueModifications" type="xboolean" value="false"/>
+    <entry key="batchSize" type="xint" value="0"/>
+    <entry key="bulkCopyTimeout" type="xint" value="60"/>
+</config>

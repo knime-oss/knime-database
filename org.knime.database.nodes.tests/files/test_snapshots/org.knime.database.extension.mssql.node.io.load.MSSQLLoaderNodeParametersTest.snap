@@ -1,0 +1,240 @@
+{
+  "data" : {
+    "model" : {
+      "tableName" : {
+        "catalogName" : "",
+        "tableName" : ""
+      },
+      "checkConstraints" : false,
+      "fireTriggers" : false,
+      "keepIdentity" : false,
+      "keepNulls" : false,
+      "tableLock" : true,
+      "allowEncryptedValueModifications" : false,
+      "batchSize" : 0,
+      "bulkCopyTimeout" : 60
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "allowEncryptedValueModifications" : {
+            "type" : "boolean",
+            "default" : false
+          },
+          "batchSize" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Batch Size",
+            "description" : "Number of rows in each batch that is sent to the server. 0 indicates a single batch.",
+            "default" : 0
+          },
+          "bulkCopyTimeout" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "title" : "Bulk Copy Timeout",
+            "description" : "Number of seconds for the operation to complete before it times out. If not set, the bulk copy will wait indefinitely.",
+            "default" : 60
+          },
+          "checkConstraints" : {
+            "type" : "boolean",
+            "title" : "Check constraints",
+            "description" : "Check constraints while data is being inserted.",
+            "default" : false
+          },
+          "fireTriggers" : {
+            "type" : "boolean",
+            "title" : "Fire triggers",
+            "description" : "Cause the server to fire the insert triggers for the rows being inserted into the database.",
+            "default" : false
+          },
+          "keepIdentity" : {
+            "type" : "boolean",
+            "title" : "Keep identity values",
+            "description" : "Preserve source identity values. False - identity values are assigned by the destination.",
+            "default" : false
+          },
+          "keepNulls" : {
+            "type" : "boolean",
+            "title" : "Keep nulls",
+            "description" : "Preserve null values in the destination table regardless of the settings for default values.",
+            "default" : false
+          },
+          "tableLock" : {
+            "type" : "boolean",
+            "title" : "Use table lock",
+            "description" : "Obtain a bulk update lock for the operation. Otherwise row locks are used.",
+            "default" : true
+          },
+          "tableName" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : {
+                "type" : "string",
+                "title" : "Database name",
+                "description" : "The name of the database (or catalogue) to use.",
+                "default" : ""
+              },
+              "schemaName" : {
+                "type" : "string",
+                "title" : "Schema name",
+                "description" : "The database schema to read the table from. If not provided, the default schema of the database will be used.\n"
+              },
+              "tableName" : {
+                "type" : "string",
+                "title" : "Table name",
+                "description" : "Name of the database table to read data from. Must match the table name as it appears in the selected schema.\n",
+                "default" : ""
+              }
+            },
+            "default" : {
+              "catalogName" : "",
+              "tableName" : ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/tableName",
+      "options" : {
+        "format" : "dbTableChooser",
+        "dbConnectionError" : "No database is currently connected. To proceed, connect a database to the input port, or re-execute any upstream connector nodes.",
+        "validateSchema" : true,
+        "validateTable" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/checkConstraints",
+      "options" : {
+        "format" : "checkbox",
+        "isAdvanced" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/fireTriggers",
+      "options" : {
+        "format" : "checkbox",
+        "isAdvanced" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/keepIdentity",
+      "options" : {
+        "format" : "checkbox",
+        "isAdvanced" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/keepNulls",
+      "options" : {
+        "format" : "checkbox",
+        "isAdvanced" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/tableLock",
+      "options" : {
+        "format" : "checkbox",
+        "isAdvanced" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/batchSize",
+      "options" : {
+        "validation" : {
+          "max" : {
+            "errorMessage" : "The value must not exceed 2147483647.",
+            "parameters" : {
+              "isExclusive" : false,
+              "max" : 2.147483647E9
+            }
+          },
+          "min" : {
+            "errorMessage" : "The value must be at least 0.",
+            "parameters" : {
+              "isExclusive" : false,
+              "min" : 0.0
+            }
+          }
+        },
+        "isAdvanced" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/bulkCopyTimeout",
+      "options" : {
+        "validation" : {
+          "max" : {
+            "errorMessage" : "The value must not exceed 2147483647.",
+            "parameters" : {
+              "isExclusive" : false,
+              "max" : 2.147483647E9
+            }
+          },
+          "min" : {
+            "errorMessage" : "The value must be at least 1.",
+            "parameters" : {
+              "isExclusive" : false,
+              "min" : 1.0
+            }
+          }
+        },
+        "isAdvanced" : true,
+        "hideOnNull" : true
+      },
+      "providedOptions" : [ "default" ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "tableName" : {
+            "configPaths" : [ [ "tableName", "table" ], [ "tableName", "schema" ], [ "tableName", "database" ] ]
+          },
+          "checkConstraints" : {
+            "configKey" : "checkConstraints"
+          },
+          "fireTriggers" : {
+            "configKey" : "fireTriggers"
+          },
+          "keepIdentity" : {
+            "configKey" : "keepIdentity"
+          },
+          "keepNulls" : {
+            "configKey" : "keepNulls"
+          },
+          "tableLock" : {
+            "configKey" : "tableLock"
+          },
+          "allowEncryptedValueModifications" : {
+            "configKey" : "allowEncryptedValueModifications"
+          },
+          "batchSize" : {
+            "configKey" : "batchSize"
+          },
+          "bulkCopyTimeout" : {
+            "configPaths" : [ [ "bulkCopyTimeout" ] ]
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/bulkCopyTimeout",
+    "providedOptionName" : "default",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : 60
+    } ]
+  } ]
+}

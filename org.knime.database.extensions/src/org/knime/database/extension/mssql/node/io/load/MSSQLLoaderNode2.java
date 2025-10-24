@@ -74,6 +74,7 @@ import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.io.load.DBLoaderNode2;
 import org.knime.database.node.io.load.DBLoaderNode2Factory;
+import org.knime.database.node.io.load.DBLoaderParameters;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedLoaderNode2;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -197,4 +198,8 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
         }
     }
 
+    @Override
+    public Class<? extends DBLoaderParameters> getParametersClass() {
+        return MSSQLLoaderNodeParameters.class;
+    }
 }

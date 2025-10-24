@@ -1,0 +1,115 @@
+{
+  "data" : {
+    "model" : {
+      "dbType" : "h2",
+      "dbLoaderParameters" : {
+        "@class" : "org.knime.database.extension.h2.node.io.load.H2LoaderNodeParameters",
+        "tableName" : {
+          "catalogName" : "",
+          "tableName" : "testLoaderNew"
+        },
+        "fileFormat" : {
+          "columnSeparator" : ",",
+          "missingValue" : "",
+          "quoteBegin" : "\"",
+          "quoteEnd" : "\"",
+          "quoteMode" : "STRINGS",
+          "quoteReplacement" : "",
+          "sepReplacePattern" : "",
+          "replaceSepInStrings" : false,
+          "writeColumnHeader" : true,
+          "writeRowHeader" : false,
+          "decimalSeparator" : ".",
+          "lineEndingMode" : "SYST",
+          "characterSet" : "UTF-8",
+          "scientificExtrema" : true
+        }
+      }
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "dbLoaderParameters" : {
+            "type" : "object"
+          },
+          "dbType" : {
+            "type" : "string"
+          },
+          "messageDatabaseNotSupported" : {
+            "type" : "object"
+          },
+          "messageErrorConnection" : {
+            "type" : "object"
+          },
+          "modernLoaderParametersNotSupported" : {
+            "type" : "object"
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/dbLoaderParameters",
+      "options" : {
+        "format" : "dynamicInput"
+      },
+      "providedOptions" : [ "dynamicSettings" ]
+    }, {
+      "type" : "Control",
+      "id" : "#/properties/model/properties/messageErrorConnection",
+      "options" : {
+        "format" : "textMessage"
+      },
+      "providedOptions" : [ "message" ]
+    }, {
+      "type" : "Control",
+      "id" : "#/properties/model/properties/messageDatabaseNotSupported",
+      "options" : {
+        "format" : "textMessage"
+      },
+      "providedOptions" : [ "message" ]
+    }, {
+      "type" : "Control",
+      "id" : "#/properties/model/properties/modernLoaderParametersNotSupported",
+      "options" : {
+        "format" : "textMessage"
+      },
+      "providedOptions" : [ "message" ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "dbType" : { },
+          "dbLoaderParameters" : {
+            "type" : "object",
+            "properties" : { },
+            "propertiesRoute" : [ ".." ],
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ ]
+            } ]
+          },
+          "messageErrorConnection" : { },
+          "messageDatabaseNotSupported" : { },
+          "modernLoaderParametersNotSupported" : { }
+        }
+      }
+    }
+  },
+  "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "after-open-dialog"
+    },
+    "triggerInitially" : true,
+    "dependencies" : [ "#/properties/model/properties/dbLoaderParameters" ]
+  } ]
+}

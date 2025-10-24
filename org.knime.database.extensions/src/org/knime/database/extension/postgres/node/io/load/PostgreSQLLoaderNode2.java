@@ -62,6 +62,7 @@ import org.knime.database.model.DBTable;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.io.load.DBLoaderNode2;
 import org.knime.database.node.io.load.DBLoaderNode2Factory;
+import org.knime.database.node.io.load.DBLoaderParameters;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNode2;
 import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNodeComponents2;
@@ -109,5 +110,10 @@ public class PostgreSQLLoaderNode2 extends ConnectableCsvLoaderNode2
         validateColumns(false, parameters.getExecutionMonitor(), parameters.getRowInput().getDataTableSpec(),
             parameters.getDBPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
+    }
+
+    @Override
+    public Class<? extends DBLoaderParameters> getParametersClass() {
+        return PostgreSQLLoaderNodeParameters.class;
     }
 }

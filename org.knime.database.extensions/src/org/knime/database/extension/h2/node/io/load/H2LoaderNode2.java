@@ -54,6 +54,7 @@ import org.knime.database.model.DBTable;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.DBLoaderNode2;
 import org.knime.database.node.io.load.DBLoaderNode2Factory;
+import org.knime.database.node.io.load.DBLoaderParameters;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNode2;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeComponents2;
@@ -81,9 +82,8 @@ public class H2LoaderNode2 extends UnconnectedCsvLoaderNode2
     }
 
     @Override
-    public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
-        final List<SettingsModel> settingsModels, final UnconnectedCsvLoaderNodeSettings2 customSettings)
-        throws InvalidSettingsException {
+    public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs, final List<SettingsModel> settingsModels,
+        final UnconnectedCsvLoaderNodeSettings2 customSettings) throws InvalidSettingsException {
         final DBPortObject dbPortObject = getDBSpec(inSpecs);
         validateColumns(false, createModelConfigurationExecutionMonitor(dbPortObject.getDBSession()),
             getDataSpec(inSpecs), dbPortObject, customSettings.getTableNameModel().toDBTable());
@@ -111,10 +111,15 @@ public class H2LoaderNode2 extends UnconnectedCsvLoaderNode2
     }
 
     @Override
-    public DBTable load(final ExecutionParameters<UnconnectedCsvLoaderNodeSettings2> parameters)
-        throws Exception {
+    public DBTable load(final ExecutionParameters<UnconnectedCsvLoaderNodeSettings2> parameters) throws Exception {
         validateColumns(false, parameters.getExecutionMonitor(), parameters.getRowInput().getDataTableSpec(),
             parameters.getDBPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
     }
+
+    @Override
+    public Class<? extends DBLoaderParameters> getParametersClass() {
+        return H2LoaderNodeParameters.class;
+    }
+
 }

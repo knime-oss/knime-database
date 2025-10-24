@@ -104,6 +104,7 @@ public abstract class DBLoaderNode2<D, M> {
      * @author Noemi Balassa
      */
     // This type is for exposing non-public general-purpose dialog methods as needed.
+    @Deprecated
     public static class DialogDelegate {
         private final DBLoaderNodeDialog2 m_dialog;
 
@@ -195,6 +196,7 @@ public abstract class DBLoaderNode2<D, M> {
      *
      * @author Noemi Balassa
      */
+    @Deprecated
     public static class DialogBuilder {
         private final DBLoaderNodeDialog2 m_dialog;
 
@@ -263,7 +265,8 @@ public abstract class DBLoaderNode2<D, M> {
         final DBColumn[] columns = createDBTableSpec(tableSpecification,
             portObject.getKnimeToExternalTypeMapping()
                 .resolve(DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
-                    KNIME_TO_EXTERNAL).getConsumptionPathsFor(tableSpecification));
+                    KNIME_TO_EXTERNAL)
+                .getConsumptionPathsFor(tableSpecification));
         try {
             final DBTableSpec databaseTableSpecification = getDBTableSpecification(executionMonitor, table, session);
             validateColumns(ignoreCase, columns, databaseTableSpecification);
@@ -395,8 +398,8 @@ public abstract class DBLoaderNode2<D, M> {
      * @param customComponents the object for storing non-standard node dialog components, created by
      *            {@link #createCustomDialogComponents(DialogDelegate)}. It may be {@code null}.
      */
-    public abstract void buildDialog(DialogBuilder builder, List<DialogComponent> dialogComponents,
-        D customComponents);
+    @Deprecated
+    public abstract void buildDialog(DialogBuilder builder, List<DialogComponent> dialogComponents, D customComponents);
 
     /**
      * Configures the loader model.
@@ -412,8 +415,8 @@ public abstract class DBLoaderNode2<D, M> {
      * @return a {@link DBDataPortObjectSpec} object, or {@code null} if no data is available.
      * @throws InvalidSettingsException if the node cannot be configured.
      */
-    public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
-        final List<SettingsModel> settingsModels, final M customSettings) throws InvalidSettingsException {
+    public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs, final List<SettingsModel> settingsModels,
+        final M customSettings) throws InvalidSettingsException {
         return null;
     }
 
@@ -432,6 +435,7 @@ public abstract class DBLoaderNode2<D, M> {
      * @throws NotConfigurableException if the dialog component configuration is unsuccessful and the window cannot be
      *             opened.
      */
+    @Deprecated
     public D createCustomDialogComponents(final DialogDelegate dialogDelegate) throws NotConfigurableException {
         return null;
     }
@@ -461,7 +465,19 @@ public abstract class DBLoaderNode2<D, M> {
      *            {@link #createCustomDialogComponents(DialogDelegate)}.
      * @return a list of {@link DialogComponent} objects to manage.
      */
+    @Deprecated
     public abstract List<DialogComponent> createDialogComponents(D customComponents);
+
+    /**
+     * Gets the class of the web UI parameters for this loader node.
+     *
+     * @return the class of the web UI parameters, or {@code null} if the web UI is not supported yet in which case
+     *         fallback parameters are displayed for the initial node settings.
+     * @since 5.9
+     */
+    public Class<? extends DBLoaderParameters> getParametersClass() {
+        return null;
+    }
 
     /**
      * Creates an execution monitor that gets canceled automatically when the configured
@@ -526,6 +542,7 @@ public abstract class DBLoaderNode2<D, M> {
      *            {@link #createCustomDialogComponents(DialogDelegate)}. It may be {@code null}.
      * @throws NotConfigurableException if the dialog configuration is unsuccessful and the window cannot be opened.
      */
+    @Deprecated
     public void loadDialogSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs,
         final List<DialogComponent> dialogComponents, final D customComponents) throws NotConfigurableException {
         for (final DialogComponent dialogComponent : dialogComponents) {
@@ -543,8 +560,8 @@ public abstract class DBLoaderNode2<D, M> {
      *            {@link #createCustomModelSettings(ModelDelegate)}. It may be {@code null}.
      * @throws InvalidSettingsException if any of the settings is not valid.
      */
-    public void loadValidatedModelSettingsFrom(final NodeSettingsRO settings,
-        final List<SettingsModel> settingsModels, final M customSettings) throws InvalidSettingsException {
+    public void loadValidatedModelSettingsFrom(final NodeSettingsRO settings, final List<SettingsModel> settingsModels,
+        final M customSettings) throws InvalidSettingsException {
         for (final SettingsModel settingsModel : settingsModels) {
             settingsModel.loadSettingsFrom(settings);
         }
@@ -563,6 +580,7 @@ public abstract class DBLoaderNode2<D, M> {
      *            {@link #createCustomDialogComponents(DialogDelegate)}. It may be {@code null}.
      * @throws InvalidSettingsException if any of the settings to be saved is invalid and the window cannot be closed.
      */
+    @Deprecated
     public void saveDialogSettingsTo(final NodeSettingsWO settings, final List<DialogComponent> dialogComponents,
         final D customComponents) throws InvalidSettingsException {
         for (final DialogComponent dialogComponent : dialogComponents) {
@@ -596,6 +614,7 @@ public abstract class DBLoaderNode2<D, M> {
      * @throws NotConfigurableException if any of the input connections, or the lack of a any of them, prevents the
      *             dialog from opening.
      */
+    @Deprecated
     public abstract void validateInputPortsForDialog(PortObjectSpec[] specs, List<DialogComponent> dialogComponents,
         D customComponents) throws NotConfigurableException;
 
@@ -657,6 +676,7 @@ public abstract class DBLoaderNode2<D, M> {
 
     /**
      * Retrieves the {@link DBPortObject} form the input {@link PortObjectSpec}.
+     *
      * @param inSpecs {@link PortObjectSpec} to get the {@link DBPortObject} from
      * @return the {@link DBPortObject}
      * @throws InvalidSettingsException if validation of the port object specification has failed
@@ -667,20 +687,24 @@ public abstract class DBLoaderNode2<D, M> {
 
     /**
      * Retrieves the {@link DataTableSpec} from the input {@link PortObjectSpec}.
+     *
      * @param inSpecs {@link PortObjectSpec} to get the {@link DBPortObject} from
      * @return the {@link DataTableSpec}
      */
     public static DataTableSpec getDataSpec(final PortObjectSpec[] inSpecs) {
-        return (DataTableSpec) inSpecs[DBLoaderNodeModel2.getDataIdx(inSpecs.length)];
+        return (DataTableSpec)inSpecs[DBLoaderNodeModel2.getDataIdx(inSpecs.length)];
     }
 
     /**
-     * Override this method in order to react on events if the surrounding
-     * dialog is supposed to be closed. The method is called in the Event Dispatch Thread.
+     * Override this method in order to react on events if the surrounding dialog is supposed to be closed. The method
+     * is called in the Event Dispatch Thread.
+     *
      * @param customComponents the object for storing non-standard node dialog components, created by
      *            {@link #createCustomDialogComponents(DialogDelegate)}. It may be {@code null}.
      */
+    @Deprecated
     public void onCloseInDialog(final D customComponents) {
         //overwrite if you need to free up resources when the node dialog is closed
     }
+
 }

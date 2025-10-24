@@ -52,6 +52,10 @@ import org.knime.core.node.ConfigurableNodeFactory;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.node.context.NodeCreationConfiguration;
+import org.knime.core.webui.node.dialog.NodeDialog;
+import org.knime.core.webui.node.dialog.NodeDialogFactory;
+import org.knime.core.webui.node.dialog.SettingsType;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.filehandling.core.port.FileSystemPortObject;
@@ -61,7 +65,7 @@ import org.knime.filehandling.core.port.FileSystemPortObject;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DBLoaderNodeFactory2 extends ConfigurableNodeFactory<DBLoaderNodeModel2> {
+public class DBLoaderNodeFactory2 extends ConfigurableNodeFactory<DBLoaderNodeModel2> implements NodeDialogFactory {
 
     /**ID of the optional file system port group.*/
     public static final String FILE_SYSTEM_PORT_ID = "File System Connection";
@@ -101,5 +105,10 @@ public class DBLoaderNodeFactory2 extends ConfigurableNodeFactory<DBLoaderNodeMo
         builder.addExchangeableOutputPortGroup("DB Output", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
             DBDataPortObject.TYPE);
         return Optional.of(builder);
+    }
+
+    @Override
+    public NodeDialog createNodeDialog() {
+        return new DefaultNodeDialog(SettingsType.MODEL, DBLoaderNodeParameters.class);
     }
 }

@@ -99,6 +99,16 @@ public final class DBLoaderNodeRegistry2 {
         return m_implementations.get(dbType).get();
     }
 
+    /**
+     * Gets the map of registered implementations (including deprecated ones).
+     *
+     * @return the map of registered implementations.
+     * @since 5.9
+     */
+    public Map<DBType, DBLoaderNode2Factory<?, ?>> getImplementations() {
+        return m_implementations;
+    }
+
     private void registerImplementation(final DBLoaderNode2Factory<?, ?> implementation,
         final IConfigurationElement configuration) {
         final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();

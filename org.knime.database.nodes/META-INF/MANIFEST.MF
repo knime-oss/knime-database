@@ -24,6 +24,7 @@ Export-Package: org.knime.database.migration,
  org.knime.database.node.io.load.impl.fs,
  org.knime.database.node.io.load.impl.fs.util,
  org.knime.database.node.io.load.impl.unconnected,
+ org.knime.database.node.io.load.parameters,
  org.knime.database.node.util,
  org.knime.database.port,
  org.knime.node.datatype.mapping

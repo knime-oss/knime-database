@@ -15,9 +15,9 @@ import {
   type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
-import DBMetadataErrorNode from "./DBMetadataErrorNode.vue";
-import DBMetadataNode, { type DBTreeNodeOptions } from "./DBMetadataNode.vue";
-import type { ErrorResult, MetadataBrowserAPI, Result, Table } from "./backend";
+import DBBrowserErrorNode from "./DBBrowserErrorNode.vue";
+import DBBrowserNode, { type DBTreeNodeOptions } from "./DBBrowserNode.vue";
+import type { DBBrowserTreeAPI, ErrorResult, Result, Table } from "./backend";
 import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
 // Time to wait before firing single-click event on table nodes
@@ -43,7 +43,7 @@ type ColumnNode = DBTreeNodeOptions & {
 };
 
 const { backend } = defineProps<{
-  backend: MetadataBrowserAPI;
+  backend: DBBrowserTreeAPI;
 }>();
 
 const emit = defineEmits<{
@@ -361,20 +361,20 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
   <Tree
     v-if="loadingState === 'loaded'"
     ref="treeRef"
-    class="metadata-tree"
+    class="db-browser"
     :source="treeNodes"
     :load-data="loadData"
     :selectable="false"
   >
-    <template #schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBMetadataNode
+    <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
+      <DBBrowserNode
         :node="treeNode"
         :timestamp="nodeTimestamps.get(treeNode.key as string)"
         @reload="reloadNode(treeNode)"
       />
     </template>
     <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBMetadataNode
+      <DBBrowserNode
         :node="treeNode"
         :timestamp="nodeTimestamps.get(treeNode.key as string)"
         class="draggable"
@@ -385,7 +385,7 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
       />
     </template>
     <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBMetadataNode
+      <DBBrowserNode
         :node="treeNode"
         class="draggable"
         draggable="true"
@@ -394,7 +394,7 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
       />
     </template>
     <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBMetadataErrorNode
+      <DBBrowserErrorNode
         :error-message="treeNode.name"
         @retry="retryLoadChildren(treeNode.parentKey)"
       />
@@ -411,7 +411,7 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
 @import url("@knime/styles/css/mixins.css");
 
 /* Full tree */
-.metadata-tree {
+.db-browser {
   padding: 8px;
 }
 

@@ -53,7 +53,7 @@ export type ErrorResult = {
 export type Result<T> = SuccessResult<T> | ErrorResult;
 
 // API function signatures
-export interface MetadataBrowserAPI {
+export interface DBBrowserTreeAPI {
   /**
    * Retrieves all available database catalogs.
    * @returns Promise that resolves to an array of catalog names, or null if the database doesn't support catalogs

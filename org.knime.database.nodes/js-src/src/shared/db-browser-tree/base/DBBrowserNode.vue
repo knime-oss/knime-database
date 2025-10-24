@@ -16,10 +16,12 @@ export type DBTreeNodeOptions = TreeNodeOptions & {
   };
 };
 
-export type DBMetadataTreeNode = BaseTreeNode & { origin: DBTreeNodeOptions };
+export type DBBrowserBaseTreeNode = BaseTreeNode & {
+  origin: DBTreeNodeOptions;
+};
 
 const { node, timestamp = null } = defineProps<{
-  node: DBMetadataTreeNode;
+  node: DBBrowserBaseTreeNode;
   timestamp?: number | null;
 }>();
 

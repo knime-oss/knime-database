@@ -10,11 +10,11 @@ import {
   type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
-import DBMetadataBrowser from "../DBMetadataBrowser.vue";
-import DBMetadataNode from "../DBMetadataNode.vue";
-import type { Column, MetadataBrowserAPI, Table } from "../backend";
+import DBBrowserErrorNode from "../DBBrowserErrorNode.vue";
+import DBBrowserNode from "../DBBrowserNode.vue";
+import DBBrowserTree from "../DBBrowserTree.vue";
+import type { Column, DBBrowserTreeAPI, Table } from "../backend";
 import { loadingState, supportsCatalogs, treeNodes } from "../store";
-import DBMetadataErrorNode from "../DBMetadataErrorNode.vue";
 
 const NO_RELOAD_TIMESTAMP = new Date(2000, 0, 1).getTime();
 const RELOAD_TIMESTAMP = NO_RELOAD_TIMESTAMP + 1000 * 60; // +1 min
@@ -38,7 +38,7 @@ const DEFAULT_COLUMNS: Column[] = [
   },
 ];
 
-describe("DBMetadataBrowser", () => {
+describe("DBBrowserTree", () => {
   beforeEach(() => {
     // Reset store state - let component set supportsCatalogs itself
     treeNodes.value = [];
@@ -64,7 +64,7 @@ describe("DBMetadataBrowser", () => {
     schemas?: string[];
     tables?: Table[];
     columns?: Column[];
-  }): MetadataBrowserAPI => ({
+  }): DBBrowserTreeAPI => ({
     getCatalogs: vi.fn(() =>
       successResult(catalogs === undefined ? DEFAULT_CATALOGS : catalogs),
     ),
@@ -78,8 +78,8 @@ describe("DBMetadataBrowser", () => {
   });
 
   /** Mounts the component and waits for loading to complete */
-  const doMount = async (backend: MetadataBrowserAPI) => {
-    const wrapper = mount(DBMetadataBrowser, { props: { backend } });
+  const doMount = async (backend: DBBrowserTreeAPI) => {
+    const wrapper = mount(DBBrowserTree, { props: { backend } });
     // Wait for onMounted async operations to complete
     await vi.waitFor(() => {
       expect(loadingState.value).toBe("loaded");
@@ -88,7 +88,7 @@ describe("DBMetadataBrowser", () => {
     // Helper for expanding tree nodes
     const treeComponent = wrapper.findComponent(Tree);
     const expandTreeNode = async (
-      keyOrNode: string | VueWrapper<InstanceType<typeof DBMetadataNode>>,
+      keyOrNode: string | VueWrapper<InstanceType<typeof DBBrowserNode>>,
     ) => {
       const key =
         typeof keyOrNode === "string" ? keyOrNode : keyOrNode.props().node.key;
@@ -274,7 +274,7 @@ describe("DBMetadataBrowser", () => {
         { nodeKey: "existing", name: "existing", hasChildren: true },
       ] as TreeNodeOptions[];
 
-      mount(DBMetadataBrowser, { props: { backend } });
+      mount(DBBrowserTree, { props: { backend } });
       await nextTick();
 
       // Should not call backend methods since already loaded
@@ -586,7 +586,7 @@ describe("DBMetadataBrowser", () => {
     it("sets the timestamp retuned by the backend in shema nodes", async () => {
       const backend = setupBackend({ catalogs: null });
       const { wrapper, expandTreeNode } = await doMount(backend);
-      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      const schemaNode = wrapper.findComponent(DBBrowserNode);
 
       // Did not load the tables yet
       expect(schemaNode.props().timestamp).toBeNull();
@@ -604,7 +604,7 @@ describe("DBMetadataBrowser", () => {
       // After loading tables, the timestamp prop should be set (without force reload)
       expect(schemaNode.props().timestamp).toBe(NO_RELOAD_TIMESTAMP);
 
-      // Trigger a re-load by emitting the event from the DBMetadataNode
+      // Trigger a re-load by emitting the event from the DBBrowserNode
       schemaNode.vm.$emit("reload");
       await flushPromises();
 
@@ -624,13 +624,13 @@ describe("DBMetadataBrowser", () => {
       const { wrapper, expandTreeNode } = await doMount(backend);
 
       // First load tables for the schema to populate the data
-      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      const schemaNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(schemaNode);
 
       // Find the table node (needs to expand the "tables" folder)
       await expandTreeNode("_schema1_tables");
       const tableNode = wrapper
-        .findAllComponents(DBMetadataNode)
+        .findAllComponents(DBBrowserNode)
         .find((comp) => comp.props().node.origin?.customSlot === "table-node");
 
       // Did not load the columns yet - timestamp should be null
@@ -640,7 +640,7 @@ describe("DBMetadataBrowser", () => {
       await expandTreeNode(tableNode!);
       expect(tableNode?.props().timestamp).toBe(NO_RELOAD_TIMESTAMP);
 
-      // Trigger a re-load by emitting the event from the DBMetadataNode
+      // Trigger a re-load by emitting the event from the DBBrowserNode
       tableNode!.vm.$emit("reload");
       await flushPromises();
 
@@ -661,13 +661,13 @@ describe("DBMetadataBrowser", () => {
       const { wrapper, treeComponent, expandTreeNode } = await doMount(backend);
 
       // First load tables for the schema to populate the data
-      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      const schemaNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(schemaNode);
 
       // Find the table node (needs to expand the "tables" folder)
       await expandTreeNode("_schema1_tables");
       const tableNode = wrapper
-        .findAllComponents(DBMetadataNode)
+        .findAllComponents(DBBrowserNode)
         .find((comp) => comp.props().node.origin?.customSlot === "table-node");
 
       // Expand the table to load columns
@@ -676,7 +676,7 @@ describe("DBMetadataBrowser", () => {
       // Verify that schema, tables folder, and table are expanded
       expect(treeComponent.vm.getExpandedKeys()?.length).toBe(3);
 
-      // Trigger a re-load by emitting the event from the DBMetadataNode
+      // Trigger a re-load by emitting the event from the DBBrowserNode
       schemaNode.vm.$emit("reload");
       await flushPromises();
 
@@ -691,13 +691,13 @@ describe("DBMetadataBrowser", () => {
       const { wrapper, expandTreeNode } = await doMount(backend);
 
       // First load tables for the schema to populate the data
-      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      const schemaNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(schemaNode);
 
       // Find the table node (needs to expand the "tables" folder)
       await expandTreeNode("_schema1_tables");
       const tableNode = wrapper
-        .findAllComponents(DBMetadataNode)
+        .findAllComponents(DBBrowserNode)
         .find((comp) => comp.props().node.origin?.customSlot === "table-node");
 
       // Now load columns for this table and set the initial timestamp
@@ -711,7 +711,7 @@ describe("DBMetadataBrowser", () => {
       // Re-open the tables folder to find the table node again
       await expandTreeNode("_schema1_tables");
       const reloadedTableNode = wrapper
-        .findAllComponents(DBMetadataNode)
+        .findAllComponents(DBBrowserNode)
         .find((comp) => comp.props().node.origin?.customSlot === "table-node");
 
       // The timestamp of the table node should be cleared (null)
@@ -745,7 +745,7 @@ describe("DBMetadataBrowser", () => {
       const { wrapper } = await doMount(backend);
 
       // Shows error node
-      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
 
       // Error message and detail were emitted to be shown by the parent
@@ -774,7 +774,7 @@ describe("DBMetadataBrowser", () => {
       const { wrapper } = await doMount(backend);
 
       // Shows error node
-      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
 
       // Error message and detail were emitted to be shown by the parent
@@ -802,11 +802,11 @@ describe("DBMetadataBrowser", () => {
       
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand first catalog to trigger schema loading
-      const catalogNode = wrapper.findComponent(DBMetadataNode);
+      const catalogNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(catalogNode);
 
       // Shows error node
-      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
       
       // Error message and detail were emitted to be shown by the parent
@@ -834,11 +834,11 @@ describe("DBMetadataBrowser", () => {
 
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand first schema to trigger table loading
-      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      const schemaNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(schemaNode);
 
       // Shows error node
-      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
 
       // Error message and detail were emitted to be shown by the parent
@@ -866,16 +866,16 @@ describe("DBMetadataBrowser", () => {
       
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand to table level to trigger column loading
-      const schemaNode = wrapper.findComponent(DBMetadataNode);
+      const schemaNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(schemaNode);
       await expandTreeNode("_schema1_tables");
       
       const tableNode = wrapper
-        .findAllComponents(DBMetadataNode)
+        .findAllComponents(DBBrowserNode)
         .find((comp) => comp.props().node.origin?.customSlot === "table-node");
       await expandTreeNode(tableNode!);
       // Shows error node
-      const errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      const errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
       
       // Error message and detail were emitted to be shown by the parent
@@ -903,11 +903,11 @@ describe("DBMetadataBrowser", () => {
       
       const { wrapper, expandTreeNode } = await doMount(backend);
       // Expand first catalog to trigger schema loading and error
-      const catalogNode = wrapper.findComponent(DBMetadataNode);
+      const catalogNode = wrapper.findComponent(DBBrowserNode);
       await expandTreeNode(catalogNode);
       
       // Shows error node
-      let errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      let errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(true);
       
       // Now mock successful schema loading on reload
@@ -918,11 +918,11 @@ describe("DBMetadataBrowser", () => {
       await flushPromises();
       
       // Error node should be replaced by actual schema nodes
-      errorNode = wrapper.findComponent(DBMetadataErrorNode);
+      errorNode = wrapper.findComponent(DBBrowserErrorNode);
       expect(errorNode.exists()).toBe(false);
       
       const schemaNodes = wrapper
-        .findAllComponents(DBMetadataNode)
+        .findAllComponents(DBBrowserNode)
         .filter(
           (comp) => DEFAULT_SCHEMAS.includes(comp.props().node.origin?.name),
         );

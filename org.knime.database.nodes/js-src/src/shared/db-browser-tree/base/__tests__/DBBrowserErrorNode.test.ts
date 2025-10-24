@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 
-import DBMetadataErrorNode from "../DBMetadataErrorNode.vue";
+import DBBrowserErrorNode from "../DBBrowserErrorNode.vue";
 
-describe("DBMetadataErrorNode", () => {
+describe("DBBrowserErrorNode", () => {
   it("renders the error message as a pill", () => {
     const errorMessage = "Fetching data failed";
-    const wrapper = mount(DBMetadataErrorNode, { props: { errorMessage } });
+    const wrapper = mount(DBBrowserErrorNode, { props: { errorMessage } });
 
     const errorPill = wrapper.findComponent({ name: "Pill" });
     expect(errorPill.exists()).toBe(true);
@@ -15,7 +15,7 @@ describe("DBMetadataErrorNode", () => {
   });
 
   it("emits 'retry' event when retry button is clicked", async () => {
-    const wrapper = mount(DBMetadataErrorNode, {
+    const wrapper = mount(DBBrowserErrorNode, {
       props: { errorMessage: "Error occurred" },
     });
 

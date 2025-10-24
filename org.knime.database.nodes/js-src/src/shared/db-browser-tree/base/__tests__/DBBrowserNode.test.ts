@@ -5,26 +5,26 @@ import { formatDistanceToNow } from "date-fns";
 
 import { DataType } from "@knime/kds-components";
 
-import DBMetadataNode, {
-  type DBMetadataTreeNode,
+import DBBrowserNode, {
+  type DBBrowserBaseTreeNode,
   type DBTreeNodeOptions,
-} from "../DBMetadataNode.vue";
+} from "../DBBrowserNode.vue";
 
 // Mock date-fns
 vi.mock("date-fns", () => ({
   formatDistanceToNow: vi.fn(() => "5 minutes ago"),
 }));
 
-describe("DBMetadataNode", () => {
+describe("DBBrowserNode", () => {
   /** Mounts the component with default props that can be overridden */
   const doMount = (
     overrides: {
-      node?: Partial<DBMetadataTreeNode>;
+      node?: Partial<DBBrowserBaseTreeNode>;
       origin?: Partial<DBTreeNodeOptions>;
       timestamp?: number | null;
     } = {},
   ) => {
-    const defaultNode: DBMetadataTreeNode = {
+    const defaultNode: DBBrowserBaseTreeNode = {
       key: "test-key",
       name: "test-node",
       level: 0,
@@ -46,7 +46,7 @@ describe("DBMetadataNode", () => {
       node.origin = { ...defaultNode.origin, ...overrides.origin };
     }
 
-    return mount(DBMetadataNode, {
+    return mount(DBBrowserNode, {
       props: {
         node,
         timestamp:

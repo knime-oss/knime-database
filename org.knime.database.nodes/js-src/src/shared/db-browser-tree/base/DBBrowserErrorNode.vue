@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Pill } from "@knime/components";
-import { Button } from "@knime/kds-components";
 import CloseIcon from "@knime/styles/img/icons/circle-close.svg";
+
+import ReloadButton from "./ReloadButton.vue";
 
 const { errorMessage } = defineProps<{
   errorMessage: string;
@@ -18,12 +19,7 @@ const emit = defineEmits<{
       <CloseIcon />
       {{ errorMessage }}
     </Pill>
-    <Button
-      variant="transparent"
-      icon="reload"
-      size="small"
-      @click.stop="emit('retry')"
-    />
+    <ReloadButton @click.stop="emit('retry')" />
   </span>
 </template>
 

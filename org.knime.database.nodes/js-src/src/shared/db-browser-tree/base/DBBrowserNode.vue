@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { formatDistanceToNow } from "date-fns";
-
-import { Button, DataType } from "@knime/kds-components";
+import { DataType } from "@knime/kds-components";
 import { type BaseTreeNode, type TreeNodeOptions } from "@knime/virtual-tree";
+
+import ReloadButton from "./ReloadButton.vue";
 
 /**
  * Adds a KNIME data type to the TreeNodeOptions to be used with the DataType component
@@ -28,14 +27,6 @@ const { node, timestamp = null } = defineProps<{
 const emit = defineEmits<{
   (e: "reload"): void;
 }>();
-
-const reloadTooltip = ref<string>("");
-const updateReloadTooltip = () => {
-  // NOTE: this should never show up if timestamp is null because the button is hidden
-  reloadTooltip.value = timestamp
-    ? `Fetched ${formatDistanceToNow(new Date(timestamp), { addSuffix: true })}`
-    : "Fetch data";
-};
 </script>
 
 <template>
@@ -49,14 +40,10 @@ const updateReloadTooltip = () => {
       />
       {{ node.name }}
     </span>
-    <Button
+    <ReloadButton
       v-if="timestamp"
       class="reload-button"
-      variant="transparent"
-      icon="reload"
-      size="small"
-      :title="reloadTooltip"
-      @mouseover="updateReloadTooltip"
+      :timestamp="timestamp"
       @click.stop="emit('reload')"
     />
   </span>

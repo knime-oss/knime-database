@@ -16,6 +16,7 @@ import {
 
 import DBBrowserErrorNode from "./DBBrowserErrorNode.vue";
 import DBBrowserNode, { type DBTreeNodeOptions } from "./DBBrowserNode.vue";
+import ReloadButton from "./ReloadButton.vue";
 import type { DBBrowserTreeAPI, ErrorResult, Result, Table } from "./backend";
 import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
@@ -55,7 +56,8 @@ const emit = defineEmits<{
 
 const treeRef = ref<InstanceType<typeof Tree>>();
 
-// ================================== TIMESTAMP MANAGEMENT ==================================
+// Timestamp for the root nodes
+const rootTimestamp = ref<number | null>(null);
 
 // Store timestamps for nodes that have been loaded
 const nodeTimestamps = reactive(new Map<string, number>());
@@ -70,42 +72,6 @@ const getAndResetForceReload = () => {
   const force = forceReload.value;
   forceReload.value = false; // reset
   return force;
-};
-
-const clearNodesAndTimestamps = (node: BaseTreeNode) => {
-  // Note: we do not clear the expanded state of the node itself,
-  // only its children to not collapse the node that was just reloaded
-  node.children.forEach((child) => {
-    // Recursively clear child's children
-    clearNodesAndTimestamps(child);
-
-    // Collapse child if expanded
-    treeRef.value?.toggleExpand(child.key, false);
-  });
-
-  nodeTimestamps.delete(node.key as string);
-  treeRef.value?.clearChildren(node.key);
-};
-
-/** Trigger a forceReload of the given node */
-const reloadNode = (node: BaseTreeNode) => {
-  clearNodesAndTimestamps(node);
-  forceReload.value = true;
-  treeRef.value?.loadChildren(node.key);
-};
-
-/**
- * Retry loading the children of a node after an initial load has failed
- * and is currently showing the error node
- */
-const retryLoadChildren = (key: NodeKey | undefined) => {
-  if (typeof key === "undefined") {
-    // TODO the root is an error node - reload everything
-  } else {
-    // Clear error node and try loading children again
-    treeRef.value?.clearChildren(key);
-    treeRef.value?.loadChildren(key);
-  }
 };
 
 // ================================== DYNAMIC LOADING ==================================
@@ -143,9 +109,14 @@ const resultToChildrenAndTimestamp = <T, R>(
  * Called when a catalog node is expanded to load its schemas or initially if there
  * are no catalogs. Returns the schema nodes.
  */
-const getSchemaNodes = async (catalog: string | null) =>
+const getSchemaNodes = async (catalog: string | null, forceReload?: boolean) =>
   resultToChildrenAndTimestamp(
-    await backend.getSchemas(catalog, getAndResetForceReload()),
+    await backend.getSchemas(
+      catalog,
+      typeof forceReload === "undefined"
+        ? getAndResetForceReload()
+        : forceReload,
+    ),
     (schemas) =>
       schemas.map(
         (schema): SchemaNode => ({
@@ -267,43 +238,100 @@ const loadData: LoadDataFunc = async (node, callback) => {
 
 // ================================== INITIAL LOAD ==================================
 
-onMounted(async () => {
+const loadRootNodes = async () => {
+  // If force reload is set, use it for both catalogs and schemas
+  const forceReload = getAndResetForceReload();
+
+  // Show the loading state
+  loadingState.value = "loading";
+
+  // First check if the database supports catalogs
+  const result = await backend.getCatalogs(forceReload);
+
+  if (isError(result)) {
+    // Error fetching catalogs - show error node
+    emitError(result);
+    treeNodes.value = [createErrorNode()];
+  } else if (result.data !== null && result.data.length > 0) {
+    // Database supports catalogs - set catalogs as root level
+    supportsCatalogs.value = true;
+    treeNodes.value = result.data.map((catalog: string) => ({
+      nodeKey: catalog,
+      name: catalog,
+      hasChildren: true,
+      icon: markRaw(DBIcon),
+      customSlot: "catalog-schema-node",
+    }));
+    rootTimestamp.value = result.fetchedAt;
+  } else {
+    // Database doesn't support catalogs - set schemas as root level
+    supportsCatalogs.value = false;
+    const { children, timestamp } = await getSchemaNodes(null, forceReload);
+    treeNodes.value = children;
+    rootTimestamp.value = timestamp;
+  }
+
+  // Loading finished -> show the tree
+  loadingState.value = "loaded";
+};
+
+onMounted(() => {
   if (loadingState.value === "not loaded") {
-    loadingState.value = "loading";
-
-    try {
-      // First check if the database supports catalogs
-      const result = await backend.getCatalogs();
-
-      if (isError(result)) {
-        // Error fetching catalogs - show error node
-        emitError(result);
-        treeNodes.value = [createErrorNode()];
-      } else if (result.data !== null && result.data.length > 0) {
-        // Database supports catalogs - load catalogs as root level
-        supportsCatalogs.value = true;
-        treeNodes.value = result.data.map((catalog: string) => ({
-          nodeKey: catalog,
-          name: catalog,
-          hasChildren: true,
-          icon: markRaw(DBIcon),
-          customSlot: "catalog-schema-node",
-        }));
-      } else {
-        // Database doesn't support catalogs - load schemas as root level
-        supportsCatalogs.value = false;
-        const { children } = await getSchemaNodes(null);
-        treeNodes.value = children;
-      }
-
-      loadingState.value = "loaded";
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error("Failed to load metadata:", error);
-    }
+    loadRootNodes();
   }
   // else: already loaded or loading - do nothing
 });
+
+// ================================== RELOADING CHILDREN ==================================
+
+const clearNodesAndTimestamps = (node: BaseTreeNode) => {
+  // Note: we do not clear the expanded state of the node itself,
+  // only its children to not collapse the node that was just reloaded
+  node.children.forEach((child) => {
+    // Recursively clear child's children
+    clearNodesAndTimestamps(child);
+
+    // Collapse child if expanded
+    treeRef.value?.toggleExpand(child.key, false);
+  });
+
+  nodeTimestamps.delete(node.key as string);
+  treeRef.value?.clearChildren(node.key);
+};
+
+/** Trigger a forceReload of the given node */
+const reloadNode = (node: BaseTreeNode) => {
+  clearNodesAndTimestamps(node);
+  forceReload.value = true;
+  treeRef.value?.loadChildren(node.key);
+};
+
+/** Trigger a forceReload of the root node */
+const reloadRoot = () => {
+  // Clear timestamps
+  nodeTimestamps.clear();
+  rootTimestamp.value = null;
+
+  // Cause the next reload to use forceReload
+  forceReload.value = true;
+
+  // Reload the root nodes
+  loadRootNodes();
+};
+
+/**
+ * Retry loading the children of a node after an initial load has failed
+ * and is currently showing the error node
+ */
+const retryLoadChildren = (key: NodeKey | undefined) => {
+  if (typeof key === "undefined") {
+    loadRootNodes();
+  } else {
+    // Clear error node and try loading children again
+    treeRef.value?.clearChildren(key);
+    treeRef.value?.loadChildren(key);
+  }
+};
 
 // ============================= USER INTERACTIONS =============================
 
@@ -353,48 +381,54 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
 </script>
 
 <template>
-  <Tree
-    v-if="loadingState === 'loaded'"
-    ref="treeRef"
-    class="db-browser"
-    :source="treeNodes"
-    :load-data="loadData"
-    :selectable="false"
-  >
-    <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBBrowserNode
-        :node="treeNode"
-        :timestamp="nodeTimestamps.get(treeNode.key as string)"
-        @reload="reloadNode(treeNode)"
-      />
-    </template>
-    <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBBrowserNode
-        :node="treeNode"
-        :timestamp="nodeTimestamps.get(treeNode.key as string)"
-        class="draggable"
-        draggable="true"
-        @click.stop="onTableNodeClick(treeNode, $event)"
-        @dragstart="onNodeDragStart(treeNode, $event)"
-        @reload="reloadNode(treeNode)"
-      />
-    </template>
-    <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBBrowserNode
-        :node="treeNode"
-        class="draggable"
-        draggable="true"
-        @dblclick="onNodeDoubleClick(treeNode)"
-        @dragstart="onNodeDragStart(treeNode, $event)"
-      />
-    </template>
-    <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
-      <DBBrowserErrorNode
-        :error-message="treeNode.name"
-        @retry="retryLoadChildren(treeNode.parentKey)"
-      />
-    </template>
-  </Tree>
+  <div v-if="loadingState === 'loaded'" class="db-browser">
+    <ReloadButton
+      v-if="rootTimestamp !== null"
+      :timestamp="rootTimestamp"
+      class="reload-button"
+      @click="reloadRoot"
+    />
+    <Tree
+      ref="treeRef"
+      :source="treeNodes"
+      :load-data="loadData"
+      :selectable="false"
+    >
+      <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserNode
+          :node="treeNode"
+          :timestamp="nodeTimestamps.get(treeNode.key as string)"
+          @reload="reloadNode(treeNode)"
+        />
+      </template>
+      <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserNode
+          :node="treeNode"
+          :timestamp="nodeTimestamps.get(treeNode.key as string)"
+          class="draggable"
+          draggable="true"
+          @click.stop="onTableNodeClick(treeNode, $event)"
+          @dragstart="onNodeDragStart(treeNode, $event)"
+          @reload="reloadNode(treeNode)"
+        />
+      </template>
+      <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserNode
+          :node="treeNode"
+          class="draggable"
+          draggable="true"
+          @dblclick="onNodeDoubleClick(treeNode)"
+          @dragstart="onNodeDragStart(treeNode, $event)"
+        />
+      </template>
+      <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserErrorNode
+          :error-message="treeNode.name"
+          @retry="retryLoadChildren(treeNode.parentKey)"
+        />
+      </template>
+    </Tree>
+  </div>
   <div v-else class="loading-skeleton-container">
     <SkeletonItem height="16px" variant="rounded-sm" />
     <SkeletonItem height="16px" variant="rounded-sm" />
@@ -407,7 +441,14 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
 
 /* Full tree */
 .db-browser {
-  padding: 8px;
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+  padding: 0 8px;
+
+  .reload-button {
+    align-self: flex-end;
+  }
 }
 
 /* Tree nodes */

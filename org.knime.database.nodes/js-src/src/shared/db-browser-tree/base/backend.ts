@@ -19,6 +19,8 @@ export interface Insertable {
 export interface Column extends Insertable {
   /** The name of the column. */
   name: string;
+  /** Optional alias for the column that should be used instead of the name. */
+  alias: string | null;
   /** The type of the column. */
   type: ColumnType;
 }
@@ -65,7 +67,10 @@ export interface DBBrowserTreeAPI {
    * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @returns Promise that resolves to an array of schema names
    */
-  getSchemas(catalog: string | null, forceReload: boolean): Promise<Result<string[]>>;
+  getSchemas(
+    catalog: string | null,
+    forceReload: boolean,
+  ): Promise<Result<string[]>>;
 
   /**
    * Retrieves all tables within a specific schema.

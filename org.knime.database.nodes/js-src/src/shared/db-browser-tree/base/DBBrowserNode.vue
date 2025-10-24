@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import { DataType } from "@knime/kds-components";
 import { type BaseTreeNode, type TreeNodeOptions } from "@knime/virtual-tree";
 
@@ -13,6 +15,7 @@ export type DBTreeNodeOptions = TreeNodeOptions & {
     knimeTypeId: string;
     sqlType: string;
   };
+  alias?: string;
 };
 
 export type DBBrowserBaseTreeNode = BaseTreeNode & {
@@ -24,6 +27,10 @@ const { node, timestamp = null } = defineProps<{
   timestamp?: number | null;
 }>();
 
+const title = computed(() =>
+  node.origin.alias ? `original name: ${node.name}` : undefined,
+);
+
 const emit = defineEmits<{
   (e: "reload"): void;
 }>();
@@ -31,14 +38,14 @@ const emit = defineEmits<{
 
 <template>
   <span class="tree-node">
-    <span class="tree-node-title">
+    <span class="tree-node-title" :title="title">
       <Component :is="node.icon" v-if="node.icon" />
       <DataType
         v-if="node.origin && node.origin.dataType"
         :icon-name="node.origin.dataType.knimeTypeId"
         :icon-title="node.origin.dataType.sqlType"
       />
-      {{ node.name }}
+      {{ node.origin.alias ?? node.name }}
     </span>
     <ReloadButton
       v-if="timestamp"

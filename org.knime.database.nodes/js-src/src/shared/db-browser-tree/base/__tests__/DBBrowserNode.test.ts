@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { markRaw } from "vue";
 import { mount } from "@vue/test-utils";
-import { formatDistanceToNow } from "date-fns";
 
 import { DataType } from "@knime/kds-components";
 
@@ -112,9 +111,36 @@ describe("DBBrowserNode", () => {
 
       // Without timestamp
       const wrapperWithoutTimestamp = doMount({ timestamp: null });
-      expect(wrapperWithoutTimestamp.findComponent({ name: "Button" }).exists()).toBe(
-        false,
-      );
+      expect(
+        wrapperWithoutTimestamp.findComponent({ name: "Button" }).exists(),
+      ).toBe(false);
+    });
+
+    it("should show alias when provided", () => {
+      const wrapper = doMount({
+        node: { name: "original_column_name" },
+        origin: { alias: "alias_column_name" },
+      });
+
+      // The displayed text should be the alias
+      expect(wrapper.text()).toContain("alias_column_name");
+      expect(wrapper.text()).not.toContain("original_column_name");
+
+      // The title attribute should still show the original name
+      const titleSpan = wrapper.find(".tree-node-title");
+      expect(titleSpan.attributes("title")).toContain("original_column_name");
+    });
+
+    it("should show no title when no alias is provided", () => {
+      const wrapper = doMount({
+        node: { name: "only_column_name" },
+      });
+
+      // The displayed text should be the column name
+      expect(wrapper.text()).toContain("only_column_name");
+
+      const titleSpan = wrapper.find(".tree-node-title");
+      expect(titleSpan.attributes("title")).toBeUndefined();
     });
   });
 

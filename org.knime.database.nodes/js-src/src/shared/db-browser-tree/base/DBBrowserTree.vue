@@ -191,6 +191,7 @@ const getColumnNodes = async (
       columns.map((col) => ({
         nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
         name: col.name,
+        alias: col.alias,
         hasChildren: false,
         customSlot: "column-node",
         dataType: col.type,

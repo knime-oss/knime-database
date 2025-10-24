@@ -28,11 +28,13 @@ const DEFAULT_TABLES: Table[] = [
 const DEFAULT_COLUMNS: Column[] = [
   {
     name: "column1",
+    alias: null,
     type: { knimeTypeId: "string", sqlType: "VARCHAR" },
     insertionText: "column1",
   },
   {
     name: "column2",
+    alias: null,
     type: { knimeTypeId: "integer", sqlType: "INT" },
     insertionText: "column2",
   },

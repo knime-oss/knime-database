@@ -50,6 +50,7 @@ import static java.sql.JDBCType.TIME;
 import static java.sql.JDBCType.TIMESTAMP_WITH_TIMEZONE;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
@@ -58,7 +59,6 @@ import java.util.List;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
-import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.session.DBSessionReference;
@@ -82,9 +82,13 @@ public class SQLiteDBMetadataReader extends DefaultDBMetadataReader {
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
-            @SuppressWarnings("deprecation")
-            final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, null);
-            return Arrays.asList(new DefaultDBSchema("default", columnContainers));
+            return Arrays.asList(new DefaultDBSchema("default", (e) -> {
+                //get a fresh connection and metadata to get the latest info
+                try (Connection con = getConnectionProvider().getConnection(exec)) {
+                    final DatabaseMetaData metaData = con.getMetaData();
+                    return getTablesAndViews(e, metaData, null, null);
+                }
+            }));
         }
     }
 

@@ -53,6 +53,8 @@ import static org.hamcrest.Matchers.equalToIgnoringCase;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.Assume.assumeThat;
@@ -68,12 +70,15 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -113,6 +118,7 @@ import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DBTestHelper;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -223,6 +229,87 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                 throw new IllegalStateException("No default databases defined for " + getType());
             }
             assertTrue(catalogsNames.containsAll(expectedNames));
+        }
+    }
+
+    @Test
+    public void canFetchChildrenOfDatabaseCatalogs() throws Exception {
+        // given
+        final Map<String, Serializable> attributeValues = DBSessionTestHelper.createAttributeValues();
+        try (CloseableDBSession session =
+                DBSessionTestHelper.createDBSession(getDatabase(), attributeValues, EXECUTION_MONITOR)) {
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            //As of version 4.4, only MS SQL Server and Snowflake support multi dbs
+            assumeTrue(metadataReader.supportsCatalogs());
+
+            // then
+
+            //enforce refresh
+            metadataReader.refreshMetadata(EXECUTION_MONITOR);
+            //loop through catalogs and check fetch time
+            final List<DBCatalog> catalogs = metadataReader.getDBCatalogs(EXECUTION_MONITOR);
+            assertThat(catalogs.size(), Matchers.greaterThan(1));
+            for (DBCatalog catalog : catalogs) {
+                checkInitialTimestamp(catalog.getFetchTime());
+                assertFalse(catalog.childrenFetchedAlready());
+                //enforce refresh
+                catalog.fetchChildren(EXECUTION_MONITOR);
+                checkFetchTimeRefreshed(catalog.getFetchTime());
+                assertTrue(catalog.childrenFetchedAlready());
+            }
+        }
+    }
+
+
+    @Test
+    public void canFetchChildrenOfSchemasEtc() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            //initial preparation
+            createTable(session, "user0");
+            if (!MSAccess.DB_TYPE.equals(getType())) {
+                //As of version 4.0.4, UCanAccess does not support views
+                createView(session, "user_view1", createTable(session, "user1"));
+            }
+            final DataTypeMappingConfiguration<SQLType> typeMapping = createExternalToKnimeMapping();
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            // when
+            Optional<DBMetadata> optionalMetadata = metadataReader.getMetadata();
+            metadataReader.refreshMetadata(EXECUTION_MONITOR);
+            optionalMetadata = metadataReader.getMetadata();
+            assertTrue(optionalMetadata.isPresent());
+            final DBMetadata metadata = optionalMetadata.get();
+            checkFetchTimeRefreshed(metadata.getTimestamp().toInstant());
+
+            final Iterable<DBSchema> schemas = metadata.getSchemas();
+            for (DBSchema schema : schemas) {
+                checkInitialTimestamp(schema.getFetchTime());
+                assertFalse(schema.childrenFetchedAlready());
+                //enforce refresh
+                schema.fetchChildren(EXECUTION_MONITOR);
+                checkFetchTimeRefreshed(schema.getFetchTime());
+                assertTrue(schema.childrenFetchedAlready());
+                final Iterable<DBTable> tables = schema.getTables();
+                for (DBTable table : tables) {
+                    checkInitialTimestamp(table.getFetchTime());
+                    assertFalse(table.childrenFetchedAlready());
+                    //enforce refresh
+                    table.fetchColumns(EXECUTION_MONITOR, typeMapping);
+                    checkFetchTimeRefreshed(table.getFetchTime());
+                    assertTrue(table.childrenFetchedAlready());
+                }
+                final Iterable<DBView> views = schema.getViews();
+                for (DBView view : views) {
+                    checkInitialTimestamp(view.getFetchTime());
+                    assertFalse(view.childrenFetchedAlready());
+                    //enforce refresh
+                    view.fetchColumns(EXECUTION_MONITOR, typeMapping);
+                    checkFetchTimeRefreshed(view.getFetchTime());
+                    assertTrue(view.childrenFetchedAlready());
+                }
+            }
         }
     }
 
@@ -446,6 +533,15 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             assertThat(specialColumn.getColumnTypeName(), is(equalTo(fakeColumnTypeName)));
             assertThat(specialColumn.getColumnType(), is(equalTo(DBMetadataReader.FALLBACK_SQL_TYPE)));
         }
+    }
+
+    private static void checkFetchTimeRefreshed(final Instant fetchTime) {
+        // check that the fetch time is recent (within the last 10 seconds)
+        assertTrue(Duration.between(fetchTime, Instant.now()).toSeconds() < 10);
+    }
+
+    private static void checkInitialTimestamp(final Instant fetchTime) {
+        assertEquals(Instant.ofEpochMilli(0), fetchTime);
     }
 
     private String expectedSchemaName() {

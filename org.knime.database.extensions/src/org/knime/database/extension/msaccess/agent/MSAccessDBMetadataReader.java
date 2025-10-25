@@ -47,6 +47,7 @@
 package org.knime.database.extension.msaccess.agent;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -87,11 +88,13 @@ public class MSAccessDBMetadataReader extends DefaultDBMetadataReader {
 
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
-        DefaultDBSchema sc = null;
-        try (Connection con = getConnectionProvider().getConnection(exec)) {
-            final List<DBColumnContainer> tablesAndViews = getTablesAndViews(exec, con, null, SCHEMA);
-            sc = new DefaultDBSchema(SCHEMA, tablesAndViews);
-        }
+        final DefaultDBSchema sc = new DefaultDBSchema(SCHEMA, (e) -> {
+            try (Connection connection = getConnectionProvider().getConnection(exec)) {
+                //we need to fetch the meta data again to get the latest info
+                final DatabaseMetaData metaData = connection.getMetaData();
+                return getTablesAndViews(e, metaData, null, SCHEMA);
+            }
+        });
         return Collections.singletonList(sc);
     }
 

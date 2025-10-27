@@ -56,7 +56,6 @@ import java.util.List;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
-import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.session.DBSessionReference;
@@ -79,18 +78,27 @@ public class MySQLDBMetadataReader extends DefaultDBMetadataReader {
 
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+        List<String> schemaNames = new ArrayList<String>();
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             final DatabaseMetaData dbMetaData = connection.getMetaData();
-            final List<DBSchema> schemas = new ArrayList<>();
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                 while (rsCatalogs.next()) {
-                    final String catalog = rsCatalogs.getString("TABLE_CAT");
-                    final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, dbMetaData, catalog, null);
-                    schemas.add(new DefaultDBSchema(catalog, columnContainers));
+                    final String schema = rsCatalogs.getString("TABLE_CAT");
+                    schemaNames.add(schema);
                 }
             }
-            return schemas;
         }
+        final List<DBSchema> schemas = new ArrayList<>();
+        for (String schemaName : schemaNames) {
+            schemas.add(new DefaultDBSchema(schemaName, (e) -> {
+                try (Connection connection = getConnectionProvider().getConnection(exec)) {
+                    //we need to fetch the meta data again to get the latest info
+                    final DatabaseMetaData metaData = connection.getMetaData();
+                    return getTablesAndViews(e, metaData, schemaName, null);
+                }
+            }));
+        }
+        return schemas;
     }
 
 }

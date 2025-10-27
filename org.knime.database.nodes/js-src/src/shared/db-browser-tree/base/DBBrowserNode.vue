@@ -76,11 +76,9 @@ const emit = defineEmits<{
     align-items: center;
     width: 100%;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 
     & svg {
+      flex-shrink: 0;
       stroke: var(--knime-masala);
 
       @mixin svg-icon-size 16;

@@ -70,7 +70,6 @@ import java.util.Set;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
-import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.session.DBSessionReference;
@@ -96,21 +95,29 @@ public class OracleDBMetadataReader extends DefaultDBMetadataReader {
 
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+        List<String> schemaNames = new ArrayList<String>();
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             final DatabaseMetaData dbMetaData = connection.getMetaData();
-            final List<DBSchema> schemas = new ArrayList<>();
             try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
                 while (rsSchemas.next()) {
                     final String schema = rsSchemas.getString("TABLE_SCHEM");
                     if (!IGNORED_ORACLE_SCHEMAS.contains(schema)) {
-                        final List<DBColumnContainer> columnContainers =
-                                getTablesAndViews(exec, dbMetaData, null, schema);
-                        schemas.add(new DefaultDBSchema(schema, columnContainers));
+                        schemaNames.add(schema);
                     }
                 }
             }
-            return schemas;
         }
+        final List<DBSchema> schemas = new ArrayList<>();
+        for (String schemaName : schemaNames) {
+            schemas.add(new DefaultDBSchema(schemaName, (e) -> {
+                try (Connection connection = getConnectionProvider().getConnection(exec)) {
+                    //we need to fetch the meta data again to get the latest info
+                    final DatabaseMetaData metaData = connection.getMetaData();
+                    return getTablesAndViews(e, metaData, null, schemaName);
+                }
+            }));
+        }
+        return schemas;
     }
 
     @Override

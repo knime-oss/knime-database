@@ -47,6 +47,7 @@ package org.knime.database.extension.mssql.agent;
 
 import static java.sql.JDBCType.TIMESTAMP_WITH_TIMEZONE;
 
+import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -58,7 +59,6 @@ import java.util.List;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
-import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.session.DBSession;
@@ -115,9 +115,13 @@ public class MSSQLServerDBMetadataReader extends DefaultDBMetadataReader {
 
             final List<DBSchema> schemas = new ArrayList<>(schemaNames.size());
             for (String schemaName : schemaNames) {
-                final List<DBColumnContainer> columnContainers =
-                        getTablesAndViews(exec, dbMetaData, catalog, schemaName);
-                schemas.add(new DefaultDBSchema(schemaName, columnContainers));
+                schemas.add(new DefaultDBSchema(schemaName, (e) -> {
+                    try (Connection connection = getConnectionProvider().getConnection(exec)) {
+                        //we need to fetch the meta data again to get the latest info
+                        final DatabaseMetaData metaData = connection.getMetaData();
+                        return getTablesAndViews(e, metaData, catalog, schemaName);
+                    }
+                }));
             }
             return schemas;
         }

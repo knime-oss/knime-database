@@ -99,5 +99,6 @@ export const INITIAL_DATA = {
     isKaiEnabled: true,
   },
   inputConnectionInfo: DEFAULT_PORT_INFORMATION,
+  // Toggle this value to mock session active/inactive states
   isSessionActive: true,
 } satisfies DBInitialData;

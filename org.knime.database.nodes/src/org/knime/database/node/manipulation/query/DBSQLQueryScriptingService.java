@@ -169,18 +169,16 @@ final class DBSQLQueryScriptingService extends ScriptingService {
         }
 
         /**
-         * Executes the preview query with proper cancellation support.
+         * Runs the preview query and updates the status. This method handles all execution logic including setup and
+         * cleanup of the execution monitor.
          *
          * @param configuredQuery the query to execute
-         * @param execMonitor the execution monitor for progress tracking and cancellation
-         * @return the preview table result
-         * @throws CanceledExecutionException if execution was canceled
-         * @throws InvalidSettingsException if settings are invalid
-         * @throws SQLException if a database error occurs
-         * @throws IOException if an I/O error occurs
          */
-        private DBPreviewTable executePreviewQuery(final String configuredQuery, final ExecutionMonitor execMonitor)
-            throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
+        private void runPreviewAndUpdateStatus(final String configuredQuery) {
+            final var execMonitor = new ExecutionMonitor();
+
+            // Register this execution monitor for cancellation support
+            m_currentExecutionMonitor.set(execMonitor);
 
             var dbPort = getDBPortObject();
             var session = dbPort.getDBSession();
@@ -194,45 +192,34 @@ final class DBSQLQueryScriptingService extends ScriptingService {
             var fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
             var externalToKnime = getExternalToKnimeMapping(dbPort);
             var reader = session.getAgent(DBReader.class);
-            return reader.read(execMonitor, fsf, DBPreviewTable::reader, limitQuery, externalToKnime);
-        }
-
-        /**
-         * Runs the preview query and updates the status. This method handles all execution logic including proper setup
-         * and cleanup of the execution monitor for thread-safe cancellation.
-         *
-         * @param configuredQuery the query to execute
-         */
-        private void runPreviewAndUpdateStatus(final String configuredQuery) {
-            final var execMonitor = new ExecutionMonitor();
-
-            // Register this execution monitor for cancellation support
-            m_currentExecutionMonitor.set(execMonitor);
-
             try {
-                var resultTable = executePreviewQuery(configuredQuery, execMonitor);
+                var resultTable = reader.read(execMonitor, fsf, DBPreviewTable::reader, limitQuery, externalToKnime);
 
                 // Update the preview table with results
                 m_tablePreview.updateTable(resultTable);
                 updateOutputTable("Preview limited to " + PREVIEW_ROWS_LIMIT + " rows");
+
                 updatePreviewStatus(PreviewResult.okay());
 
             } catch (CanceledExecutionException e) {
                 // User canceled the execution - this is expected behavior, not an error
                 LOGGER.debug("Preview query execution was canceled by user");
+                // Clear the preview table to avoid showing stale data
+                m_tablePreview.updateTable(null);
                 updatePreviewStatus(PreviewResult.okay());
             } catch (InvalidSettingsException e) {
                 LOGGER.debug("Preview query failed due to invalid type mapping configuration", e);
-                updatePreviewStatus(PreviewResult.error("The type mapping configuration is invalid."));
+                updatePreviewStatus(
+                    PreviewResult.error("The type mapping configuration is invalid.", limitQuery.getQuery()));
             } catch (SQLException e) {
                 LOGGER.debug("Preview query failed with SQL error: " + e.getMessage(), e);
-                updatePreviewStatus(PreviewResult.error("SQL error: " + e.getMessage()));
+                updatePreviewStatus(PreviewResult.error("SQL error: " + e.getMessage(), limitQuery.getQuery()));
             } catch (IOException e) {
                 LOGGER.debug("Preview query failed with I/O error: " + e.getMessage(), e);
                 updatePreviewStatus(PreviewResult.error("I/O error: " + e.getMessage()));
             } catch (Exception e) {
                 LOGGER.error("Unexpected error during preview query execution", e);
-                updatePreviewStatus(PreviewResult.error("Unexpected error: " + e.getMessage()));
+                updatePreviewStatus(PreviewResult.error("Unexpected error: " + e.getMessage(), limitQuery.getQuery()));
             } finally {
                 // Always clear the execution monitor when done to prevent memory leaks
                 // and indicate that no execution is currently running
@@ -264,18 +251,23 @@ final class DBSQLQueryScriptingService extends ScriptingService {
             if (currentMonitor != null) {
                 LOGGER.debug("Canceling running preview query execution");
                 currentMonitor.getProgressMonitor().setExecuteCanceled();
+                updatePreviewStatus(PreviewResult.okay());
             } else {
                 LOGGER.debug("No preview query execution is currently running");
             }
         }
 
-        private record PreviewResult(String state, String error) {
+        private record PreviewResult(String state, String error, String limitQuery) {
             public static PreviewResult okay() {
-                return new PreviewResult("okay", null);
+                return new PreviewResult("okay", null, null);
             }
 
             public static PreviewResult error(final String errorMessage) {
-                return new PreviewResult("error", errorMessage);
+                return error(errorMessage, null);
+            }
+
+            public static PreviewResult error(final String errorMessage, final String limitQuery) {
+                return new PreviewResult("error", errorMessage, limitQuery);
             }
         }
 

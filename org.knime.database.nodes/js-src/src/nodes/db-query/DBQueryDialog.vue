@@ -1,3 +1,15 @@
+<script lang="ts">
+/**
+ * DBQueryDialog - Main dialog component for the DB Query node
+ *
+ * Provides a SQL scripting editor with:
+ * - SQL code editor with syntax highlighting
+ * - Output preview pane for viewing query results
+ * - Evaluate button for executing queries
+ */
+export default {};
+</script>
+
 <script setup lang="ts">
 import { ScriptingEditor } from "@knime/scripting-editor";
 

@@ -99,4 +99,5 @@ export const INITIAL_DATA = {
     isKaiEnabled: true,
   },
   inputConnectionInfo: DEFAULT_PORT_INFORMATION,
+  isSessionActive: true,
 } satisfies DBInitialData;

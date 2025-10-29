@@ -60,6 +60,7 @@ import org.knime.core.webui.node.dialog.NodeSettingsService;
 import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.page.Page;
 import org.knime.database.node.webui.sql.SQLEditorInputOutputItemUtils;
+import org.knime.database.port.DBPortObject;
 import org.knime.scripting.editor.GenericInitialDataBuilder;
 import org.knime.scripting.editor.OutputTablePreviewUtils;
 import org.knime.scripting.editor.ScriptingNodeSettingsService;
@@ -114,7 +115,12 @@ public class DBSQLQueryWebUINodeDialog implements NodeDialog {
                 return SQLEditorInputOutputItemUtils.createFlowVarInputModel(flowVariables);
             }) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
-            .addDataSupplier("nodeId", () -> "db-query");
+            .addDataSupplier("nodeId", () -> "db-query") //
+            .addDataSupplier("isSessionActive", () -> {
+                var inputSpecs = workflowControl.getInputSpec()[0];
+                // Note: The specs of the DB ports implement the DBPortObject which provides the session check
+                return inputSpecs != null && inputSpecs instanceof DBPortObject dbSpec && dbSpec.isSessionExists();
+            });
 
         return new ScriptingNodeSettingsService(DBSQLQuerySettings::new, initialData);
     }

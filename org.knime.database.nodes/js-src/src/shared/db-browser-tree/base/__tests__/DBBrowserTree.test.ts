@@ -405,7 +405,7 @@ describe("DBBrowserTree", () => {
   });
 
   describe("empty data scenarios", () => {
-    it("should handle empty schemas gracefully", async () => {
+    it("should show empty label there are no schemas", async () => {
       const backend = setupBackend({
         catalogs: null,
         schemas: [],
@@ -413,14 +413,19 @@ describe("DBBrowserTree", () => {
 
       await doMount(backend);
 
-      // Should load successfully with empty tree
+      // Should load successfully and show empty placeholder node
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
       expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
       expect(supportsCatalogs.value).toBe(false);
-      expect(treeNodes.value).toEqual([]);
+
+      expect(treeNodes.value.length).toBe(1);
+      expect(treeNodes.value[0]).toMatchObject({
+        name: "No schemas",
+        customSlot: "empty-node",
+      });
     });
 
-    it("should handle empty tables gracefully", async () => {
+    it("should show empty label if there are no tables", async () => {
       const backend = setupBackend({
         catalogs: null,
         tables: [],
@@ -436,10 +441,15 @@ describe("DBBrowserTree", () => {
 
       // Should return empty array, no folders created
       expect(backend.getTables).toHaveBeenCalledWith(null, "schema1", false);
-      expect(callback.mock.calls[0][0]).toEqual([]);
+      const returnedNodes = callback.mock.calls[0][0] as TreeNodeOptions[];
+      expect(returnedNodes.length).toBe(1);
+      expect(returnedNodes[0]).toMatchObject({
+        name: "No tables or views",
+        customSlot: "empty-node",
+      });
     });
 
-    it("should handle empty columns gracefully", async () => {
+    it("should show empty label if there are no columns", async () => {
       const backend = setupBackend({
         catalogs: null,
         columns: [],
@@ -471,7 +481,13 @@ describe("DBBrowserTree", () => {
         "table1",
         false,
       );
-      expect(columnCallback.mock.calls[0][0]).toEqual([]);
+      const returnedNodes = columnCallback.mock
+        .calls[0][0] as TreeNodeOptions[];
+      expect(returnedNodes.length).toBe(1);
+      expect(returnedNodes[0]).toMatchObject({
+        name: "No columns",
+        customSlot: "empty-node",
+      });
     });
 
     it("should handle empty catalog list by falling back to schemas", async () => {

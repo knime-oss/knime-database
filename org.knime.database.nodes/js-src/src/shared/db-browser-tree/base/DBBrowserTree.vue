@@ -14,6 +14,7 @@ import {
   Tree,
 } from "@knime/virtual-tree";
 
+import DBBrowserEmptyNode from "./DBBrowserEmptyNode.vue";
 import DBBrowserErrorNode from "./DBBrowserErrorNode.vue";
 import DBBrowserNode, { type DBTreeNodeOptions } from "./DBBrowserNode.vue";
 import ReloadButton from "./ReloadButton.vue";
@@ -94,15 +95,37 @@ const emitError = (errorResult: ErrorResult) =>
     errorDetail: errorResult.errorDetail,
   });
 
+let nextEmptyKey = 0;
+const createEmptyNode = (label: string): DBTreeNodeOptions => ({
+  nodeKey: `empty_${nextEmptyKey++}`,
+  name: label,
+  hasChildren: false,
+  customSlot: "empty-node",
+});
+
+/**
+ * Helper to transform results into tree node children and timestamps.
+ * Handles backend errors by showing an error node and emitting the error event.
+ * If there are no children, shows an empty node with the given label.
+ */
 const resultToChildrenAndTimestamp = <T, R>(
   result: Result<T>,
   dataToNodes: (data: T) => R[],
+  emptyLabel: string,
 ) => {
   if (isError(result)) {
     emitError(result);
     return { children: [createErrorNode()], timestamp: null };
   }
-  return { children: dataToNodes(result.data), timestamp: result.fetchedAt };
+  const children = dataToNodes(result.data);
+  if (children.length === 0) {
+    // No children -> show empty node
+    return {
+      children: [createEmptyNode(emptyLabel)],
+      timestamp: result.fetchedAt,
+    };
+  }
+  return { children, timestamp: result.fetchedAt };
 };
 
 /**
@@ -128,6 +151,7 @@ const getSchemaNodes = async (catalog: string | null, forceReload?: boolean) =>
           customSlot: "catalog-schema-node",
         }),
       ),
+    "No schemas",
   );
 
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
@@ -177,6 +201,7 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
         ...(views.length > 0 ? [viewsNode] : []),
       ];
     },
+    "No tables or views",
   );
 
 /** Called when a table node is expanded to load its columns. Returns the column nodes. */
@@ -197,6 +222,7 @@ const getColumnNodes = async (
         dataType: col.type,
         insertionText: col.insertionText,
       })),
+    "No columns",
   );
 
 /**
@@ -427,6 +453,9 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
           :error-message="treeNode.name"
           @retry="retryLoadChildren(treeNode.parentKey)"
         />
+      </template>
+      <template #empty-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserEmptyNode :label="treeNode.name" />
       </template>
     </Tree>
   </div>

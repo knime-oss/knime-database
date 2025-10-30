@@ -216,7 +216,9 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
                         new ShorthandCompletion(completionProvider, catalogName, replacement, null);
                     completion.setIcon(CompletionType.CATALOG.getIcon());
                     completions.add(completion);
-                    addSchema(completionProvider, completionsMap, completions, catalog.getSchemas());
+                    if (catalog.childrenFetchedAlready()) {
+                        addSchema(completionProvider, completionsMap, completions, catalog.getSchemas());
+                    }
                 }
             } else {
                 addSchema(completionProvider, completionsMap, completions, metadata.getSchemas());
@@ -230,6 +232,9 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     private void addSchema(final CompletionProvider completionProvider,
         final Map<CompletionType, Set<Completion>> completionsMap, final Set<Completion> completions,
         final Iterable<DBSchema> schemas) {
+        if (schemas == null) {
+            return;
+        }
         for (DBSchema schema : schemas) {
             final String schemaName = schema.getName();
 
@@ -239,26 +244,37 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
             completion.setIcon(CompletionType.SCHEMA.getIcon());
             completions.add(completion);
 
-            addTables(completionsMap, completionProvider, schemaName, schema.getTables());
-            addViews(completionsMap, completionProvider, schemaName, schema.getViews());
+            if (schema.childrenFetchedAlready()) {
+                addTables(completionsMap, completionProvider, schemaName, schema.getTables());
+                addViews(completionsMap, completionProvider, schemaName, schema.getViews());
+            }
         }
     }
 
     private void addTables(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final String schemaName, final Iterable<DBTable> tables) {
+        if (tables == null) {
+            return;
+        }
         addObjects(completionsMap, completionProvider, schemaName, tables, CompletionType.TABLE);
     }
 
     private void addViews(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final String schemaName, final Iterable<DBView> views) {
+        if (views == null) {
+            return;
+        }
         addObjects(completionsMap, completionProvider, schemaName, views, CompletionType.VIEW);
     }
 
     private void addObjects(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final String schemaName,
         final Iterable<? extends DBColumnContainer> objects, final CompletionType type) {
-        final Set<Completion> completions = completionsMap.computeIfAbsent(type, k -> new HashSet<>());
+        if (objects == null) {
+            return;
+        }
 
+        final Set<Completion> completions = completionsMap.computeIfAbsent(type, k -> new HashSet<>());
         for (DBColumnContainer object : objects) {
             final String objectName = object.getName();
             final String replacement = m_dialect.createFullName(object);
@@ -266,23 +282,25 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
                 new ShorthandCompletion(completionProvider, objectName, replacement, "( " + schemaName + " )");
             completion.setIcon(type.getIcon());
             completions.add(completion);
-
-            addColumns(completionsMap, completionProvider, object.getStoredColumns(), objectName);
+            if (object.childrenFetchedAlready()) {
+                addColumns(completionsMap, completionProvider, object.getStoredColumns(), objectName);
+            }
         }
     }
 
     private void addColumns(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final Iterable<DBColumn> columns, final String parentName) {
+        if (columns == null) {
+            return;
+        }
         final Set<Completion> completions =
             completionsMap.computeIfAbsent(CompletionType.MDB_COLUMN, k -> new HashSet<>());
-        if (columns != null) {
-            for (DBColumn column : columns) {
-                final String replacement = m_dialect.delimit(column.getName());
-                final ShorthandCompletion completion = new ShorthandCompletion(completionProvider, column.getName(),
-                    replacement, "( " + parentName + " )");
-                completion.setIcon(CompletionType.MDB_COLUMN.getIcon());
-                completions.add(completion);
-            }
+        for (DBColumn column : columns) {
+            final String replacement = m_dialect.delimit(column.getName());
+            final ShorthandCompletion completion = new ShorthandCompletion(completionProvider, column.getName(),
+                replacement, "( " + parentName + " )");
+            completion.setIcon(CompletionType.MDB_COLUMN.getIcon());
+            completions.add(completion);
         }
     }
 

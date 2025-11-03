@@ -187,13 +187,18 @@
       </node>
       <node
             category-path="/db/query"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.manipulation.binning.auto.DBBinnerAutoNodeFactory">
       </node>
       <node
             category-path="/db/query"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.manipulation.binning.numeric.DBBinnerNumericNodeFactory">
+      </node>
+      <node
+            category-path="/db/query"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.binner.DBBinnerNodeFactory">
       </node>
       <node
             category-path="/db/query"

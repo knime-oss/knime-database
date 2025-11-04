@@ -62,6 +62,21 @@ import org.knime.database.model.DBSchema;
 public class DefaultDBSchema implements DBSchema {
 
     /**
+     * @since 5.9
+     */
+    @FunctionalInterface
+    public interface ContainerProvider {
+        /**
+         * @param exec {@link ExecutionMonitor}
+         * @return an {@link Iterable} of {@link DBSchema} objects
+         * @throws CanceledExecutionException if the execution was canceled by the user
+         * @throws SQLException if a database throws exception
+         */
+        Iterable<DBColumnContainer> getContainer(ExecutionMonitor exec)
+                throws CanceledExecutionException, SQLException;
+    }
+
+    /**
      * Unknown schema name used in {@link #DefaultDBSchema(Collection)} constructor.
      * @since 4.4
      */

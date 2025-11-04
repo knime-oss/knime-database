@@ -61,20 +61,6 @@ import org.knime.core.node.ExecutionMonitor;
 public interface DBSchema extends DBObject, LazyLoading {
 
     /**
-     * @since 5.9
-     */
-    @FunctionalInterface
-    public interface ContainerProvider {
-        /**
-         * @param exec {@link ExecutionMonitor}
-         * @return an {@link Iterable} of {@link DBSchema} objects
-         * @throws CanceledExecutionException if the execution was canceled by the user
-         * @throws SQLException if a database throws exception
-         */
-        Iterable<DBColumnContainer> getContainer(ExecutionMonitor exec)
-                throws CanceledExecutionException, SQLException;
-    }
-    /**
      * Get all column containers (Table, View, etc) ordered by catalog name, schema name, type and item name.
      *
      * @return an ordered Iterable of DBColumnContainer

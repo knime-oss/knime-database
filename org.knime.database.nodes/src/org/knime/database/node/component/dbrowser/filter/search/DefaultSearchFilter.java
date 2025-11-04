@@ -78,37 +78,36 @@ public class DefaultSearchFilter implements SearchFilter {
             return filterDBColumnContainer((DBColumnContainer)object);
         }
         if (object instanceof DBSchema) {
-            return filterDBSchema((DBSchema) object);
+            return filterDBSchema((DBSchema)object);
         }
         return true;
     }
 
     private boolean filterDBColumnContainer(final DBColumnContainer container) {
-        if (!m_regex.matcher(container.getName()).matches()
-            && !m_regex.matcher(container.getSchemaName()).matches()) {
-            return false;
-        }
-        return true;
+        return m_regex.matcher(container.getName()).matches() // the container name matches
+            || m_regex.matcher(container.getSchemaName()).matches(); // or the schema name matches
     }
 
     private boolean filterDBSchema(final DBSchema schema) {
-        if (!schema.childrenFetchedAlready()) {
-            return false;
-        }
-        final Iterator<DBColumnContainer> iterator = schema.getColumnContainers().iterator();
-        if (!m_regex.matcher(schema.getName()).matches()) {
-            if (!iterator.hasNext()) {
+        if (m_regex.matcher(schema.getName()).matches()) {
+            // The schema name matches, so we show it
+            return true;
+        } else {
+            // Check if the schema has children that match
+            if (!schema.childrenFetchedAlready()) {
                 return false;
             }
-            boolean nothingMatches = true;
+            final Iterator<DBColumnContainer> iterator = schema.getColumnContainers().iterator();
             while (iterator.hasNext()) {
-                if (m_regex.matcher(iterator.next().getName()).matches()) {
-                    nothingMatches &= false;
+                var name = iterator.next().getName();
+                if (m_regex.matcher(name).matches()) {
+                    // At least one child matches, so we show the schema
+                    return true;
                 }
             }
-            return !nothingMatches;
+            // No child matches
+            return false;
         }
-        return true;
     }
 
 }

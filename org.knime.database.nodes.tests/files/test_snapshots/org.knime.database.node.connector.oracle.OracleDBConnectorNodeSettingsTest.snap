@@ -893,7 +893,10 @@
       "value" : {
         "data" : null,
         "schema" : "{\"properties\":{\"knime-db-connection-metadata-query-flatten\":{\"type\":\"boolean\",\"title\":\"Flatten sub-queries where possible\",\"description\":\"Enables or disables sub-query flattening where possible.\"},\"knime-db-connection-metadata-table-types\":{\"type\":\"string\",\"title\":\"List of table types to show in metadata browser\",\"description\":\"Comma separated list of table types to show in metadata browser.\"},\"knime-db-agent-writer-fail_on_missing_in_where_clause\":{\"type\":\"boolean\",\"title\":\"Fail if WHERE clause contains any missing value\",\"description\":\"Check every value of a WHERE clause (e.g., update, delete or merge) and fail if one is missing.\"}}}",
-        "uiSchema" : "{\"type\":\"VerticalLayout\",\"elements\":[{\"type\":\"Section\",\"label\":\"Metadata\",\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-connection-metadata-query-flatten\",\"options\":{\"format\":\"checkbox\"}},{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-connection-metadata-table-types\"}]},{\"type\":\"Section\",\"label\":\"Other\",\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-agent-writer-fail_on_missing_in_where_clause\",\"options\":{\"format\":\"checkbox\"}}]}]}"
+        "uiSchema" : "{\"type\":\"VerticalLayout\",\"elements\":[{\"type\":\"Section\",\"label\":\"Metadata\",\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-connection-metadata-query-flatten\",\"options\":{\"format\":\"checkbox\"}},{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-connection-metadata-table-types\"}]},{\"type\":\"Section\",\"label\":\"Other\",\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-agent-writer-fail_on_missing_in_where_clause\",\"options\":{\"format\":\"checkbox\"}}]}]}",
+        "persist" : null,
+        "updates" : null,
+        "settingsId" : null
       }
     } ]
   }, {

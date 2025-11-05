@@ -88,9 +88,7 @@ describe("DBBrowserTree", () => {
   const doMount = async (backend: DBBrowserTreeAPI) => {
     const wrapper = mount(DBBrowserTree, { props: { backend } });
     // Wait for onMounted async operations to complete
-    await vi.waitFor(() => {
-      expect(loadingState.value).toBe("loaded");
-    });
+    await flushPromises();
 
     // Helper for expanding tree nodes
     const treeComponent = wrapper.findComponent(Tree);

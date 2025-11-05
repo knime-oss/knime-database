@@ -114,7 +114,7 @@ public class AdditionalSQLStatementPanel2 extends JPanel {
     /**
      * Clears button listener.
      */
-    private class ClearButtonListener implements ActionListener {
+    private final class ClearButtonListener implements ActionListener {
 
         @Override
         public void actionPerformed(final ActionEvent e) {

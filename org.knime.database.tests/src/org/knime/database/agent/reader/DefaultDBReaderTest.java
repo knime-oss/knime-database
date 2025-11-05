@@ -587,7 +587,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private static class SQLRootExceptionMatcher extends TypeSafeMatcher<Exception> {
+    private static final class SQLRootExceptionMatcher extends TypeSafeMatcher<Exception> {
 
         @Override
         public void describeTo(final Description desc) {

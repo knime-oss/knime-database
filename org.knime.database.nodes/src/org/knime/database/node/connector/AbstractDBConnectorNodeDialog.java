@@ -100,7 +100,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  */
 public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings> extends NodeDialogPane {
 
-    private class NodeDialogVariableContext implements VariableContext {
+    private final class NodeDialogVariableContext implements VariableContext {
 
         @Override
         public ICredentials getCredentials(final String id) {

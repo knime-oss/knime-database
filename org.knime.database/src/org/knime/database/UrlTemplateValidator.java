@@ -60,7 +60,7 @@ public interface UrlTemplateValidator {
      *
      * @author Noemi Balassa
      */
-    public interface UrlTemplateExample {
+    interface UrlTemplateExample {
         /**
          * Gets the non-blank URL template of this example.
          *

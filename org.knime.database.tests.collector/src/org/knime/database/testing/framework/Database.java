@@ -181,7 +181,7 @@ public interface Database<V extends DBValidator> {
      *
      * @author Viktor Buria
      */
-    class ID {
+    final class ID {
 
         private final DBType m_type;
 

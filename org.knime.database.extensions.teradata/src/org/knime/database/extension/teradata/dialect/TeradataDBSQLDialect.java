@@ -294,9 +294,8 @@ public class TeradataDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLCommand[]{
-            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (\n" + sql.getQuery()
-            + ") WITH DATA")};
+        return new SQLCommand[]{new SQLCommand(
+            "CREATE TABLE " + createFullName(schemaObject) + " AS (\n" + sql.getQuery() + ") WITH DATA")};
     }
 
     @Override

@@ -115,7 +115,7 @@ import org.knime.database.ui.generalhelper.DriverClassFinder;
  */
 public class DriverEditorDialog extends TrayDialog {
 
-    private class DatabaseTypeModifyListener implements ModifyListener {
+    private final class DatabaseTypeModifyListener implements ModifyListener {
         private DBType m_lastDbType;
 
         @Override

@@ -108,6 +108,7 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
 
     interface HostRef extends Modification.Reference {
 
+        /** Description for the host setting in server settings dialog. */
         String HOST_DESCRIPTION = """
                 The hostname (or IP address) of %s server. The corresponding driver URL template variable is \
                 <tt>host</tt>.
@@ -122,6 +123,7 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
 
     interface PortRef extends Modification.Reference {
 
+        /** Description for the port setting in server settings dialog. */
         String PORT_DESCRIPTION = """
                 The port on which the %s server is listening. The default port is %d. The corresponding \
                 driver URL template variable is <tt>port</tt>.

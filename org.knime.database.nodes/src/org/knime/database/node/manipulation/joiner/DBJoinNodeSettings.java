@@ -414,7 +414,7 @@ public class DBJoinNodeSettings implements NodeParameters {
         }
     }
 
-    private static class MatchingCriteriaMigration implements NodeParametersMigration<MatchingCriterion[]> {
+    private static final class MatchingCriteriaMigration implements NodeParametersMigration<MatchingCriterion[]> {
         private static final String LEFT_KEY = "leftJoinOnColumns";
 
         private static final String RIGHT_KEY = "rightJoinOnColumns";

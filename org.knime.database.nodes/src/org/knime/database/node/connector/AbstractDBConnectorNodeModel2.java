@@ -123,7 +123,7 @@ import org.knime.node.parameters.NodeParameters;
 @SuppressWarnings("restriction")
 public abstract class AbstractDBConnectorNodeModel2<S extends NodeParameters> extends WebUINodeModel<S> {
 
-    private class NodeModelVariableContext implements VariableContext {
+    private final class NodeModelVariableContext implements VariableContext {
 
         @Override
         public ICredentials getCredentials(final String id) {

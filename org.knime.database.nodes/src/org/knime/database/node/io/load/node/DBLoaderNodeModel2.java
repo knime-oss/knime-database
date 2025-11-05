@@ -103,12 +103,10 @@ import org.knime.filehandling.core.defaultnodesettings.status.StatusMessage.Mess
  */
 public class DBLoaderNodeModel2 extends DBNodeModel {
 
-    /**Number of input ports if the file system is connected.*/
+    /** Number of input ports if the file system is connected. */
     public static final int FILE_SYSTEM_INPUT_LENGTH = 3;
 
-
     private final InputPortRole[] m_inputPortRoles;
-
 
     private DBLoaderNode2<?, ?> m_implementation;
 
@@ -128,6 +126,7 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
 
     /**
      * Constructs a {@link DBLoaderNodeModel2} object.
+     *
      * @param creationConfig {@link NodeCreationConfiguration}
      */
     public DBLoaderNodeModel2(final NodeCreationConfiguration creationConfig) {
@@ -330,16 +329,15 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
     }
 
     @SuppressWarnings("unchecked")
-    private <T> PortObject load(final RowInput rowInput, final DBPortObject dbPortObject,
-        final ExecutionContext exec)
+    private <T> PortObject load(final RowInput rowInput, final DBPortObject dbPortObject, final ExecutionContext exec)
         throws Exception {
-        final DBTable table = ((DBLoaderNode2<?, T>)m_implementation).load(
-            new ExecutionParameters<>(// Forced line break.
-            rowInput, // Forced line break.
-            dbPortObject, // Forced line break.
-            m_unmodifiableSettingsModels, // Forced line break.
-            (T)m_customSettings, // Forced line break.
-            exec));
+        final DBTable table = ((DBLoaderNode2<?, T>)m_implementation).load(new ExecutionParameters<>( //
+            rowInput, //
+            dbPortObject, //
+            m_unmodifiableSettingsModels, //
+            (T)m_customSettings, //
+            exec //
+        ));
 
         //Output
         final DBSession session = dbPortObject.getDBSession();

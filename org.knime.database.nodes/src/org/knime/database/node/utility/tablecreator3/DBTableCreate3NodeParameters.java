@@ -167,6 +167,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
     @Before(DynamicKeysPreview.class)
     @Effect(predicate = ShowDynamicParameters.class, type = EffectType.SHOW)
     interface DynamicKeysSection {
+        /** Description of the dynamic keys section. */
         String DESCRIPTION = """
                 The Dynamic Keys Settings can be used to dynamically define the key definitions \
                 based on the column names.

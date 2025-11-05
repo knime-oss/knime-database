@@ -137,7 +137,7 @@ public class DBViewPreviewPanel extends JPanel {
         SQLQuery getQuery(DBSession session) throws InvalidSettingsException;
     }
 
-    private static class DataPreviewResults {
+    private static final class DataPreviewResults {
 
         private String m_query = null;
 

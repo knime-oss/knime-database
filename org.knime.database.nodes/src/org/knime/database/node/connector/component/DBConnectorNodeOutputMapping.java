@@ -224,6 +224,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
     }
 
     static class KnimeTypeChoicesProvider implements DataTypeChoicesProvider {
+        /** DB type supplier. */
         protected Supplier<String> m_dbType;
 
         @Override

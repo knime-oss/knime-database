@@ -71,7 +71,7 @@ import org.knime.database.VariableContext;
  */
 public abstract class DBNodeModel extends NodeModel {
 
-    private class NodeModelVariableContext implements VariableContext {
+    private final class NodeModelVariableContext implements VariableContext {
 
         @Override
         public ICredentials getCredentials(final String id) {

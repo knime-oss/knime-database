@@ -107,7 +107,7 @@ public interface DBValidator {
      * @author Viktor Buria
      */
     @FunctionalInterface
-    public interface DBValidatorSupplier<V extends DBValidator> {
+    interface DBValidatorSupplier<V extends DBValidator> {
         /**
          * Creates a database validator object.
          *
@@ -124,7 +124,7 @@ public interface DBValidator {
      * @author Viktor Buria
      */
     @FunctionalInterface
-    public interface MetadataConsumer {
+    interface MetadataConsumer {
         /**
          * Accept a database metadata.
          *

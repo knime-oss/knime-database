@@ -48,7 +48,9 @@
  */
 package org.knime.database.extension.h2.node.connector;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSystemOption;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSystem;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeSettings.ConnectorModification;
@@ -150,7 +152,8 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
         description = "The path to the H2 database file. The corresponding driver URL template variable is file.")
     @Effect(predicate = IsPathLocation.class, type = EffectType.SHOW)
     @Layout(LocationSection.class)
-    @LocalFileReaderWidget(fileExtensions = {"h2", "db"})
+    @FileReaderWidget(fileExtensions = {"h2", "db"})
+    @WithFileSystem(FileSystemOption.LOCAL)
     String m_dbPath = "";
 
     @Widget(title = "Database name",

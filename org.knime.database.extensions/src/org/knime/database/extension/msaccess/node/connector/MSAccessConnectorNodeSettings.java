@@ -51,7 +51,9 @@ package org.knime.database.extension.msaccess.node.connector;
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSystemOption;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSystem;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
@@ -121,7 +123,8 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
             The path to the MSAccess database file. The corresponding driver URL template variable is file.
             """)
     @Layout(LocationSection.class)
-    @LocalFileReaderWidget(fileExtensions = {"accdb", "mdb"})
+    @FileReaderWidget(fileExtensions = {"accdb", "mdb"})
+    @WithFileSystem(FileSystemOption.LOCAL)
     String m_dbPath = "";
 
     @Layout(AuthenticationSection.class)

@@ -48,7 +48,9 @@
  */
 package org.knime.database.extension.sqlite.node.connector;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSystemOption;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSystem;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeSettings.ConnectorModification;
@@ -143,7 +145,8 @@ public class SQLiteDBConnectorNodeSettings extends SpecificDBConnectorNodeSettin
         description = "The path to the SQLite database file. The corresponding driver URL template variable is file.")
     @Effect(predicate = IsPathLocation.class, type = EffectType.SHOW)
     @Layout(LocationSection.class)
-    @LocalFileReaderWidget(fileExtensions = {"sqlite", "sqlite3", "db", "sdb", "sl"})
+    @FileReaderWidget(fileExtensions = {"sqlite", "sqlite3", "db", "sdb", "sl"})
+    @WithFileSystem(FileSystemOption.LOCAL)
     String m_dbPath = "";
 
     @Widget(title = "Database name",

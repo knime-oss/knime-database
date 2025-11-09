@@ -432,8 +432,9 @@
         "scope" : "#/properties/model/properties/dbPath",
         "options" : {
           "fileExtensions" : [ "accdb", "mdb" ],
-          "placeholder" : "",
-          "format" : "localFileChooser"
+          "fileSystem" : "LOCAL",
+          "isLocal" : true,
+          "format" : "stringFileChooser"
         }
       } ]
     }, {
@@ -540,9 +541,11 @@
             "type" : "Control",
             "scope" : "#/properties/file",
             "options" : {
-              "format" : "fileChooser",
               "isLocal" : true,
-              "mountId" : "Local space"
+              "spaceFSOptions" : {
+                "mountId" : "Local space"
+              },
+              "format" : "fileChooser"
             },
             "rule" : {
               "effect" : "SHOW",

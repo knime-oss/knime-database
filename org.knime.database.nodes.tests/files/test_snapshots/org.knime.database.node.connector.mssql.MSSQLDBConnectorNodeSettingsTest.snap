@@ -52,8 +52,8 @@
             "default" : {
               "attributes" : {
                 "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-                "knime-db-capability-multi-dbs" : false,
                 "knime-db-connection-metadata-query-flatten" : false,
+                "knime-db-capability-multi-dbs" : false,
                 "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
               }
             }
@@ -621,9 +621,11 @@
             "type" : "Control",
             "scope" : "#/properties/file",
             "options" : {
-              "format" : "fileChooser",
               "isLocal" : true,
-              "mountId" : "Local space"
+              "spaceFSOptions" : {
+                "mountId" : "Local space"
+              },
+              "format" : "fileChooser"
             },
             "rule" : {
               "effect" : "SHOW",

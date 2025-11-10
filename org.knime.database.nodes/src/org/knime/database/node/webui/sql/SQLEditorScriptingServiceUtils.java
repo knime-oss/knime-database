@@ -53,7 +53,7 @@ import java.util.function.Predicate;
 
 import org.knime.base.node.util.FlowVariableResolvable.FlowVariableResolver;
 import org.knime.core.node.workflow.VariableType;
-import org.knime.scripting.editor.ScriptingService;
+import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 
 /**
  * Utilities for {@link ScriptingService}s for SQL editor nodes.

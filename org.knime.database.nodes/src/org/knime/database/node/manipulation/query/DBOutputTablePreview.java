@@ -58,13 +58,13 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettingsSerializer;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.selection.SelectionMode;
+import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils.OutputTableInitialDataSupplier;
 import org.knime.core.webui.node.view.table.TableViewViewSettings;
 import org.knime.core.webui.node.view.table.TableViewViewSettings.RowHeightMode;
 import org.knime.core.webui.node.view.table.TableViewViewSettings.VerticalPaddingMode;
 import org.knime.core.webui.node.view.table.data.DataType;
 import org.knime.core.webui.node.view.table.data.Table;
 import org.knime.core.webui.node.view.table.data.TableViewInitialData;
-import org.knime.scripting.editor.OutputTablePreviewUtils.OutputTableInitialDataSupplier;
 
 /**
  * Holds a preview table that can be shown in the node dialog by providing the initial data for the Table UI Extension.

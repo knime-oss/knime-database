@@ -175,11 +175,6 @@
             <url>${knime.office365.p2}</url>
         </repository>
         <repository>
-            <id>p2-knime-scripting-editor</id>
-            <layout>p2</layout>
-            <url>${knime.scripting.editor.p2}</url>
-        </repository>
-        <repository>
             <id>p2-knime-svg</id>
             <layout>p2</layout>
             <url>${knime.svg.p2}</url>

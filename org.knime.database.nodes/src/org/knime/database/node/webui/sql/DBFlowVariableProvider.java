@@ -51,7 +51,7 @@ import java.util.Objects;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType;
-import org.knime.scripting.editor.WorkflowControl;
+import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 
 /**
  * A simple implementation of a {@link FlowVariableProvider} that provides access to flow variables from a

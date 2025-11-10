@@ -54,7 +54,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.port.DataTableSpecProvider;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
-import org.knime.scripting.editor.InputOutputModel;
+import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 
 /**
  * Utility methods for handling {@link InputOutputModel}s in the context of SQL editors.

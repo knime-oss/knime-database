@@ -2,15 +2,37 @@ import { type InitMockData } from "@knime/scripting-editor";
 import { createScriptingServiceMock } from "@knime/scripting-editor/scripting-service-browser-mock";
 import { createSettingsServiceMock } from "@knime/scripting-editor/settings-service-browser-mock";
 
+import type { PreviewState } from "@/shared/preview/preview-state";
+
 import { INITIAL_DATA } from "./initial-data";
 import { INITIAL_SETTINGS } from "./initial-settings";
 
-export default {
-  scriptingService: createScriptingServiceMock({
-    sendToServiceMockResponses: {
-      getLanguageServerConfig: () => Promise.resolve(JSON.stringify({})),
+const TIMEOUT_BEFORE_SHOWING_ERROR = 2000;
+
+const scriptingService = createScriptingServiceMock({
+  sendToServiceMockResponses: {
+    getLanguageServerConfig: () => Promise.resolve(JSON.stringify({})),
+    evaluatePreview: () => {
+      consola.log("evaluatePreview called");
+
+      setTimeout(() => {
+        consola.log("Updating preview to error");
+        const eventHandler =
+          scriptingService.eventHandlers.get("updatePreviewState");
+        eventHandler?.({
+          state: "error",
+          error: "Error text",
+          limitQuery: "SELECT * FROM table LIMIT 100",
+        } as PreviewState);
+      }, TIMEOUT_BEFORE_SHOWING_ERROR);
+
+      return Promise.resolve();
     },
-  }),
+  },
+});
+
+export default {
+  scriptingService,
   settingsService: createSettingsServiceMock(INITIAL_SETTINGS),
   initialData: INITIAL_DATA,
   displayMode: "large",

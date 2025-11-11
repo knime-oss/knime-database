@@ -42,55 +42,54 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Nov 11, 2025 (benjaminwilhelm): created
  */
-
-package org.knime.database.node.manipulation.query;
+package org.knime.database.node.webui.sql;
 
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
-import org.knime.core.webui.node.dialog.NodeDialog;
+import org.knime.core.node.NodeModel;
 import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
 
 /**
- * Factory class for the Database Query node using the WebUI SQL Editor.
- *
- * Right now, this node is hidden and not listed in the node repository, once the WebUI dialog is feature complete, this
- * node should replace the original {@link DBSQLQueryNodeFactory}.
+ * Abstract factory class for nodes using the WebUI SQL Editor. Activates the WebUI dialog if the feature flag
+ * <code>org.knime.database.sql.ui.mode</code> is set to "js" or if the application is running in headless mode for
+ * remote workflow editing.
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
+ * @param <T> the concrete type of the {@link NodeModel}
  */
-@SuppressWarnings("restriction") // WebUI API is still restricted
-public final class DBSQLQueryNodeFactory2 extends NodeFactory<DBSQLQueryNodeModel> implements NodeDialogFactory {
+@SuppressWarnings("restriction")
+public abstract class SQLEditorNodeFactory<T extends NodeModel> extends NodeFactory<T> implements NodeDialogFactory {
+
+    private static final boolean HAS_WEBUI_DIALOG = //
+        "js".equals(System.getProperty("org.knime.database.sql.ui.mode")) // feature flag for new SQL editor
+            || Boolean.getBoolean("java.awt.headless"); // headless (remote workflow editing) -> we enforce webUI dialog
 
     @Override
-    public DBSQLQueryNodeModel createNodeModel() {
-        return new DBSQLQueryNodeModel();
+    public final boolean hasNodeDialog() {
+        return HAS_WEBUI_DIALOG;
     }
 
     @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBSQLQueryNodeModel> createNodeView(final int viewIndex, final DBSQLQueryNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
+    public final boolean hasDialog() { // NOSONAR - need to override the deprecated method here
         return true;
     }
 
     @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
+    public final NodeDialogPane createNodeDialogPane() { // NOSONAR - need to override the deprecated method here
+        return HAS_WEBUI_DIALOG ? NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog())
+            : createLegacyNodeDialogPane();
     }
 
-    @Override
-    public NodeDialog createNodeDialog() {
-        return new DBSQLQueryWebUINodeDialog();
-    }
+    /**
+     * Creates the legacy {@link NodeDialogPane} for this node. This method is only called if the WebUI dialog is not
+     * activated.
+     *
+     * @return the legacy node dialog pane
+     */
+    public abstract NodeDialogPane createLegacyNodeDialogPane();
 }

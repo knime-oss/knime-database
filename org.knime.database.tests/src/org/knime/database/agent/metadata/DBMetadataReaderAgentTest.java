@@ -275,6 +275,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> typeMapping = createExternalToKnimeMapping();
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
             // when
             Optional<DBMetadata> optionalMetadata = metadataReader.getMetadata();
             metadataReader.refreshMetadata(EXECUTION_MONITOR);
@@ -282,6 +283,13 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             assertTrue(optionalMetadata.isPresent());
             final DBMetadata metadata = optionalMetadata.get();
             checkFetchTimeRefreshed(metadata.getTimestamp().toInstant());
+
+            //if this is a multi catalog db, fetch the schemas from each catalog
+            if (metadata.supportsCatalogs()) {
+                for (DBCatalog catalog : metadata.getCatalogs()) {
+                    catalog.fetchChildren(EXECUTION_MONITOR);
+                }
+            }
 
             final Iterable<DBSchema> schemas = metadata.getSchemas();
             for (DBSchema schema : schemas) {
@@ -620,6 +628,12 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             metadataReader.refreshMetadata(EXECUTION_MONITOR);
             final DBMetadata metadata = metadataReader.getMetadata().get();
 
+            //if this is a multi catalog db, fetch the schemas from each catalog
+            if (metadata.supportsCatalogs()) {
+                for (DBCatalog catalog : metadata.getCatalogs()) {
+                    catalog.fetchChildren(EXECUTION_MONITOR);
+                }
+            }
             // then
             Assert.assertNotNull(metadata);
             assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));

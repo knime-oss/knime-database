@@ -127,7 +127,7 @@ public class DBBinnerNodeFactory extends NodeFactory<DBBinnerNodeModel>
 
     private static final String FULL_DESCRIPTION = """
             Groups numeric columns into discrete intervals, known as bins. This \
-            node supports both automatically binnin to equal-width intervals and \
+            node supports both automatically binning to equal-width intervals and \
             a manual binning method. Each bin is assigned a label based on its position, boundary \
             values, or midpoint. The resulting binned values are output as \
             string-type columns, either replacing the original data or appended \

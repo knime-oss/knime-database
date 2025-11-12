@@ -77,7 +77,6 @@ public class NumberFormatParameters implements NodeParameters {
     @NumberInputWidget(minValidation = IsNonNegativeValidation.class)
     int m_maximumDecimals = 3;
 
-    /** Integer group separator. */
     @Widget(title = "Group separator", description = """
             The separator between groups of integer digits.
             For instance, <tt>1,000,000</tt> uses a comma and <tt>1'000'000</tt>

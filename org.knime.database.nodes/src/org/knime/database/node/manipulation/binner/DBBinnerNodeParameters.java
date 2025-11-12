@@ -77,7 +77,6 @@ import org.knime.node.parameters.widget.choices.Label;
 import org.knime.node.parameters.widget.choices.RadioButtonsWidget;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
-import org.knime.node.parameters.widget.choices.filter.TwinlistWidget;
 import org.knime.node.parameters.widget.choices.util.ColumnSelectionUtil;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation;
@@ -136,7 +135,6 @@ class DBBinnerNodeParameters implements NodeParameters {
             Select the numeric columns to apply binning to. Only the \
             selected columns will be transformed.
             """)
-    @TwinlistWidget
     @ChoicesProvider(DBTableNumericColumnsProvider.class)
     ColumnFilter m_selectedColumns = new ColumnFilter().withIncludeUnknownColumns();
 
@@ -281,11 +279,11 @@ class DBBinnerNodeParameters implements NodeParameters {
     String m_prefix = "Bin ";
 
     @Layout(OutputSection.class)
-    @Widget(title = "Lower outlier value", description = "Label assigned to values below the fixed lower bound.")
+    @Widget(title = "Lower outlier name/value", description = "Label assigned to values below the first.")
     String m_lowerOutlierValue = "Lower outlier";
 
     @Layout(OutputSection.class)
-    @Widget(title = "Upper outlier value", description = "Label assigned to values above the fixed upper bound.")
+    @Widget(title = "Upper outlier name/value", description = "Label assigned to values above the last bin.")
     String m_upperOutlierValue = "Upper outlier";
 
     @Layout(OutputSection.class)

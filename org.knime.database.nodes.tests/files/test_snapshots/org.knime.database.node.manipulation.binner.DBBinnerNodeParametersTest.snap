@@ -115,8 +115,8 @@
           },
           "lowerOutlierValue" : {
             "type" : "string",
-            "title" : "Lower outlier value",
-            "description" : "Label assigned to values below the fixed lower bound.",
+            "title" : "Lower outlier name/value",
+            "description" : "Label assigned to values below the first.",
             "default" : "Lower outlier"
           },
           "numberFormatParameters" : {
@@ -339,8 +339,8 @@
           },
           "upperOutlierValue" : {
             "type" : "string",
-            "title" : "Upper outlier value",
-            "description" : "Label assigned to values above the fixed upper bound.",
+            "title" : "Upper outlier name/value",
+            "description" : "Label assigned to values above the last bin.",
             "default" : "Upper outlier"
           }
         }

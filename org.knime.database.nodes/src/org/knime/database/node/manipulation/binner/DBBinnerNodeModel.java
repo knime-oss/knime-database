@@ -129,10 +129,10 @@ class DBBinnerNodeModel extends AbstractWebUIDBBinnerNodeModel<DBBinnerNodeParam
 
         final var inSpec = data.getKNIMETableSpec();
         final var possibleColumns = ColumnSelectionUtil.getDoubleColumns(inSpec);
-        final String[] missinIncludeColumns = params.m_selectedColumns.getMissingSelected(possibleColumns);
+        final String[] missingIncludeColumns = params.m_selectedColumns.getMissingSelected(possibleColumns);
         final String[] includeColumns = params.m_selectedColumns.filter(possibleColumns);
         final boolean multipleColumns = includeColumns.length > 1;
-        checkLongBinColumns(inSpec, Arrays.asList(missinIncludeColumns));
+        checkLongBinColumns(inSpec, Arrays.asList(missingIncludeColumns));
         validateSupportsCase(session, multipleColumns);
         checkLongBinColumns(inSpec, Arrays.asList(includeColumns));
 
@@ -176,16 +176,14 @@ class DBBinnerNodeModel extends AbstractWebUIDBBinnerNodeModel<DBBinnerNodeParam
     @Override
     protected String[] getIncludeColumns(final DataTableSpec dataTableSpec, final PMMLPortObject pmmlPortObject,
         final DBBinnerNodeParameters params) throws InvalidSettingsException {
-        final var possibleColumns = ColumnSelectionUtil.getDoubleColumns(dataTableSpec);
-        return params.m_selectedColumns.filter(possibleColumns);
+        return getIncludeColumns(dataTableSpec, params);
     }
 
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime,
         final DBBinnerNodeParameters params) throws InvalidSettingsException, CanceledExecutionException, IOException {
         final var inSpec = data.getKNIMETableSpec();
-        final var possibleColumns = ColumnSelectionUtil.getDoubleColumns(inSpec);
-        final var includeCols = params.m_selectedColumns.filter(possibleColumns);
+        final var includeCols = getIncludeColumns(inSpec, params);
         if (includeCols.length == 0) {
             setWarningMessage("No binning columns selected. Return input query.");
         }
@@ -203,6 +201,12 @@ class DBBinnerNodeModel extends AbstractWebUIDBBinnerNodeModel<DBBinnerNodeParam
         outPMMLPortObject.addGlobalTransformations(translator.exportToTransDict());
         return outPMMLPortObject;
 
+    }
+
+    private static String[] getIncludeColumns(final DataTableSpec dataTableSpec,
+        final DBBinnerNodeParameters params) {
+        final var possibleColumns = ColumnSelectionUtil.getDoubleColumns(dataTableSpec);
+        return params.m_selectedColumns.filter(possibleColumns);
     }
 
     private static LazyInitializer<Map<String, Pair<Double, Double>>> getMinMaxMap(final ExecutionMonitor exec,

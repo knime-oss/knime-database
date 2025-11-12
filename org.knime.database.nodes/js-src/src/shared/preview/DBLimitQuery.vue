@@ -10,13 +10,10 @@ export default {};
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { editor as monaco } from "monaco-editor";
 
 import { editor } from "@knime/scripting-editor";
 
 import { previewState } from "./preview-state";
-
-import EditorOption = monaco.EditorOption;
 
 const limitedQueryRef = ref<HTMLDivElement | undefined>();
 
@@ -29,14 +26,23 @@ const editorState = editor.useCodeEditor({
   language: "sql",
   extraEditorOptions: {
     readOnly: true,
+    wordWrap: "on",
+    automaticLayout: true,
+
+    // Make sure there is no scrollbar
+    scrollBeyondLastLine: false,
     scrollbar: {
       horizontal: "hidden",
       vertical: "hidden",
+      alwaysConsumeMouseWheel: false,
     },
-    wordWrap: "on",
-    scrollBeyondLastLine: false,
-    automaticLayout: true,
+
+    // Remove minimap and overview ruler on the right side
     minimap: { enabled: false },
+    overviewRulerBorder: false,
+    overviewRulerLanes: 0,
+
+    // Disable highlighting stuff based on the cursor and selection
     selectionHighlight: false,
     occurrencesHighlight: "off",
     renderLineHighlight: "none",
@@ -48,12 +54,16 @@ const editorState = editor.useCodeEditor({
 });
 
 const updateEditorHeight = () => {
-  const contentHeight = Math.max(
-    editorState.editor.value?.getContentHeight() ?? 0,
-    editorState.editor.value?.getOptions().get(EditorOption.lineHeight) ?? 0,
-  );
-  if (limitedQueryRef.value && editor) {
+  if (
+    typeof limitedQueryRef.value !== "undefined" &&
+    typeof editorState.editor.value !== "undefined"
+  ) {
+    const contentHeight = editorState.editor.value.getContentHeight();
     limitedQueryRef.value.style.height = `${contentHeight}px`;
+  } else {
+    consola.error(
+      "Tried to update editor height before fully mounted. This is an implementation error.",
+    );
   }
 };
 
@@ -76,7 +86,6 @@ onMounted(() => {
 
 <style lang="postcss" scoped>
 .limited-query-container {
-  word-wrap: break-word;
   background-color: var(--knime-white);
 }
 </style>

@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import { mount } from "@vue/test-utils";
 
 import { editor } from "@knime/scripting-editor";
 
 import DBLimitQuery from "../DBLimitQuery.vue";
 import { previewState } from "../preview-state";
+
+const MOCKED_EDITOR_CONTENT_HEIGHT = 99;
 
 // Mock the editor module
 vi.mock("@knime/scripting-editor", () => ({
@@ -20,6 +23,11 @@ describe("DBLimitQuery", () => {
 
     vi.mocked(editor.useCodeEditor).mockReturnValue({
       setInitialText: mockSetInitialText,
+      editor: {
+        value: {
+          getContentHeight: () => MOCKED_EDITOR_CONTENT_HEIGHT,
+        },
+      },
     } as any);
 
     return mockSetInitialText;
@@ -56,6 +64,19 @@ describe("DBLimitQuery", () => {
     // Verify fallback text is set
     expect(mockSetInitialText).toHaveBeenCalledWith(
       "No limited query available.",
+    );
+  });
+
+  it("sets the editor height based on content", async () => {
+    setupMocks();
+
+    const wrapper = doMount();
+    await nextTick();
+    const editorContainer = wrapper.find(".limited-query-container");
+
+    // Verify that the editor container height is set correctly
+    expect((editorContainer.element as HTMLElement).style.height).toBe(
+      `${MOCKED_EDITOR_CONTENT_HEIGHT}px`,
     );
   });
 });

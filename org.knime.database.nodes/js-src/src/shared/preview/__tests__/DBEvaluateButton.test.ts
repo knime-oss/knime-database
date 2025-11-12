@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 
 import { getScriptingService } from "@knime/scripting-editor";
@@ -7,38 +7,20 @@ import { getDBInitialData } from "@/shared/db-initial-data";
 import DBEvaluateButton from "../DBEvaluateButton.vue";
 import { previewState } from "../preview-state";
 
-// Mock the scripting service only
-vi.mock("@knime/scripting-editor", async () => {
-  const actual = await vi.importActual("@knime/scripting-editor");
-  return {
-    ...actual,
-    getScriptingService: vi.fn(),
-  };
-});
-
 describe("DBEvaluateButton", () => {
-  const setupMocks = () => {
+  beforeEach(() => {
     // Initialize preview state to okay
     previewState.value = {
       state: "okay",
       error: null,
       limitQuery: null,
     };
-
-    // Create mock for sendToService
-    const mockSendToService = vi.fn();
-    vi.mocked(getScriptingService).mockReturnValue({
-      sendToService: mockSendToService,
-    } as any);
-
-    return mockSendToService;
-  };
+  });
 
   const doMount = (showButtonText: boolean = true) =>
     mount(DBEvaluateButton, { props: { showButtonText } });
 
   it("should disable button if session not active", () => {
-    setupMocks();
     getDBInitialData().isSessionActive = false;
 
     const wrapper = doMount();
@@ -48,7 +30,6 @@ describe("DBEvaluateButton", () => {
   });
 
   it("should show running text while evaluation is running", () => {
-    setupMocks();
     getDBInitialData().isSessionActive = true;
     previewState.value = {
       state: "running",
@@ -63,7 +44,6 @@ describe("DBEvaluateButton", () => {
   });
 
   it("should show cancel text if evaluation is running and mouse is over button", async () => {
-    setupMocks();
     getDBInitialData().isSessionActive = true;
     previewState.value = {
       state: "running",
@@ -82,7 +62,6 @@ describe("DBEvaluateButton", () => {
   });
 
   it("should show running from cancel if mouseleave over button event is triggered", async () => {
-    setupMocks();
     getDBInitialData().isSessionActive = true;
     previewState.value = {
       state: "running",
@@ -101,7 +80,6 @@ describe("DBEvaluateButton", () => {
   });
 
   it("should enable button if session is active", () => {
-    setupMocks();
     getDBInitialData().isSessionActive = true;
 
     const wrapper = doMount();
@@ -110,7 +88,6 @@ describe("DBEvaluateButton", () => {
   });
 
   it("should evaluate preview on button click", async () => {
-    const mockSendToService = setupMocks();
     getDBInitialData().isSessionActive = true;
     previewState.value = {
       state: "okay",
@@ -125,7 +102,7 @@ describe("DBEvaluateButton", () => {
     await button.trigger("click");
 
     // Verify that sendToService was called with evaluatePreview
-    expect(mockSendToService).toHaveBeenCalledWith(
+    expect(getScriptingService().sendToService).toHaveBeenCalledWith(
       "evaluatePreview",
       expect.any(Array),
     );
@@ -135,7 +112,6 @@ describe("DBEvaluateButton", () => {
   });
 
   it("should cancel evaluation on button click if running", async () => {
-    const mockSendToService = setupMocks();
     getDBInitialData().isSessionActive = true;
     previewState.value = {
       state: "running",
@@ -149,6 +125,8 @@ describe("DBEvaluateButton", () => {
     await button.trigger("click");
 
     // Verify that sendToService was called with cancelPreviewEvaluation
-    expect(mockSendToService).toHaveBeenCalledWith("cancelPreviewEvaluation");
+    expect(getScriptingService().sendToService).toHaveBeenCalledWith(
+      "cancelPreviewEvaluation",
+    );
   });
 });

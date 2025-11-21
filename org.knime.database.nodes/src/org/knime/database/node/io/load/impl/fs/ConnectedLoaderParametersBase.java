@@ -64,7 +64,7 @@ import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Before;
 import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.persistence.legacy.LegacyFileWriter;
+import org.knime.node.parameters.persistence.legacy.LegacyFileWriterWithCreateMissingFolders;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
@@ -144,13 +144,13 @@ public class ConnectedLoaderParametersBase extends DBLoaderParametersBase {
     @Layout(TargetFolder.class)
     @Modification(LegacyFileWriterModifier.class)
     @Modification.WidgetReference(TargetFolderRef.class)
-    LegacyFileWriter m_targetFolder = new LegacyFileWriter();
+    LegacyFileWriterWithCreateMissingFolders m_targetFolder = new LegacyFileWriterWithCreateMissingFolders();
 
-    static final class LegacyFileWriterModifier implements LegacyFileWriter.LegacyFileWriterModifier {
+    static final class LegacyFileWriterModifier implements LegacyFileWriterWithCreateMissingFolders.Modifier {
 
         @Override
         public void modify(final WidgetGroupModifier group) {
-            final var fileSelection = LegacyFileWriter.LegacyFileWriterModifier.findFileSelection(group);
+            final var fileSelection = findFileSelection(group);
             fileSelection.modifyAnnotation(Widget.class).withProperty("title", "Target Folder")//
                 .withProperty("description",
                     "The target folder in the file system connection where the files will be staged to.")

@@ -327,7 +327,8 @@ public class DBLoaderNodeParameters implements NodeParameters {
     private static DBLoaderNode2<?, ?> getLoaderNode(final NodeParametersInput paramsInput)
         throws InvalidSettingsException, StateComputationFailureException {
         final DBType dbType = getDBTypeOrPass(paramsInput);
-        final var loaderNode = REGISTRY.getImplementation(dbType);
+        final var loaderNode =
+            REGISTRY.getImplementations().containsKey(dbType) ? REGISTRY.getImplementation(dbType) : null;
         if (loaderNode == null) {
             throw new InvalidSettingsException(
                 "Loading data from the selected database type (" + dbType.getName() + ") is not supported.");

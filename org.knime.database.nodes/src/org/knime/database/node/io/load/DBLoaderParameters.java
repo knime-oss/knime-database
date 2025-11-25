@@ -56,7 +56,7 @@ import org.knime.database.node.io.load.parameters.DBLoaderParametersBase;
  *
  * Use the {@link DBLoaderParametersBase} as base class to implement this interface.
  *
- * @since 5.9
+ * @since 5.10
  * @author Paul Baernreuther
  */
 @SuppressWarnings("restriction")

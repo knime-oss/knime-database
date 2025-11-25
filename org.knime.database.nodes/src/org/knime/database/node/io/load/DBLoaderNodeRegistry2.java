@@ -103,7 +103,7 @@ public final class DBLoaderNodeRegistry2 {
      * Gets the map of registered implementations (including deprecated ones).
      *
      * @return the map of registered implementations.
-     * @since 5.9
+     * @since 5.10
      */
     public Map<DBType, DBLoaderNode2Factory<?, ?>> getImplementations() {
         return m_implementations;

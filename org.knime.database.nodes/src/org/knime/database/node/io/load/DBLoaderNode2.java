@@ -473,7 +473,7 @@ public abstract class DBLoaderNode2<D, M> {
      *
      * @return the class of the web UI parameters, or {@code null} if the web UI is not supported yet in which case
      *         fallback parameters are displayed for the initial node settings.
-     * @since 5.9
+     * @since 5.10
      */
     public Class<? extends DBLoaderParameters> getParametersClass() {
         return null;

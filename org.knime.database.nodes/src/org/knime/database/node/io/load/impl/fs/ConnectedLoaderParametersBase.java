@@ -78,7 +78,7 @@ import org.knime.node.parameters.widget.message.TextMessage.Message;
  * {@link DBLoaderParametersBase} with a target folder field.
  *
  * @author Paul Baernreuther
- * @since 5.9
+ * @since 5.10
  */
 @SuppressWarnings("restriction")
 public class ConnectedLoaderParametersBase extends DBLoaderParametersBase {

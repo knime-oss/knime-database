@@ -66,7 +66,7 @@ import org.knime.node.parameters.persistence.Persistor;
  * backwards-compatible to existing implementations.
  *
  * @author Paul Baernreuther
- * @since 5.9
+ * @since 5.10
  */
 @DBTableAdapterProvider(value = DBLoaderNodeParameters.DBLoaderDBTableAdapter.class, allowViews = false)
 @SuppressWarnings("restriction")

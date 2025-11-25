@@ -76,7 +76,7 @@ import org.knime.node.parameters.widget.choices.StringChoicesProvider;
  *
  *
  * @author Paul Baernreuther
- * @since 5.9
+ * @since 5.10
  */
 @SuppressWarnings("restriction")
 public final class CSVFormatSettings implements NodeParameters {

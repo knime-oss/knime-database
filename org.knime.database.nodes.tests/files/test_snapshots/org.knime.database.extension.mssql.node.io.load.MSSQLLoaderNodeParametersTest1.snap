@@ -5,14 +5,16 @@
         "catalogName" : "",
         "tableName" : "dbLoaderTest"
       },
-      "checkConstraints" : false,
-      "fireTriggers" : false,
-      "keepIdentity" : false,
-      "keepNulls" : false,
-      "tableLock" : true,
-      "allowEncryptedValueModifications" : false,
-      "batchSize" : 0,
-      "bulkCopyTimeout" : 60
+      "mssqlLoader" : {
+        "checkConstraints" : false,
+        "fireTriggers" : false,
+        "keepIdentity" : false,
+        "keepNulls" : false,
+        "tableLock" : true,
+        "allowEncryptedValueModifications" : false,
+        "batchSize" : 0,
+        "bulkCopyTimeout" : 60
+      }
     }
   },
   "schema" : {
@@ -21,53 +23,68 @@
       "model" : {
         "type" : "object",
         "properties" : {
-          "allowEncryptedValueModifications" : {
-            "type" : "boolean",
-            "default" : false
-          },
-          "batchSize" : {
-            "type" : "integer",
-            "format" : "int32",
-            "title" : "Batch Size",
-            "description" : "Number of rows in each batch that is sent to the server. 0 indicates a single batch.",
-            "default" : 0
-          },
-          "bulkCopyTimeout" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int32",
-            "title" : "Bulk Copy Timeout",
-            "description" : "Number of seconds for the operation to complete before it times out. If not set, the bulk copy will wait indefinitely.",
-            "default" : 60
-          },
-          "checkConstraints" : {
-            "type" : "boolean",
-            "title" : "Check constraints",
-            "description" : "Check constraints while data is being inserted.",
-            "default" : false
-          },
-          "fireTriggers" : {
-            "type" : "boolean",
-            "title" : "Fire triggers",
-            "description" : "Cause the server to fire the insert triggers for the rows being inserted into the database.",
-            "default" : false
-          },
-          "keepIdentity" : {
-            "type" : "boolean",
-            "title" : "Keep identity values",
-            "description" : "Preserve source identity values. False - identity values are assigned by the destination.",
-            "default" : false
-          },
-          "keepNulls" : {
-            "type" : "boolean",
-            "title" : "Keep nulls",
-            "description" : "Preserve null values in the destination table regardless of the settings for default values.",
-            "default" : false
-          },
-          "tableLock" : {
-            "type" : "boolean",
-            "title" : "Use table lock",
-            "description" : "Obtain a bulk update lock for the operation. Otherwise row locks are used.",
-            "default" : true
+          "mssqlLoader" : {
+            "type" : "object",
+            "properties" : {
+              "allowEncryptedValueModifications" : {
+                "type" : "boolean",
+                "default" : false
+              },
+              "batchSize" : {
+                "type" : "integer",
+                "format" : "int32",
+                "title" : "Batch Size",
+                "description" : "Number of rows in each batch that is sent to the server. 0 indicates a single batch.",
+                "default" : 0
+              },
+              "bulkCopyTimeout" : {
+                "type" : [ "integer", "null" ],
+                "format" : "int32",
+                "title" : "Bulk Copy Timeout",
+                "description" : "Number of seconds for the operation to complete before it times out. If not set, the bulk copy will wait indefinitely.",
+                "default" : 60
+              },
+              "checkConstraints" : {
+                "type" : "boolean",
+                "title" : "Check constraints",
+                "description" : "Check constraints while data is being inserted.",
+                "default" : false
+              },
+              "fireTriggers" : {
+                "type" : "boolean",
+                "title" : "Fire triggers",
+                "description" : "Cause the server to fire the insert triggers for the rows being inserted into the database.",
+                "default" : false
+              },
+              "keepIdentity" : {
+                "type" : "boolean",
+                "title" : "Keep identity values",
+                "description" : "Preserve source identity values. False - identity values are assigned by the destination.",
+                "default" : false
+              },
+              "keepNulls" : {
+                "type" : "boolean",
+                "title" : "Keep nulls",
+                "description" : "Preserve null values in the destination table regardless of the settings for default values.",
+                "default" : false
+              },
+              "tableLock" : {
+                "type" : "boolean",
+                "title" : "Use table lock",
+                "description" : "Obtain a bulk update lock for the operation. Otherwise row locks are used.",
+                "default" : true
+              }
+            },
+            "default" : {
+              "checkConstraints" : false,
+              "fireTriggers" : false,
+              "keepIdentity" : false,
+              "keepNulls" : false,
+              "tableLock" : true,
+              "allowEncryptedValueModifications" : false,
+              "batchSize" : 0,
+              "bulkCopyTimeout" : 60
+            }
           },
           "tableName" : {
             "type" : "object",
@@ -111,42 +128,42 @@
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/checkConstraints",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/checkConstraints",
       "options" : {
         "format" : "checkbox",
         "isAdvanced" : true
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/fireTriggers",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/fireTriggers",
       "options" : {
         "format" : "checkbox",
         "isAdvanced" : true
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/keepIdentity",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/keepIdentity",
       "options" : {
         "format" : "checkbox",
         "isAdvanced" : true
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/keepNulls",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/keepNulls",
       "options" : {
         "format" : "checkbox",
         "isAdvanced" : true
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/tableLock",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/tableLock",
       "options" : {
         "format" : "checkbox",
         "isAdvanced" : true
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/batchSize",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/batchSize",
       "options" : {
         "validation" : {
           "max" : {
@@ -168,7 +185,7 @@
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/bulkCopyTimeout",
+      "scope" : "#/properties/model/properties/mssqlLoader/properties/bulkCopyTimeout",
       "options" : {
         "validation" : {
           "max" : {
@@ -201,36 +218,41 @@
           "tableName" : {
             "configPaths" : [ [ "tableName", "table" ], [ "tableName", "schema" ], [ "tableName", "database" ] ]
           },
-          "checkConstraints" : {
-            "configKey" : "checkConstraints"
-          },
-          "fireTriggers" : {
-            "configKey" : "fireTriggers"
-          },
-          "keepIdentity" : {
-            "configKey" : "keepIdentity"
-          },
-          "keepNulls" : {
-            "configKey" : "keepNulls"
-          },
-          "tableLock" : {
-            "configKey" : "tableLock"
-          },
-          "allowEncryptedValueModifications" : {
-            "configKey" : "allowEncryptedValueModifications"
-          },
-          "batchSize" : {
-            "configKey" : "batchSize"
-          },
-          "bulkCopyTimeout" : {
-            "configPaths" : [ [ "bulkCopyTimeout" ] ]
+          "mssqlLoader" : {
+            "type" : "object",
+            "properties" : {
+              "checkConstraints" : {
+                "configKey" : "checkConstraints"
+              },
+              "fireTriggers" : {
+                "configKey" : "fireTriggers"
+              },
+              "keepIdentity" : {
+                "configKey" : "keepIdentity"
+              },
+              "keepNulls" : {
+                "configKey" : "keepNulls"
+              },
+              "tableLock" : {
+                "configKey" : "tableLock"
+              },
+              "allowEncryptedValueModifications" : {
+                "configKey" : "allowEncryptedValueModifications"
+              },
+              "batchSize" : {
+                "configKey" : "batchSize"
+              },
+              "bulkCopyTimeout" : {
+                "configPaths" : [ [ "bulkCopyTimeout" ] ]
+              }
+            }
           }
         }
       }
     }
   },
   "initialUpdates" : [ {
-    "scope" : "#/properties/model/properties/bulkCopyTimeout",
+    "scope" : "#/properties/model/properties/mssqlLoader/properties/bulkCopyTimeout",
     "providedOptionName" : "default",
     "values" : [ {
       "indices" : [ ],

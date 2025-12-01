@@ -74,6 +74,7 @@ import org.knime.core.node.streamable.PortObjectOutput;
 import org.knime.core.node.streamable.PortOutput;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.StreamableOperator;
+import org.knime.core.node.util.CheckUtils;
 import org.knime.database.DBType;
 import org.knime.database.SettingsModelDBType;
 import org.knime.database.agent.loader.DBLoader;
@@ -112,7 +113,11 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
 
     private Object m_customSettings;
 
-    private final SettingsModelDBType m_dbTypeModel = new SettingsModelDBType("dbType");
+    private final SettingsModelDBType m_dbTypeModel = createDBTypeModel();
+
+    private static SettingsModelDBType createDBTypeModel() {
+        return new SettingsModelDBType("dbType");
+    }
 
     private final List<SettingsModel> m_settingsModels = new LinkedList<>();
 
@@ -258,11 +263,8 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final SettingsModelDBType dbTypeModel = m_dbTypeModel;
-        final DBType dbType = dbTypeModel.getDbType();
-        dbTypeModel.loadSettingsForModel(settings);
-        final DBType currentDbType = dbTypeModel.getDbType();
-        assert currentDbType != null;
+        final var dbType = m_dbTypeModel.getDbType();
+        final var currentDbType = getDBTypeFromSettings(settings);
         if (!currentDbType.equals(dbType)) {
             final DBLoaderNode2<?, ?> implementation =
                 DBLoaderNodeRegistry2.getInstance().getImplementation(currentDbType);
@@ -270,9 +272,19 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
                 throw new InvalidSettingsException(
                     "Data loading is not supported for the current database type: " + currentDbType.getName());
             }
-            updateImplementation(implementation);
+            validateAndUpdateImplementation(implementation, settings);
+            m_dbTypeModel.setDbType(currentDbType);
+        } else if (m_implementation != null) {
+            callValidateSettings(settings, m_implementation, m_unmodifiableSettingsModels, m_customSettings);
         }
-        callValidateSettings(settings);
+    }
+
+    private static DBType getDBTypeFromSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final var dbTypeModelCopy = createDBTypeModel();
+        dbTypeModelCopy.loadSettingsForModel(settings);
+        final var dbType = dbTypeModelCopy.getDbType();
+        assert dbType != null;
+        return dbType;
     }
 
     /**
@@ -320,12 +332,11 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
         implementation.validateInputPortsForModel(specs, m_unmodifiableSettingsModels, (T)m_customSettings);
     }
 
-    @SuppressWarnings("unchecked")
-    private <T> void callValidateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final DBLoaderNode2<?, T> implementation = (DBLoaderNode2<?, T>)m_implementation;
-        if (implementation != null) {
-            implementation.validateModelSettings(settings, m_unmodifiableSettingsModels, (T)m_customSettings);
-        }
+    private static <T> void callValidateSettings(final NodeSettingsRO settings,
+        final DBLoaderNode2<?, T> implementation, final List<SettingsModel> settingsModels, final Object customSettings)
+        throws InvalidSettingsException {
+        CheckUtils.checkNotNull(implementation, "Implementation must not be null here.");
+        ((DBLoaderNode2<?, T>)implementation).validateModelSettings(settings, settingsModels, (T)customSettings);
     }
 
     @SuppressWarnings("unchecked")
@@ -349,15 +360,22 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
             : new DBSessionPortObject(dbPortObject);
     }
 
-    private <T> void updateImplementation(final DBLoaderNode2<?, T> implementation) {
-        m_implementation = implementation;
+    private <T> void validateAndUpdateImplementation(final DBLoaderNode2<?, T> implementation,
+        final NodeSettingsRO settings) throws InvalidSettingsException {
         final T customSettings = implementation.createCustomModelSettings(new ModelDelegate(this));
+        final List<SettingsModel> settingsModels = implementation.createSettingsModels(customSettings);
+        callValidateSettings(settings, implementation, settingsModels, customSettings);
+        updateImplementation(implementation, customSettings, settingsModels);
+    }
+
+    private <T> void updateImplementation(final DBLoaderNode2<?, T> implementation, final T customSettings,
+        final List<SettingsModel> newSettingsModels) {
+        m_implementation = implementation;
         m_customSettings = customSettings;
-        final List<SettingsModel> settingsModels = m_settingsModels;
-        settingsModels.clear();
-        final List<SettingsModel> newSettingsModels = implementation.createSettingsModels(customSettings);
+        final List<SettingsModel> existingSettingsModels = m_settingsModels;
+        existingSettingsModels.clear();
         if (newSettingsModels != null) {
-            settingsModels.addAll(newSettingsModels);
+            existingSettingsModels.addAll(newSettingsModels);
         }
     }
 

@@ -9,12 +9,14 @@
         <entry key="schema" type="xstring" value=""/>
         <entry key="table" type="xstring" value="dbLoaderTest"/>
     </config>
-    <entry key="checkConstraints" type="xboolean" value="false"/>
-    <entry key="fireTriggers" type="xboolean" value="false"/>
-    <entry key="keepIdentity" type="xboolean" value="false"/>
-    <entry key="keepNulls" type="xboolean" value="false"/>
-    <entry key="tableLock" type="xboolean" value="true"/>
-    <entry key="allowEncryptedValueModifications" type="xboolean" value="false"/>
-    <entry key="batchSize" type="xint" value="0"/>
-    <entry key="bulkCopyTimeout" type="xint" value="60"/>
+    <config key="mssqlLoader">
+        <entry key="checkConstraints" type="xboolean" value="false"/>
+        <entry key="fireTriggers" type="xboolean" value="false"/>
+        <entry key="keepIdentity" type="xboolean" value="false"/>
+        <entry key="keepNulls" type="xboolean" value="false"/>
+        <entry key="tableLock" type="xboolean" value="true"/>
+        <entry key="allowEncryptedValueModifications" type="xboolean" value="false"/>
+        <entry key="batchSize" type="xint" value="0"/>
+        <entry key="bulkCopyTimeout" type="xint" value="60"/>
+    </config>
 </config>

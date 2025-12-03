@@ -65,6 +65,6 @@ public class MySQLDriverLocator extends MySQLAbstractDriverLocator {
      */
     public MySQLDriverLocator() {
         super("8.0.29", Set.of("lib/mysql8/8.0.29/jdbc/mysql-connector-java-8.0.29.jar",
-            "lib/mysql8/8.0.29/jdbc/protobuf-java-3.19.4.jar"));
+            "lib/mysql8/8.0.29/jdbc/protobuf-java-3.25.8.jar"));
     }
 }

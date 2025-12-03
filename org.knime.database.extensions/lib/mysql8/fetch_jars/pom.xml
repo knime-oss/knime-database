@@ -44,6 +44,12 @@
             <version>8.0.29</version>
             <scope>compile</scope>
         </dependency>
+        <!-- Force newer dependency than 3.19.4 -->
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+            <version>3.25.8</version>
+        </dependency>
     </dependencies>
     
 	<build>

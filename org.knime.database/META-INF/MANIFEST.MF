@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME databases core functionality
 Bundle-SymbolicName: org.knime.database;singleton:=true
-Bundle-Version: 5.9.0.qualifier
+Bundle-Version: 5.10.0.qualifier
 Bundle-ClassPath: knime-db-core.jar,
  lib/jsqlparser-4.5.jar
 Bundle-Activator: org.knime.database.DatabasePlugin
@@ -64,12 +64,12 @@ Export-Package: org.knime.database,
  org.knime.database.util.closeable,
  org.knime.datatype.mapping
 Require-Bundle: org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)",
- org.knime.base;bundle-version="[5.9.0,6.0.0)",
- org.knime.base.filehandling;bundle-version="[5.9.0,6.0.0)",
- org.knime.time;bundle-version="[5.9.0,6.0.0)",
+ org.knime.base;bundle-version="[5.10.0,6.0.0)",
+ org.knime.base.filehandling;bundle-version="[5.10.0,6.0.0)",
+ org.knime.time;bundle-version="[5.10.0,6.0.0)",
  org.knime.core.pmml;bundle-version="[5.9.0,6.0.0)",
  org.knime.kerberos;bundle-version="[5.9.0,6.0.0)",
- org.knime.filehandling.core;bundle-version="[5.9.0,6.0.0)",
+ org.knime.filehandling.core;bundle-version="[5.10.0,6.0.0)",
  org.apache.commons.commons-io;bundle-version="[2.15.1,3.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy

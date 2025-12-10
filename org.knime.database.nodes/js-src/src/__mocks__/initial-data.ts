@@ -3,50 +3,60 @@ import { DEFAULT_PORT_INFORMATION } from "@knime/scripting-editor/initial-data-s
 
 import type { DBInitialData } from "@/shared/db-initial-data";
 
+const SUB_ITEMS = [
+  {
+    name: "column1",
+    type: {
+      id: "org.knime.core.data.StringValue",
+      title: "String",
+      displayName: "String",
+    },
+    supported: true,
+  },
+  {
+    name: "column 2",
+    type: {
+      id: "org.knime.core.data.IntValue",
+      title: "Number (Integer)",
+      displayName: "Number (Integer)",
+    },
+    supported: true,
+  },
+  {
+    name: "column <foo>",
+    type: {
+      id: "org.knime.core.data.DoubleValue",
+      title: "Number (Float)",
+      displayName: "Number (Float)",
+    },
+    supported: true,
+  },
+  {
+    name: "column hello",
+    type: {
+      id: "org.knime.core.data.time.localdate.LocalDateValue",
+      title: "Date",
+      displayName: "Date",
+    },
+    supported: true,
+  },
+];
+
 const INPUT_OBJECTS = [
   {
-    name: "DB Input",
+    name: "DB data",
+    portType: "object",
+    portIconColor: "#66002D",
+    subItemCodeAliasTemplate: "{{~{subItems.[0].name}~}}",
+    multiSelection: false,
+    subItems: SUB_ITEMS,
+  },
+  {
+    name: "Table input",
     portType: "table",
     subItemCodeAliasTemplate: "{{~{subItems.[0].name}~}}",
     multiSelection: false,
-    subItems: [
-      {
-        name: "column1",
-        type: {
-          id: "org.knime.core.data.StringValue",
-          title: "String",
-          displayName: "String",
-        },
-        supported: true,
-      },
-      {
-        name: "column 2",
-        type: {
-          id: "org.knime.core.data.IntValue",
-          title: "Number (Integer)",
-          displayName: "Number (Integer)",
-        },
-        supported: true,
-      },
-      {
-        name: "column <foo>",
-        type: {
-          id: "org.knime.core.data.DoubleValue",
-          title: "Number (Float)",
-          displayName: "Number (Float)",
-        },
-        supported: true,
-      },
-      {
-        name: "column hello",
-        type: {
-          id: "org.knime.core.data.time.localdate.LocalDateValue",
-          title: "Date",
-          displayName: "Date",
-        },
-        supported: true,
-      },
-    ],
+    subItems: SUB_ITEMS,
   },
 ] satisfies InputOutputModel[];
 
@@ -88,8 +98,31 @@ const FLOW_VARIABLE_INPUTS = {
 } satisfies InputOutputModel;
 
 export const INITIAL_DATA = {
+  // DB Query
   nodeId: "db-query",
+  mainScriptConfigKey: "sql_statement",
 
+  // DB SQL Executor
+  // nodeId: "db-sql-executor",
+  // mainScriptConfigKey: "statement",
+
+  // DB Query Reader
+  // nodeId: "db-query-reader",
+  // mainScriptConfigKey: "sql_statement",
+
+  // DB Looper
+  // nodeId: "db-looper",
+  // mainScriptConfigKey: "sql_statement",
+
+  // DB Row Manipulator
+  // nodeId: "db-row-manipulator",
+  // mainScriptConfigKey: "sqlStatemt",
+
+  // DB Parameterized Query Reader
+  // nodeId: "db-parameterized-query-reader",
+  // mainScriptConfigKey: "sql_statement",
+
+  // Common properties
   inputPortConfigs: { inputPorts: [] },
   inputObjects: INPUT_OBJECTS,
   outputObjects: [],

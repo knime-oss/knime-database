@@ -40,7 +40,9 @@ const scriptingService = createScriptingServiceMock({
 
 export default {
   scriptingService,
-  settingsService: createSettingsServiceMock({ settings: INITIAL_SETTINGS }),
+  settingsService: createSettingsServiceMock({
+    settingsInitialData: INITIAL_SETTINGS[INITIAL_DATA.nodeId],
+  }),
   initialData: INITIAL_DATA,
   displayMode: "large",
 } satisfies InitMockData;

@@ -7,10 +7,6 @@ import { initMocked } from "@knime/scripting-editor";
 import { INITIAL_DATA } from "@/__mocks__/initial-data";
 import { INITIAL_SETTINGS } from "@/__mocks__/initial-settings";
 
-// Prevent the usage of @knime/ui-extension-service in the tests. Using it could lead to
-// hard-to-debug failures due to timeouts.
-vi.mock("@knime/ui-extension-service", () => ({}));
-
 window.consola = createConsola({
   level: LogLevels.log,
 });
@@ -41,6 +37,7 @@ vi.mock("@knime/ui-extension-service", () => ({
       }),
     ),
   },
+  DefaultSettingComparator: class DefaultSettingComparator {},
 }));
 
 // Initialize @knime/scripting-editor with mock data
@@ -59,8 +56,8 @@ initMocked({
     sendAlert: vi.fn(),
   },
   settingsService: {
-    getSettings: vi.fn(() => INITIAL_SETTINGS),
-    getSettingsInitialData: vi.fn(),
+    getSettings: vi.fn(),
+    getSettingsInitialData: vi.fn(() => INITIAL_SETTINGS["db-query"]),
     registerSettingsGetterForApply: vi.fn(),
     registerSettings: vi.fn(() => vi.fn()),
   },

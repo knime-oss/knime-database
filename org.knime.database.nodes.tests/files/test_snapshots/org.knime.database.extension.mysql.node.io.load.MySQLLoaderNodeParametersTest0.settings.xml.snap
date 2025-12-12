@@ -28,6 +28,10 @@
         </config>
         <entry key="create_missing_folders" type="xboolean" value="true"/>
     </config>
+    <config key="targetFolder_Internals">
+        <entry key="SettingsModelID" type="xstring" value="SMID_WriterFileChooser"/>
+        <entry key="EnabledStatus" type="xboolean" value="false"/>
+    </config>
     <entry key="loaderMode" type="xstring" value="localTemporaryFile"/>
     <config key="fileFormat">
         <entry key="colSeparator" type="xstring" value=","/>

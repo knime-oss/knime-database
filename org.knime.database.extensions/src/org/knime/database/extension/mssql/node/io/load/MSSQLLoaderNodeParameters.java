@@ -99,7 +99,8 @@ class MSSQLLoaderNodeParameters extends DBLoaderParametersBase {
         boolean m_keepIdentity;
 
         @Widget(title = "Keep nulls",
-            description = "Preserve null values in the destination table regardless of the settings for default values.")
+            description = "Preserve null values in the destination table regardless of the settings for default "
+                + "values.")
         @Persist(configKey = "keepNulls")
         @Advanced
         boolean m_keepNulls;

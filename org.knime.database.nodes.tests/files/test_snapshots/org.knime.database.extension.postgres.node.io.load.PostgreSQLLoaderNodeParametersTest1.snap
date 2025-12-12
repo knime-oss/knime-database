@@ -18,6 +18,7 @@
         },
         "createMissingFolders" : false
       },
+      "targetFolderEnabled" : false,
       "loaderMode" : "MEMORY_STREAM",
       "fileFormat" : {
         "columnSeparator" : ",",
@@ -238,6 +239,10 @@
               },
               "createMissingFolders" : false
             }
+          },
+          "targetFolderEnabled" : {
+            "type" : "boolean",
+            "default" : true
           }
         }
       }
@@ -284,7 +289,7 @@
         "format" : "fileChooser"
       },
       "rule" : {
-        "effect" : "ENABLE",
+        "effect" : "SHOW",
         "condition" : {
           "scope" : "#/properties/model/properties/loaderMode",
           "schema" : {
@@ -301,7 +306,7 @@
         "format" : "checkbox"
       },
       "rule" : {
-        "effect" : "ENABLE",
+        "effect" : "SHOW",
         "condition" : {
           "scope" : "#/properties/model/properties/loaderMode",
           "schema" : {
@@ -365,6 +370,9 @@
                 "configKey" : "create_missing_folders"
               }
             }
+          },
+          "targetFolderEnabled" : {
+            "configPaths" : [ ]
           },
           "loaderMode" : {
             "configPaths" : [ [ "loaderMode" ] ]
@@ -436,6 +444,12 @@
         "text" : "US-ASCII"
       } ]
     } ]
+  }, {
+    "scope" : "#/properties/model/properties/targetFolderEnabled",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : false
+    } ]
   } ],
   "globalUpdates" : [ {
     "trigger" : {
@@ -443,5 +457,10 @@
     },
     "triggerInitially" : true,
     "dependencies" : [ ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/loaderMode"
+    },
+    "dependencies" : [ "#/properties/model/properties/loaderMode" ]
   } ]
 }

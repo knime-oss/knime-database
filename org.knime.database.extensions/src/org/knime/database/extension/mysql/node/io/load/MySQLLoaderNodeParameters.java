@@ -48,13 +48,17 @@
  */
 package org.knime.database.extension.mysql.node.io.load;
 
+import java.util.function.Supplier;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersBase;
+import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersWithEnabledField;
 import org.knime.database.node.io.load.parameters.CSVFormatSettings;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
@@ -63,6 +67,7 @@ import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.updates.EffectPredicate;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.widget.choices.Label;
 
@@ -74,7 +79,7 @@ import org.knime.node.parameters.widget.choices.Label;
 @SuppressWarnings("restriction")
 @LoadDefaultsForAbsentFields
 @Modification(MySQLLoaderNodeParameters.TargetFolderModifier.class)
-class MySQLLoaderNodeParameters extends ConnectedLoaderParametersBase {
+class MySQLLoaderNodeParameters extends ConnectedLoaderParametersWithEnabledField {
 
     /**
      * Loader modes supported by MySQL.
@@ -111,11 +116,33 @@ class MySQLLoaderNodeParameters extends ConnectedLoaderParametersBase {
         }
     }
 
+    static final class TargetFolderEnableStateProvider implements StateProvider<Boolean> {
+
+        private Supplier<LoaderMode> m_loaderModeSupplier;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            initializer.computeBeforeOpenDialog();
+            m_loaderModeSupplier = initializer.computeFromValueSupplier(LoaderModeRef.class);
+        }
+
+        @Override
+        public Boolean computeState(final NodeParametersInput parametersInput) {
+            return m_loaderModeSupplier.get() == LoaderMode.REMOTE_TEMPORARY_FILE;
+        }
+
+    }
+
     static final class TargetFolderModifier extends ConnectedLoaderParametersBase.TargetFolderModifier {
 
         @Override
         protected Class<? extends EffectPredicateProvider> getEnableTargetFolderClass() {
             return TargetFolderEnablePredicate.class;
+        }
+
+        @Override
+        protected Class<? extends StateProvider<Boolean>> getEnableTargetFolderStateProviderClass() {
+            return TargetFolderEnableStateProvider.class;
         }
     }
 

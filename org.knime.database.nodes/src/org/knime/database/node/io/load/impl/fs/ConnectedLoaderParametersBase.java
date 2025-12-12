@@ -58,6 +58,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSyst
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersWithEnabledField.TargetFolderEnabledRef;
 import org.knime.database.node.io.load.parameters.DBLoaderParametersBase;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -69,7 +70,7 @@ import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.updates.StateProvider;
-import org.knime.node.parameters.updates.StateProvider.StateProviderInitializer;
+import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.widget.message.TextMessage;
 import org.knime.node.parameters.widget.message.TextMessage.Message;
 
@@ -163,11 +164,12 @@ public class ConnectedLoaderParametersBase extends DBLoaderParametersBase {
     }
 
     interface TargetFolderRef extends Modification.Reference {
-
     }
 
     /**
      * Use this modifier to enable/disable the target folder field based on some predicate.
+     *
+     * Can only be attached to a class extending {@link ConnectedLoaderParametersWithEnabledField} class.
      *
      * @author Paul Baernreuther
      */
@@ -179,7 +181,7 @@ public class ConnectedLoaderParametersBase extends DBLoaderParametersBase {
                 group.find(TargetFolderRef.class)//
                     .addAnnotation(Effect.class)//
                     .withProperty("predicate", getEnableTargetFolderClass())//
-                    .withProperty("type", EffectType.ENABLE)//
+                    .withProperty("type", EffectType.SHOW)//
                     .modify();
 
                 group.find(MessageFileSystemManagedByPortRef.class)//
@@ -187,11 +189,29 @@ public class ConnectedLoaderParametersBase extends DBLoaderParametersBase {
                     .withProperty("predicate", getEnableTargetFolderClass())//
                     .withProperty("type", EffectType.SHOW)//
                     .modify();
+
+                group.find(TargetFolderEnabledRef.class)//
+                    .modifyAnnotation(ValueProvider.class)//
+                    .withValue(getEnableTargetFolderStateProviderClass())//
+                    .modify();
             }
 
         }
 
+        /**
+         * The predicate class that enables the target folder field.
+         *
+         * @return the predicate class
+         */
         protected abstract Class<? extends EffectPredicateProvider> getEnableTargetFolderClass();
+
+        /**
+         * Needed in addition for legacy reasons: We need to save whether the target folder is enabled or not since this
+         * is used to prevent validation in case it is not enabled.
+         *
+         * @return the state provider providing the enabled state
+         */
+        protected abstract Class<? extends StateProvider<Boolean>> getEnableTargetFolderStateProviderClass();
 
     }
 

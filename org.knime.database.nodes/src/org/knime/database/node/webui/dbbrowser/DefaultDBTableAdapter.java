@@ -83,6 +83,6 @@ public class DefaultDBTableAdapter extends AbstractDBTableAdapter {
         if (specs.length <= getPortNumber()) {
             return Optional.empty();
         }
-        return Optional.of((AbstractDBPortObject)specs[getPortNumber()]);
+        return Optional.ofNullable((AbstractDBPortObject)specs[getPortNumber()]);
     }
 }

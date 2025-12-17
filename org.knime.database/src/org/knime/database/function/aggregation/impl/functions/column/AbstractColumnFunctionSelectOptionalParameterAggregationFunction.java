@@ -48,12 +48,16 @@ package org.knime.database.function.aggregation.impl.functions.column;
 
 import java.util.List;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
+import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterDBFunctionParameters;
 import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterSettings;
 import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterSettingsPanel;
 
@@ -62,6 +66,22 @@ import org.knime.database.function.aggregation.impl.functions.parameter.StringPa
  * Abstract class on top of the {@link AbstractColumnFunctionSelectDBAggregationFunction} class. Allowing to set a
  * parameter after selecting another column. (Often used for statistics in databases such as Oracle.) And also allows
  * entering a string parameter.
+ *
+ * <p>
+ * <b>WebUI configuration dialog</b><br>
+ * To obtain a non-fallback webui dialog to configure the parameters of this function, derive your function's class from
+ * this class and override the {@link #getParametersClass()} method, providing your own parameters class.
+ *
+ * Your parameters class needs to embed (via {@code @PersistEmbedded}) the following classes,
+ * using their contained modifier classes to set title, description and optional choices providers:
+ *
+ * <ul>
+ * <li>{@link ColumnDBFunctionParameters} class and
+ * {@link ColumnDBFunctionParameters.ColumnNameModifier}
+ * <li>{@link ParameterSelectionDBFunctionParameters} class and
+ * {@link ParameterSelectionDBFunctionParameters.ParameterModifier}
+ * <li>{@link StringParameterDBFunctionParameters} class and
+ * {@link StringParameterDBFunctionParameters.StringParameterModifier}
  *
  * @author Ole Ostergaard, KNIME.com
  */
@@ -150,5 +170,17 @@ public abstract class AbstractColumnFunctionSelectOptionalParameterAggregationFu
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         super.validateSettings(settings);
         m_stringParameterSettings.validateSettings(settings);
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass()).coding(String.format("""
+                Aggregation function "%s" does not define a custom parameters class and will therefore \
+                use a fallback dialog. To provide a custom dialog, override `getParametersClass()` and provide a \
+                class implementing `AggregationOperatorParameters` that `@PersistEmbedded`s \
+                `ColumnDBFunctionParameters`, `ParameterSelectionDBFunctionParameters`, and \
+                `StringParameterDBFunctionParameters`, using their respective modifiers to set widget title, \
+                description and choices provider. See class javadoc for more information.""", getId()));
+        return null;
     }
 }

@@ -46,9 +46,11 @@
 
 package org.knime.database.function.aggregation.impl.functions.column;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -57,6 +59,40 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  * Abstract class that allows the user to select a column from the input table.
+ *
+ * <p>
+ * <b>WebUI configuration dialog</b><br>
+ * To obtain a non-fallback webui dialog to configure the parameters of this function, derive your function's class from
+ * this class and override the {@link #getParametersClass()} method, providing your own parameters class.
+ *
+ * Your parameters class needs to embed (via {@code @PersistEmbedded}) the {@link ColumnDBFunctionParameters} class and
+ * use the {@link ColumnDBFunctionParameters.ColumnNameModifier} to define the widget's title, description and optional
+ * choices provider.
+ *
+ * <p><b>Example</b>
+ * <pre><code>
+ * ...
+ * static final class ParametersModification implements Modifier {
+ *
+ *     &#64;Override
+ *     public void modify(final WidgetGroupModifier group) {
+ *         new ColumnDBFunctionParameters.ColumnNameModifier("My column widget title",
+ *             "My column widget description",
+ *             MyChoicesProvider.class \/* can be null*\/)
+ *             .modify(group);
+ *         ... any other modifiers for embedded parameters
+ *     }
+ *
+ * }
+ * ...
+ *
+ * &#64;Modification(ParametersModification.class)
+ * static final class MyParameters extends AggregationOperatorParameters {
+ *    &#64;PersistEmbedded
+ *    ColumnDBFunctionParameters m_columnParam = new ColumnDBFunctionParameters(DEFAULT);
+ * }
+ * ...
+ * </code></pre>
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
@@ -160,5 +196,17 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
         if (!spec.containsName(getSelectedColumnName())) {
             throw new InvalidSettingsException("Column '" + getSelectedColumnName() + "' not found in input table.");
         }
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass()).coding(String.format("""
+                Aggregation function "%s" does not define a custom parameters class and will therefore \
+                use a fallback dialog. To provide a custom dialog, override `getParametersClass()` and provide a \
+                class implementing `AggregationOperatorParameters` that `@PersistEmbedded`s \
+                `ColumnDBFunctionParameters` with a `@Modification` \
+                using `ColumnDBFunctionParameters.ColumnNameModifier` to set widget title, description and \
+                choices provider. See class javadoc for an example.""", getId()));
+        return null;
     }
 }

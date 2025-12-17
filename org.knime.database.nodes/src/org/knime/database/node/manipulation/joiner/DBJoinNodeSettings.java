@@ -131,6 +131,7 @@ public class DBJoinNodeSettings implements NodeParameters {
             this.m_joinType = joinType;
         }
 
+        @Deprecated
         public static JoinMode fromJoinType(final JoinType joinType) {
             return switch (joinType) {
                 case INNER_JOIN -> INNER;
@@ -144,6 +145,7 @@ public class DBJoinNodeSettings implements NodeParameters {
         /**
          * @return the joinType
          */
+        @Deprecated
         public JoinType getJoinType() {
             return m_joinType;
         }

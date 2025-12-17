@@ -58,7 +58,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  */
 public class SelectFunctionSettings {
 
-    private static final String PARAM_OPTION = "parameterSelection";
+    static final String PARAM_OPTION = "parameterSelection";
 
     private final SettingsModelString m_parameter;
 

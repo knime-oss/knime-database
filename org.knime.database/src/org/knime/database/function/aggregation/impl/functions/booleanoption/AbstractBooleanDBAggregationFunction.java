@@ -48,8 +48,10 @@ package org.knime.database.function.aggregation.impl.functions.booleanoption;
 
 import java.awt.Component;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -130,6 +132,17 @@ public abstract class AbstractBooleanDBAggregationFunction implements DBAggregat
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to check or do
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass()).coding(String.format("""
+                Aggregation function "%s" does not define a custom parameters class and will therefore \
+                use a fallback dialog. To provide a custom dialog, override `getParametersClass()` and provide a \
+                class implementing `AggregationOperatorParameters` that `@PersistEmbedded`s \
+                `BooleanDBFunctionParameters`, using `BooleanDBFunctionParameters.BooleanModifier` to set \
+                widget title and description.""", getId()));
+        return null;
     }
 
 }

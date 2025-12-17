@@ -58,7 +58,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
  */
 public class NumberParameterSettings {
 
-    private static final String NUMBER_PARAM = "numberParameter";
+    static final String NUMBER_PARAM = "numberParameter";
 
     private final SettingsModelDoubleBounded m_number;
 

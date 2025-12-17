@@ -52,8 +52,10 @@ import java.util.List;
 
 import javax.swing.JPanel;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -224,5 +226,17 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
      */
     public String getSelectedFunction() {
         return m_selectFunctionSettings.getParameter();
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass()).coding(String.format("""
+                Aggregation function "%s" does not define a custom parameters class and will therefore \
+                use a fallback dialog. To provide a custom dialog, override `getParametersClass()` and provide a \
+                class implementing `AggregationOperatorParameters` that `@PersistEmbedded`s \
+                `StringParameterDBFunctionParameters`, `NumberParameterDBFunctionParameters`, and \
+                `ParameterSelectionDBFunctionParameters`, using their respective modifiers to set widget title, \
+                description and choices provider.""", getId()));
+        return null;
     }
 }

@@ -46,6 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.StringValue;
@@ -54,6 +55,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.concatenate.AbstractConcatDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.concatenate.ConcatDBAggregationFuntionSettings;
+import org.knime.database.function.aggregation.impl.functions.concatenate.SeparatorDBFunctionParameters;
 
 /**
  *
@@ -219,4 +221,10 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
     protected String getFunction() {
         return m_function;
     }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return SeparatorDBFunctionParameters.class;
+    }
+
 }

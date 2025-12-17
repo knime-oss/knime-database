@@ -46,12 +46,16 @@
 
 package org.knime.database.function.aggregation.impl;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.eclipse.core.runtime.IConfigurationElement;
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypes;
@@ -92,6 +96,8 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
 
     private final Map<DBType, Map<String, DBAggregationFunctionFactory>> m_dbTypeToFactories = new HashMap<>();
 
+    private final List<Class<? extends AggregationOperatorParameters>> m_registeredParameterClasses;
+
     /**
      * Constructor for class DefaultDBAggregationFunctionProvider.
      */
@@ -99,6 +105,18 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DBAggregationFunctionFactory.class, this::handleExtension);
         addCustomFunction();
+        m_registeredParameterClasses = m_dbTypeToFactories
+                // for all db types
+                .values().stream() //
+                // for all factories
+                .flatMap(m -> m.values().stream()) //
+                // create function instance to collect parameters class
+                .<Class<? extends AggregationOperatorParameters>> map( //
+                    fac -> fac.createInstance().getParametersClass()) //
+                // will be null if not implemented by function
+                .filter(Objects::nonNull) //
+                .distinct() //
+                .toList();
     }
 
     private void handleExtension(final DBAggregationFunctionFactory functionFactory,
@@ -132,5 +150,10 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
         final Map<String, DBAggregationFunctionFactory> factories = Collections.unmodifiableMap(
             m_dbTypeToFactories.getOrDefault(dbType, Collections.emptyMap()));
         return new DefaultDBAggregationFunctionSet(factories);
+    }
+
+    @Override
+    public Collection<Class<? extends AggregationOperatorParameters>> getAllRegisteredParameterClasses() {
+        return m_registeredParameterClasses;
     }
 }

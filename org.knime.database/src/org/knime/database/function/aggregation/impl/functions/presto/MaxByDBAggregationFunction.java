@@ -46,12 +46,18 @@
 
 package org.knime.database.function.aggregation.impl.functions.presto;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
 
 /**
  * This class adds support for the <CODE>MAX_BY</CODE> aggregation function.
@@ -81,6 +87,29 @@ public final class MaxByDBAggregationFunction extends AbstractColumnDBAggregatio
      */
     private MaxByDBAggregationFunction() {
         super("Second column: ", null, DoubleValue.class);
+    }
+
+    @SuppressWarnings("restriction") // webui
+    static final class ParametersModification implements Modifier {
+
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                "Specify the second column to find the maximum value by").modify(group);
+        }
+    }
+
+    @SuppressWarnings("restriction") // webui
+    @Modification(ParametersModification.class)
+    static final class MaxByParameters implements AggregationOperatorParameters {
+
+        @PersistEmbedded
+        ColumnDBFunctionParameters m_secondColumn = new ColumnDBFunctionParameters();
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return MaxByParameters.class;
     }
 
     @Override

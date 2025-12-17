@@ -46,6 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.database.function.aggregation.DBAggregationFunction;
@@ -106,5 +107,10 @@ public final class SumDistinctDBAggregationFunction extends AbstractDistinctDBAg
     @Override
     protected String getFunction() {
         return "SUM";
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return IsDistinctDBFunctionParameters.class;
     }
 }

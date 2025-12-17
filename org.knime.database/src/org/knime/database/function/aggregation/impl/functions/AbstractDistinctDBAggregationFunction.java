@@ -46,6 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.function.aggregation.impl.functions.booleanoption.AbstractBooleanDBAggregationFunction;
 
@@ -93,5 +94,10 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return getFunction() + "(" + (isSelected() ? "DISTINCT (" : "") + subQuery + (isSelected() ? ")" : "") + ")";
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return IsDistinctDBFunctionParameters.class;
     }
 }

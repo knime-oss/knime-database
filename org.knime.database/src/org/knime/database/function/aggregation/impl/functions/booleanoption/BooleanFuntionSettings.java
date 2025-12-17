@@ -58,7 +58,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
  */
 public class BooleanFuntionSettings {
 
-    private static final String CFG_OPTION = "booleanOption";
+    static final String CFG_OPTION = "booleanOption";
 
     private final SettingsModelBoolean m_option;
 

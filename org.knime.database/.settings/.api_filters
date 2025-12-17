@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database" version="2">
+    <resource path="src/org/knime/database/function/aggregation/impl/functions/column/ColumnDBFunctionParameters.java" type="org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters">
+        <filter comment="Own API" id="574619656">
+            <message_arguments>
+                <message_argument value="AggregationOperatorParameters"/>
+                <message_argument value="ColumnDBFunctionParameters"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/function/aggregation/impl/functions/column/ColumnDBFunctionParameters.java" type="org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters$ColumnNameModifier">
+        <filter comment="Own API" id="576725006">
+            <message_arguments>
+                <message_argument value="Modifier"/>
+                <message_argument value="ColumnNameModifier"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Own API" id="643846161">
+            <message_arguments>
+                <message_argument value="WidgetGroupModifier"/>
+                <message_argument value="ColumnNameModifier"/>
+                <message_argument value="modify(ModificationWidgetGroupModifier)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/function/aggregation/impl/functions/column/ColumnDBFunctionParameters.java" type="org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters$ColumnNameRef">
+        <filter comment="Own API" id="576720909">
+            <message_arguments>
+                <message_argument value="Reference"/>
+                <message_argument value="ColumnNameRef"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

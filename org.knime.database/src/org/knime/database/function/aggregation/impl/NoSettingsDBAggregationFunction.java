@@ -48,6 +48,7 @@ package org.knime.database.function.aggregation.impl;
 
 import java.awt.Component;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -124,5 +125,11 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to do
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        // overridden to avoid coding message
+        return null;
     }
 }

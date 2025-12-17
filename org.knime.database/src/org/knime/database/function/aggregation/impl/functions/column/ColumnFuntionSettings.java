@@ -58,7 +58,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  */
 public class ColumnFuntionSettings {
 
-    private static final String CFG_OPTION = "columnName";
+    static final String CFG_OPTION = "columnName";
 
     private final SettingsModelString m_column;
 

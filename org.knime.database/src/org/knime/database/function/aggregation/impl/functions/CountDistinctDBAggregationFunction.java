@@ -46,6 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.def.LongCell;
@@ -108,5 +109,10 @@ public class CountDistinctDBAggregationFunction extends AbstractDistinctDBAggreg
     @Override
     public String getDescription() {
         return "Counts the number of (distinct) returned values.";
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return IsDistinctDBFunctionParameters.class;
     }
 }

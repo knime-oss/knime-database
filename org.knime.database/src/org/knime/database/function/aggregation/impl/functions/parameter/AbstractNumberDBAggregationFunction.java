@@ -48,8 +48,10 @@ package org.knime.database.function.aggregation.impl.functions.parameter;
 
 import javax.swing.JPanel;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -57,6 +59,13 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  * Abstract class that allows the user to enter a numeric parameter.
+ *
+ * <p><b>WebUI configuration dialog</b><br>
+ * To obtain a non-fallback webui dialog to configure the parameters of this function, derive your function's class from
+ * this class and override the {@link #getParametersClass()} method, providing your own parameters class.
+ *
+ * Your parameters class needs to `@PersistEmbedded` the {@link NumberParameterDBFunctionParameters} class, setting a
+ * title and description for it via its modifier {@link NumberParameterDBFunctionParameters.NumberParameterModifier}.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @since 4.4
@@ -135,5 +144,17 @@ public abstract class AbstractNumberDBAggregationFunction implements DBAggregati
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to do
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass()).coding(String.format("""
+                Aggregation function "%s" does not define a custom parameters class and will therefore \
+                use a fallback dialog. To provide a custom dialog, override `getParametersClass()` and provide a \
+                class implementing `AggregationOperatorParameters` that `@PersistEmbedded`s \
+                `NumberParameterDBFunctionParameters`, \
+                using `NumberParameterDBFunctionParameters.NumberParameterModifier` \
+                to set widget title and description. See class javadoc for more information.""", getId()));
+        return null;
     }
 }

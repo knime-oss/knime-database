@@ -46,7 +46,9 @@
 
 package org.knime.database.function.aggregation;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.database.dialect.DBSQLDialect;
 
@@ -86,4 +88,24 @@ public interface DBAggregationFunction extends AggregationFunction {
      * @return the name of the function used in the column name
      */
     String getColumnName();
+
+    /**
+     * Defines node parameters for this function. If the function has {@link AggregationFunction#hasOptionalSettings()
+     * optional settings} and this method is not overwritten, a fallback dialog is displayed from the node settings.
+     *
+     * @return the {@link AggregationOperatorParameters} class that holds the optional settings for this function, or
+     *         {@code null}, to signal fallback or no parameters
+     *
+     * @since 5.10
+     */
+    default Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass())
+            .coding(String.format("""
+                    Aggregation function "%s" does not define a custom parameters class and will therefore \
+                    use fallback parameters. To provide a custom dialog, \
+                    override `getParametersClass()` in your `DBAggregationFunction` implementation and provide a class \
+                    extending `AggregationOperatorParameters`. \
+                    """, getId()));
+        return null;
+    }
 }

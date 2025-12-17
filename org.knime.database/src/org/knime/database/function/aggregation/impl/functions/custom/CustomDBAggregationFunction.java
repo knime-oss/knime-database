@@ -46,6 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions.custom;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
@@ -186,5 +187,10 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         m_settings.configure(spec);
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return CustomDBAggregationFunctionParameters.class;
     }
 }

@@ -47,15 +47,25 @@
 package org.knime.database.extension.oracle.functions;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  * CORR_K aggregation function.
@@ -66,10 +76,23 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
 
     private static final String ID = "CORR_K";
 
-    private static final String DEFAULT = "COEFFICIENT";
+    private enum ReturnValue {
+        COEFFICIENT("Coefficient of correlation"),
+        ONE_SIDED_SIG("Positive one-tailed significance of the correlation"),
+        ONE_SIDED_SIG_NEG("Negative one-tailed significance of the correlation"),
+        TWO_SIDED_SIG("Two-tailed significance of the correlation");
 
-    private static final List<String> RETURN_VALUES =
-        Collections.unmodifiableList(Arrays.asList(DEFAULT, "ONE_SIDED_SIG", "ONE_SIDED_SIG_NEG", "TWO_SIDED_SIG"));
+        private final String m_label;
+
+        ReturnValue(final String label) {
+            m_label = label;
+        }
+    }
+
+    private static final String DEFAULT = ReturnValue.COEFFICIENT.name();
+
+    private static final List<String> RETURN_VALUES = Arrays.stream(ReturnValue.values()) //
+            .map(ReturnValue::name).toList();
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
@@ -89,6 +112,46 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
      */
     protected CorrKDBAggregationFunction() {
         super("Return value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DoubleValue.class);
+    }
+
+    @SuppressWarnings("restriction") // webui
+    static final class ParametersModification implements Modifier {
+
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                "Specify the second column for the correlation calculation").modify(group);
+            new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
+                "Specify the return value for the correlation calculation.", //
+                ReturnValuesChoicesProvider.class).modify(group);
+        }
+
+    }
+
+    static final class ReturnValuesChoicesProvider implements StringChoicesProvider {
+
+        @Override
+        public List<StringChoice> computeState(final NodeParametersInput context) {
+            return Arrays.stream(ReturnValue.values()) //
+                .map(rv -> new StringChoice(rv.name(), rv.m_label)) //
+                .toList();
+        }
+    }
+
+    @SuppressWarnings("restriction") // webui
+    @Modification(ParametersModification.class)
+    static final class CorrKParameters implements AggregationOperatorParameters {
+
+        @PersistEmbedded
+        ColumnDBFunctionParameters m_secondColumn = new ColumnDBFunctionParameters();
+
+        @PersistEmbedded
+        ParameterSelectionDBFunctionParameters m_parameter = new ParameterSelectionDBFunctionParameters(DEFAULT);
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return CorrKParameters.class;
     }
 
     @Override
@@ -133,10 +196,8 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(COEFFICIENT: Coefficient of correlation, "
-            + "ONE_SIDED_SIG: Positive one-tailed significance of the correlation, "
-            + "ONE_SIDED_SIG_NEG: Negative one-tailed significance of the correlation, "
-            + "TWO_SIDED_SIG: Two-tailed significance of the correlation.)";
+        return Arrays.stream(ReturnValue.values()) //
+                .map(rv -> rv.name() + ": " + rv.m_label).collect(Collectors.joining(", ", "(", ")"));
     }
 
     @Override

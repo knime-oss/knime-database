@@ -60,7 +60,7 @@ import org.knime.database.dialect.DBSQLDialect;
  */
 public class CustomDBAggregationFuntionSettings {
 
-    private static final String CFG_CUSTOM_FUNCTION = "customFunction";
+    static final String CFG_CUSTOM_FUNCTION = "customFunction";
 
     /** The column name place holder. */
     public static final String COLUMN_NAME = "#COLUMN_NAME#";

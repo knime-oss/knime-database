@@ -47,16 +47,26 @@
 package org.knime.database.extension.oracle.functions;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  * STATS_CROSSTAB aggregation function.
@@ -67,10 +77,26 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
 
     private static final String ID = "STATS_CROSSTAB";
 
-    private static final String DEFAULT = "CHISQ_SIG";
+    private enum ReturnValue {
+        CHISQ_SIG("Significance of observed chi-squared"),
+        CHISQ_OBS("Observed value of chi-squared"),
+        CHISQ_DF("Degree of freedom for chi-squared"),
+        PHI_COEFFICIENT("Phi coefficient"),
+        CRAMERS_V("Cramer's V statistic"),
+        CONT_COEFFICIENT("Contingency coefficient"),
+        COHENS_K("Cohen's Kappa");
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(Arrays.asList(DEFAULT, "CHISQ_OBS",
-        "CHISQ_DF", "PHI_COEFFICIENT", "CRAMERS_V", "CONT_COEFFICIENT", "COHENS_K"));
+        private final String m_label;
+
+        ReturnValue(final String label) {
+            m_label = label;
+        }
+    }
+
+    private static final String DEFAULT = ReturnValue.CHISQ_SIG.name();
+
+    private static final List<String> RETURN_VALUES = Arrays.stream(ReturnValue.values()) //
+            .map(ReturnValue::name).toList();
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
@@ -91,6 +117,42 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
      */
     private StatsCrosstabDBAggregationFunction() {
         super("Return value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DataValue.class);
+    }
+
+    @SuppressWarnings("restriction") // webui
+    static final class ParametersModification implements Modifier {
+
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            // the old dialog does not exclude the (primary) aggregation column here
+            new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                "Specify the second column of the crosstabulation").modify(group);
+            new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
+                "Specify the function used in the crosstabulation.", //
+                ReturnValuesChoicesProvider.class).modify(group);
+        }
+
+    }
+
+    static final class ReturnValuesChoicesProvider implements StringChoicesProvider {
+
+        @Override
+        public List<StringChoice> computeState(final NodeParametersInput context) {
+            return Arrays.stream(ReturnValue.values()) //
+                .map(rv -> new StringChoice(rv.name(), rv.m_label)) //
+                .toList();
+        }
+    }
+
+    @SuppressWarnings("restriction") // webui
+    @Modification(ParametersModification.class)
+    static final class StatsCrosstabParameters implements AggregationOperatorParameters {
+
+        @PersistEmbedded
+        ColumnDBFunctionParameters m_secondColumn;
+
+        @PersistEmbedded
+        ParameterSelectionDBFunctionParameters m_parameter;
     }
 
     @Override
@@ -124,14 +186,17 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
      * @return Description for return value parameters
      */
     public static String getReturnDescription() {
-        return "(CHISQ_OBS: Observed value of chi-squared, " + "CHISQ_SIG: Significance of observed chi-squared, "
-            + "CHISQ_DF: Degree of freedom for chi-squared, " + "PHI-COEFFICIENT: Phi coefficient, "
-            + "CRAMERS_V: Cramer's V statistic, " + "CONT_COEFFICIENT: Contingency coefficient, "
-            + "COHENS_K: Cohen's Kappa)";
+        return Arrays.stream(ReturnValue.values()) //
+                .map(rv -> rv.name() + ": " + rv.m_label).collect(Collectors.joining(", ", "(", ")"));
     }
 
     @Override
     public String getDescription() {
         return "Crosstabulation is a method used to analyze two nominal variables. " + getReturnDescription();
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return StatsCrosstabParameters.class;
     }
 }

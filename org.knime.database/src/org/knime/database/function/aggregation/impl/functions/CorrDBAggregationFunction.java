@@ -46,12 +46,24 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
+import java.util.List;
+
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
+import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters.DefaultColumnNameProvider;
+import org.knime.database.util.InputColumnsProvider;
+import org.knime.node.parameters.NodeParametersInput;
 
 /**
  *
@@ -80,6 +92,42 @@ public final class CorrDBAggregationFunction extends AbstractColumnDBAggregation
      */
     private CorrDBAggregationFunction() {
         super("Second column: ", null, DoubleValue.class);
+    }
+
+    private static final class NumericColumnsProvider extends InputColumnsProvider {
+        @Override
+        public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
+            return InputColumnsProvider.compatibleWith(DoubleValue.class, 0).columnChoices(context);
+        }
+    }
+
+    private static final class NumericColumnsDefault extends DefaultColumnNameProvider {
+        NumericColumnsDefault() {
+            super(NumericColumnsProvider.class);
+        }
+    }
+
+    @SuppressWarnings("restriction") // webui
+    static final class ParametersModification implements Modifier {
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                "Specify the second column for the correlation calculation",
+                new NumericColumnsDefault()).modify(group);
+        }
+    }
+
+    @SuppressWarnings("restriction") // webui
+    @Modification(ParametersModification.class)
+    static final class CorrParameters implements AggregationOperatorParameters {
+
+        @PersistEmbedded
+        ColumnDBFunctionParameters m_secondColumn = new ColumnDBFunctionParameters();
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return CorrParameters.class;
     }
 
     @Override

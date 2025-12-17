@@ -55,6 +55,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.node.DBNodeConfig;
+import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor;
 
 /**
  * Configuration class for database group by node.
@@ -227,6 +228,13 @@ public class DBGroupByConfig implements DBNodeConfig {
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.validateSettings(settings);
+
+        // added in 5.10 to validate that manual aggregation columns are not group-by columns
+        ManualAggregatorsArrayPersistor.validateManualColumnAggregators(settings, () -> {
+            final SettingsModelFilterString colFilter = m_groupByCols.createCloneWithValidatedValue(settings);
+            return colFilter.getIncludeList();
+        });
+
         final boolean addCountStar =
             ((SettingsModelBoolean)m_addCountStar.createCloneWithValidatedValue(settings)).getBooleanValue();
         final String colName =

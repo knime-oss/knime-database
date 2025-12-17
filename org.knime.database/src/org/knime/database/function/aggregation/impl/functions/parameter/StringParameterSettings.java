@@ -58,7 +58,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  */
 public class StringParameterSettings {
 
-    private static final String STRING_PARAM = "stringParameter";
+    static final String STRING_PARAM = "stringParameter";
 
     private final SettingsModelString m_string;
 

@@ -49,11 +49,14 @@ package org.knime.database.function.aggregation.impl.functions.presto;
 import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
@@ -67,9 +70,26 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumberEdit;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
+import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.NodeParametersPersistor;
+import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.persistence.Persistor;
+import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.EffectPredicate;
+import org.knime.node.parameters.updates.EffectPredicateProvider;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.util.BooleanReference;
+import org.knime.node.parameters.widget.number.NumberInputWidget;
+import org.knime.node.parameters.widget.number.NumberInputWidgetValidation;
 
 /**
  * This class adds support for the <CODE>APPROX_PERCENTILE</CODE> aggregation function.
@@ -80,26 +100,42 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
 
     private static final String ID = "APPROX_PERCENTILE";
 
-    private final SettingsModelBoolean m_useWeightModel = new SettingsModelBoolean("useWeight", false);
+    static final String CFG_USE_WEIGHT = "useWeight";
+
+    static final String CFG_WEIGHT = "weightParameter";
+
+    static final String CFG_PERCENTAGE = "percentageParameter";
+
+    static final String CFG_USE_ACCURACY = "useAccuracy";
+
+    static final String CFG_ACCURACY = "accuracyParameter";
+
+    private final SettingsModelBoolean m_useWeightModel = new SettingsModelBoolean(CFG_USE_WEIGHT, false);
+
+    private static final int DEFAULT_WEIGHT = 1;
 
     private final SettingsModelIntegerBounded m_weightModel =
-        new SettingsModelIntegerBounded("weightParameter", 1, 1, Integer.MAX_VALUE);
+        new SettingsModelIntegerBounded(CFG_WEIGHT, DEFAULT_WEIGHT, 1, Integer.MAX_VALUE);
 
     private final DialogComponentBoolean m_useWeightComponent =
         new DialogComponentBoolean(m_useWeightModel, "Weight: ");
 
     private final DialogComponentNumberEdit m_weightComponent = new DialogComponentNumberEdit(m_weightModel, "");
 
+    private static final double DEFAULT_PERCENTAGE = 0.5;
+
     private final SettingsModelDoubleBounded m_percentageModel =
-        new SettingsModelDoubleBounded("percentageParameter", 0.5, 0, 1);
+        new SettingsModelDoubleBounded(CFG_PERCENTAGE, DEFAULT_PERCENTAGE, 0, 1);
 
     private final DialogComponentNumberEdit m_percentageComponent =
         new DialogComponentNumberEdit(m_percentageModel, "Percentage: ");
 
-    private final SettingsModelBoolean m_useAccuracyModel = new SettingsModelBoolean("useAccuracy", false);
+    private final SettingsModelBoolean m_useAccuracyModel = new SettingsModelBoolean(CFG_USE_ACCURACY, false);
+
+    private static final double DEFAULT_ACCURACY = 0.5;
 
     private final SettingsModelDoubleBounded m_accuracyModel =
-        new SettingsModelDoubleBounded("accuracyParameter", 0.5, 0, 1);
+        new SettingsModelDoubleBounded(CFG_ACCURACY, DEFAULT_ACCURACY, 0, 1);
 
     private final DialogComponentBoolean m_useAccuracyComponent =
         new DialogComponentBoolean(m_useAccuracyModel, "Accuracy: ");
@@ -284,6 +320,168 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
     @Override
     public String getColumnName() {
         return getId();
+    }
+
+    /**
+     * Parameters class for APPROX_PERCENTILE aggregation function.
+     */
+    static final class ApproxPercentileParameters implements AggregationOperatorParameters {
+
+        private static final class IsPositiveIntValidation extends NumberInputWidgetValidation.MinValidation {
+            @Override
+            protected double getMin() {
+                return 1.0;
+            }
+        }
+
+        private static final class ZeroToOneMinValidation extends NumberInputWidgetValidation.MinValidation {
+            @Override
+            protected double getMin() {
+                return 0.0;
+            }
+        }
+
+        private static final class ZeroToOneMaxValidation extends NumberInputWidgetValidation.MaxValidation {
+            @Override
+            protected double getMax() {
+                return 1.0;
+            }
+        }
+
+        /* Support classes for transient isWeightEnabled field. */
+        interface Weight extends ParameterReference<Optional<Integer>> {
+        }
+
+        private static final class NoOpPersistor implements NodeParametersPersistor<Boolean> {
+
+            @Override
+            public Boolean load(final NodeSettingsRO settings) throws InvalidSettingsException {
+                // no-op
+                return Boolean.FALSE;
+            }
+
+            @Override
+            public void save(final Boolean param, final NodeSettingsWO settings) {
+                // no-op
+            }
+
+            @Override
+            public String[][] getConfigPaths() {
+                return new String[0][0];
+            }
+
+        }
+
+        @SuppressWarnings("restriction") // webui
+        static final class WeightEnabledProvider implements StateProvider<Boolean> {
+
+            private Supplier<Optional<Integer>> m_isWeightEnabledSupplier;
+
+            @Override
+            public void init(final StateProviderInitializer initializer) {
+                m_isWeightEnabledSupplier = initializer.computeFromValueSupplier(Weight.class);
+            }
+
+            @Override
+            public Boolean computeState(final NodeParametersInput parametersInput)
+                    throws StateComputationFailureException {
+                return m_isWeightEnabledSupplier.get().isPresent();
+            }
+
+        }
+
+        interface IsWeightEnabled extends BooleanReference {
+        }
+
+        static final class WeightIsEnabled implements EffectPredicateProvider {
+            @Override
+            public EffectPredicate init(final PredicateInitializer i) {
+                return i.getBoolean(IsWeightEnabled.class).isTrue();
+            }
+        }
+
+        /* END support classes for transient isWeightEnabled field. */
+
+        @Widget(title = "Weight",
+            description = "The per-item weight. Must be an integer value of at least one. "
+                + "It is effectively a replication count for the value in the percentile set.")
+        @NumberInputWidget(minValidation = IsPositiveIntValidation.class)
+        @Persistor(WeightPersistor.class)
+        @ValueReference(Weight.class)
+        Optional<Integer> m_weight = Optional.empty();
+
+        /* UIEXT-3203:
+         * We need to use a transient flag to indicate whether Optional (weight) has a checked checkbox or not. */
+        @Persistor(NoOpPersistor.class)
+        @ValueReference(IsWeightEnabled.class)
+        @ValueProvider(WeightEnabledProvider.class)
+        boolean m_isWeightEnabled;
+
+        @Widget(title = "Percentage",
+            description = "The percentage for the percentile calculation. Must be between zero and one "
+                + "and must be constant for all input rows.")
+        @NumberInputWidget(minValidation = ZeroToOneMinValidation.class, maxValidation = ZeroToOneMaxValidation.class)
+        @Persist(configKey = CFG_PERCENTAGE)
+        double m_percentage = DEFAULT_PERCENTAGE;
+
+        @Widget(title = "Accuracy",
+            description = "The maximum rank error of the approximation. Must be between zero and one. "
+                + "Only available when weight is specified.")
+        @NumberInputWidget(minValidation = ZeroToOneMinValidation.class, maxValidation = ZeroToOneMaxValidation.class)
+        @Effect(predicate = WeightIsEnabled.class, type = EffectType.SHOW)
+        @Persistor(AccuracyPersistor.class)
+        Optional<Double> m_accuracy = Optional.empty();
+
+        static final class WeightPersistor implements NodeParametersPersistor<Optional<Integer>> {
+
+            @Override
+            public Optional<Integer> load(final NodeSettingsRO settings) throws InvalidSettingsException {
+                final var useWeight = settings.getBoolean(CFG_USE_WEIGHT);
+                if (useWeight) {
+                    return Optional.of(settings.getInt(CFG_WEIGHT));
+                }
+                return Optional.empty();
+            }
+
+            @Override
+            public void save(final Optional<Integer> value, final NodeSettingsWO settings) {
+                settings.addBoolean(CFG_USE_WEIGHT, value.isPresent());
+                settings.addInt(CFG_WEIGHT, value.orElse(DEFAULT_WEIGHT));
+            }
+
+            @Override
+            public String[][] getConfigPaths() {
+                return new String[][]{{CFG_USE_WEIGHT}, {CFG_WEIGHT}};
+            }
+        }
+
+        static final class AccuracyPersistor implements NodeParametersPersistor<Optional<Double>> {
+
+            @Override
+            public Optional<Double> load(final NodeSettingsRO settings) throws InvalidSettingsException {
+                final var useAccuracy = settings.getBoolean(CFG_USE_ACCURACY);
+                if (useAccuracy) {
+                    return Optional.of(settings.getDouble(CFG_ACCURACY));
+                }
+                return Optional.empty();
+            }
+
+            @Override
+            public void save(final Optional<Double> value, final NodeSettingsWO settings) {
+                settings.addBoolean(CFG_USE_ACCURACY, value.isPresent());
+                settings.addDouble(CFG_ACCURACY, value.orElse(DEFAULT_ACCURACY));
+            }
+
+            @Override
+            public String[][] getConfigPaths() {
+                return new String[][]{{CFG_USE_ACCURACY}, {CFG_ACCURACY}};
+            }
+        }
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return ApproxPercentileParameters.class;
     }
 
 }

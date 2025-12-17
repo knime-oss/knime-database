@@ -58,7 +58,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  */
 public class ConcatDBAggregationFuntionSettings {
 
-    private static final String CFG_SEPARATOR = "groupSeparator";
+    static final String CFG_SEPARATOR = "groupSeparator";
 
     private final SettingsModelString m_separator;
 

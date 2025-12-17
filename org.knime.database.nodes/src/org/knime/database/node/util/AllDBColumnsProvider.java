@@ -48,36 +48,56 @@
  */
 package org.knime.database.node.util;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
 import org.knime.node.parameters.widget.choices.util.InputTableIndexHolder;
 
 /**
- * Offers as options all column from the input DB data port at a given index. By default, the first input table is used.
+ * Offers as options all columns from the input DB data port at a given index. By default,
+ * the first input table is used.
  *
  * @author Marc Bux, KNIME GmbH, Berlin, Germany
  * @since 5.5
  */
-@SuppressWarnings("restriction")
 public class AllDBColumnsProvider implements ColumnChoicesProvider, InputTableIndexHolder {
 
     @Override
     public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
-        var spec = context.getInPortSpec(getInputTableIndex());
+        return columns(context, getInputTableIndex()).toList();
+    }
 
-        if (spec.isEmpty()) {
-            return Collections.emptyList();
-        }
+    private static Stream<DataColumnSpec> columns(final NodeParametersInput context, final int idx) {
+        return context.getInPortSpec(idx) //
+            .map(spec -> {
+                if (spec instanceof DBDataPortObjectSpec dbSpec) {
+                    return dbSpec.getData().getKNIMETableSpec().stream();
+                }
+                throw new IllegalArgumentException("PortObjectSpec is not an instance of DBDataPortObjectSpec");
+            }).orElse(Stream.empty());
+    }
 
-        if (spec.get() instanceof DBDataPortObjectSpec dbSpec) {
-            return dbSpec.getData().getKNIMETableSpec().stream().toList();
-        } else {
-            throw new IllegalArgumentException("PortObjectSpec is not an instance of DBDataPortObjectSpec");
-        }
+    /**
+     * All options as in {@link AllDBColumnsProvider} <b>except</b> those matching the given predicate.
+     *
+     * @param exclusionPredicate predicate to exclude columns
+     * @return valid options
+     *
+     * @since 5.10
+     */
+    public static ColumnChoicesProvider except(final Predicate<? super DataColumnSpec> exclusionPredicate) {
+        return new AllDBColumnsProvider() {
+            @Override
+            public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
+                return columns(context, getInputTableIndex())
+                    .filter(exclusionPredicate.negate())
+                    .toList();
+            }
+        };
     }
 }

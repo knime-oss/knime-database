@@ -128,21 +128,8 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
         add(m_secondColumnComponent.getComponentPanel(), c);
         c.gridx++;
         final JButton addPlaceHolderButton = new JButton("Add place holder");
-        addPlaceHolderButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                final String stringValue = functionModel.getStringValue();
-                final int idx = stringValue.lastIndexOf(")");
-                final String newVal;
-                if (idx < 0) {
-                    newVal = stringValue + CustomDBAggregationFuntionSettings.SECOND_COLUMN_NAME;
-                } else {
-                    newVal = stringValue.substring(0, idx) + ", "
-                        + CustomDBAggregationFuntionSettings.SECOND_COLUMN_NAME + stringValue.substring(idx);
-                }
-                functionModel.setStringValue(newVal);
-            }
-        });
+        addPlaceHolderButton.addActionListener(
+            e -> functionModel.setStringValue(appendSecondColumnPlaceholder(functionModel.getStringValue())));
         add(addPlaceHolderButton, c);
     }
 
@@ -162,5 +149,20 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
         m_resultColComponent.loadSettingsFrom(settings, specs);
         m_secondColumnComponent.loadSettingsFrom(settings, specs);
 
+    }
+
+    /**
+     * Appends the second column placeholder as last function call argument.
+     *
+     * @param functionCall the function call
+     * @return the function call with the second column placeholder appended
+     */
+    static String appendSecondColumnPlaceholder(final String functionCall) {
+        final int idx = functionCall.lastIndexOf(")");
+        if (idx < 0) {
+            return functionCall + CustomDBAggregationFuntionSettings.SECOND_COLUMN_NAME;
+        }
+        return functionCall.substring(0, idx) + ", " + CustomDBAggregationFuntionSettings.SECOND_COLUMN_NAME
+            + functionCall.substring(idx);
     }
 }

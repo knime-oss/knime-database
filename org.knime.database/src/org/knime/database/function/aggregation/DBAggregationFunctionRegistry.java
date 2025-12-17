@@ -46,6 +46,11 @@
 
 package org.knime.database.function.aggregation;
 
+import java.util.Collection;
+import java.util.List;
+
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 
 /**
@@ -61,5 +66,18 @@ public interface DBAggregationFunctionRegistry {
      * @return the {@link DBAggregationFunctionSet} of all supported {@link DBAggregationFunction}s
      */
     DBAggregationFunctionSet getAggregationFunctions(DBType dbType);
+
+    /**
+     * Returns all registered parameter classes for the database aggregation functions.
+     *
+     * @return all registered parameter classes
+     *
+     * @since 5.10
+     */
+    default Collection<Class<? extends AggregationOperatorParameters>> getAllRegisteredParameterClasses() {
+        NodeLogger.getLogger(DBAggregationFunctionRegistry.class)
+            .coding(() -> "Registry \"%s\" returns empty parameters class collection.".formatted(getClass().getName()));
+        return List.of();
+    }
 
 }

@@ -50,15 +50,31 @@ import java.util.List;
 
 import javax.swing.JPanel;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.dialect.DBSQLDialect;
 
 /**
- * Abstract class that allows the user to enter a number parameter and select a function
+ * Abstract class that allows the user to enter a number parameter and select a function.
+ *
+ * <p>
+ * <b>WebUI configuration dialog</b><br>
+ * To obtain a non-fallback webui dialog to configure the parameters of this function, derive your function's class from
+ * this class and override the {@link #getParametersClass()} method, providing your own parameters class.
+ *
+ * Your parameters class needs to embed (via {@code @PersistEmbedded}) the following classes,
+ * using their contained modifier classes to set title, description and optional choices providers:
+ *
+ * <ul>
+ * <li>{@link NumberParameterDBFunctionParameters} class and
+ * {@link NumberParameterDBFunctionParameters.NumberParameterModifier}
+ * <li>{@link ParameterSelectionDBFunctionParameters} class and
+ * {@link ParameterSelectionDBFunctionParameters.ParameterModifier}
  *
  * @author Ole Ostergaard, KNIME.com
  */
@@ -150,5 +166,17 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction extends 
      */
     public String getSelectedFunction() {
         return m_selectFunctionSettings.getParameter();
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        NodeLogger.getLogger(getClass()).coding(String.format("""
+                Aggregation function "%s" does not define a custom parameters class and will therefore \
+                use a fallback dialog. To provide a custom dialog, override `getParametersClass()` and provide a \
+                class implementing `AggregationOperatorParameters` that `@PersistEmbedded`s \
+                `NumberParameterDBFunctionParameters` and `ParameterSelectionDBFunctionParameters`, \
+                using their respective modifiers to set widget title, description and choices provider. \
+                See class javadoc for more information.""", getId()));
+        return null;
     }
 }

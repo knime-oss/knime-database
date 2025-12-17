@@ -46,16 +46,30 @@
 
 package org.knime.database.node.manipulation.groupby;
 
+import java.io.IOException;
+import java.util.List;
+
+import org.apache.xmlbeans.XmlException;
+import org.knime.core.node.NodeDescription;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.dialog.NodeDialog;
+import org.knime.core.webui.node.dialog.NodeDialogFactory;
+import org.knime.core.webui.node.dialog.NodeDialogManager;
+import org.knime.core.webui.node.dialog.SettingsType;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
+import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
+import org.knime.node.impl.description.PortDescription;
+import org.xml.sax.SAXException;
 
 /**
  * Factory class for the database group by node.
  *
  * @author Mor Kalla
  */
-public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> {
+@SuppressWarnings("restriction") // pending API
+public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> implements NodeDialogFactory {
 
     @Override
     public DBGroupByNodeModel createNodeModel() {
@@ -79,6 +93,68 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
 
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBGroupByNodeDialog();
+        return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
+    }
+
+    @Override
+    protected NodeDescription createNodeDescription() throws SAXException, IOException, XmlException {
+        return DefaultNodeDescriptionUtil.createNodeDescription(
+            "DB GroupBy", "db_group.png",
+            List.of(PortDescription.fixedPort("DB Data", "DB Data to apply group by.")),
+            List.of(PortDescription.fixedPort("Grouped DB Data", "DB Data with grouped rows.")),
+            "The DB GroupBy node allows to group by the selected columns and output aggregated data to the generated "
+            + "groups.",
+            """
+            <p>
+            This node allows rows to be grouped by the selected columns from the input DB Data object.
+            Within the dialog, an <i>SQL GROUP BY</i> clause is interactively created by selecting the columns to group
+            by and the columns to aggregate.
+           </p>
+           <p>
+           The columns to aggregate can be either defined by selecting the columns directly,
+           by name based on a search pattern or based on the data type. Input columns are handled in
+           this order and only considered once e.g. columns that are added directly on the
+           "Manual Aggregation" tab are ignored even if their name matches a search pattern on the
+           "Pattern Based Aggregation" tab or their type matches a defined type on the
+           "Type Based Aggregation" tab. The same holds for columns that are added based on a search pattern.
+           They are ignored even if they match a criterion that has been defined in the "Type Based Aggregation" tab.
+           </p>
+           <p>
+            The "Manual Aggregation" tab allows you to change the aggregation method of more than one
+            column. In order to do so select the columns to change, open the context menu with a right mouse click
+            and select the aggregation method to use.
+           </p>
+           <p>
+            In the "Pattern Based Aggregation" tab you can assign aggregation methods to columns based on a
+            search pattern. The pattern can be either a string with wildcards or a
+            <a href="http://www.java.sun.com/javase/6/docs/api/java/util/regex/Pattern.html#sum">regular expression</a>.
+            Columns where the name matches the pattern but where the data type is not compatible with the
+            selected aggregation method are ignored. Only columns that have not been selected as group column or
+            that have not been selected as aggregation column on the "Manual Aggregation" tab are considered.
+           </p>
+           <p>
+            The "Type Based Aggregation" tab allows to select an aggregation method for all columns of a certain
+            data type e.g. to compute the mean for all decimal columns (DoubleCell). Only columns that have not
+            been handled by the other tabs e.g. group, column based and pattern based are considered.
+            The data type list to choose from contains basic types e.g String, Double, etc. and all data types
+            the current input table contains.
+           </p>
+            <p>
+            A detailed description of the available aggregation methods can be
+            found on the 'Description' tab in the node dialog.
+           </p>
+            """,
+            /*external resources*/List.of(),
+            DBGroupByNodeParameters.class,
+            /*view descriptions*/List.of(),
+            NodeType.Manipulator,
+            List.of("database", "db"),
+            /*since version -> existing node*/null
+            );
+    }
+
+    @Override
+    public NodeDialog createNodeDialog() {
+        return new DefaultNodeDialog(SettingsType.MODEL, DBGroupByNodeParameters.class);
     }
 }

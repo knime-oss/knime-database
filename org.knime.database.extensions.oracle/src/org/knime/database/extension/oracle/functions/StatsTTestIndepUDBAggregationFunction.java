@@ -47,16 +47,27 @@
 package org.knime.database.extension.oracle.functions;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.StringValue;
 import org.knime.core.data.def.DoubleCell;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectOptionalParameterAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterDBFunctionParameters;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.widget.choices.StringChoice;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
  * STATS_T_TEST_INDEPU aggregation function.
@@ -68,10 +79,23 @@ public final class StatsTTestIndepUDBAggregationFunction
 
     private static final String ID = "STATS_T_TEST_INDEPU";
 
-    private static final String DEFAULT = "TWO_SIDED_SIG";
+    private enum ReturnValue {
+        TWO_SIDED_SIG("Two-tailed significance of t"),
+        ONE_SIDED_SIG("One-tailed significance of t"),
+        STATISTIC("The observed value of t"),
+        DF("Degree of freedom");
 
-    private static final List<String> RETURN_VALUES =
-        Collections.unmodifiableList(Arrays.asList("TWO_SIDED_SIG", "ONE_SIDED_SIG", "STATISTIC", "DF"));
+        private final String m_label;
+
+        ReturnValue(final String label) {
+            m_label = label;
+        }
+    }
+
+    private static final String DEFAULT = ReturnValue.TWO_SIDED_SIG.name();
+
+    private static final List<String> RETURN_VALUES = Arrays.stream(ReturnValue.values()) //
+            .map(ReturnValue::name).toList();
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
@@ -93,6 +117,51 @@ public final class StatsTTestIndepUDBAggregationFunction
     private StatsTTestIndepUDBAggregationFunction() {
         super("Return value: ", DEFAULT, RETURN_VALUES, "High/Upper tail in first column: ", "", "Second column: ",
             null, DataValue.class);
+    }
+
+    @SuppressWarnings("restriction") // webui
+    static final class ParametersModification implements Modifier {
+
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                "Specify the second column for the independent t-test (unequal variances)").modify(group);
+            new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
+                "Specify the return value for the test.", //
+                ReturnValuesChoicesProvider.class).modify(group);
+            new StringParameterDBFunctionParameters.StringParameterModifier("High/Upper tail in first column",
+                "Specify the value representing the high/upper tail in the first column").modify(group);
+        }
+
+    }
+
+    static final class ReturnValuesChoicesProvider implements StringChoicesProvider {
+
+        @Override
+        public List<StringChoice> computeState(final NodeParametersInput context) {
+            return Arrays.stream(ReturnValue.values()) //
+                .map(rv -> new StringChoice(rv.name(), rv.m_label)) //
+                .toList();
+        }
+    }
+
+    @SuppressWarnings("restriction") // webui
+    @Modification(ParametersModification.class)
+    static final class StatsTTestIndepUParameters implements AggregationOperatorParameters {
+
+        @PersistEmbedded
+        ColumnDBFunctionParameters m_secondColumn = new ColumnDBFunctionParameters();
+
+        @PersistEmbedded
+        ParameterSelectionDBFunctionParameters m_parameter = new ParameterSelectionDBFunctionParameters(DEFAULT);
+
+        @PersistEmbedded
+        StringParameterDBFunctionParameters m_stringParameter = new StringParameterDBFunctionParameters("");
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return StatsTTestIndepUParameters.class;
     }
 
     @Override
@@ -130,8 +199,8 @@ public final class StatsTTestIndepUDBAggregationFunction
      * @return Description for return value parameters
      */
     public static String getReturnDescription() {
-        return "(TWO_SIDED_SIG: Two-tailed significance of t, " + "STATISTIC: The observed value of t, "
-            + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
+        return Arrays.stream(ReturnValue.values()) //
+                .map(rv -> rv.name() + ": " + rv.m_label).collect(Collectors.joining(", ", "(", ")"));
     }
 
     @Override

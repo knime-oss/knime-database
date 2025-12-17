@@ -46,6 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
@@ -108,5 +109,10 @@ public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAg
     @Override
     protected String getFunction() {
         return "AVG";
+    }
+
+    @Override
+    public Class<? extends AggregationOperatorParameters> getParametersClass() {
+        return IsDistinctDBFunctionParameters.class;
     }
 }

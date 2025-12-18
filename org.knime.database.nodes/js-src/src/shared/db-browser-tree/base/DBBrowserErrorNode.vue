@@ -26,10 +26,10 @@ const emit = defineEmits<{
 <style scoped lang="postcss">
 .tree-node {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
   gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 
   .error-text {
     flex-shrink: 1;

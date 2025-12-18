@@ -71,8 +71,8 @@ const showLoadingError = ({
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: var(--knime-dove-gray);
   font-size: 12px;
   font-weight: 500;
+  color: var(--knime-dove-gray);
 }
 </style>

@@ -65,8 +65,8 @@ const emit = defineEmits<{
  */
 .tree-node {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   width: 100%;
 
   /* Title: icon and name */

@@ -8,7 +8,7 @@ const { label } = defineProps<{ label: string }>();
 
 <style scoped lang="postcss">
 .tree-node {
-  color: var(--knime-dove-gray);
   font-style: italic;
+  color: var(--knime-dove-gray);
 }
 </style>

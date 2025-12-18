@@ -472,8 +472,8 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
 /* Full tree */
 .db-browser {
   display: flex;
-  justify-content: flex-end;
   flex-direction: column;
+  justify-content: flex-end;
   padding: 0 8px;
 
   .reload-button {
@@ -492,9 +492,9 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
 
 /* Skeleton loading state */
 .loading-skeleton-container {
-  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 8px;
 }
 </style>

@@ -35,7 +35,7 @@ const scriptingService = createScriptingServiceMock({
 
 export default {
   scriptingService,
-  settingsService: createSettingsServiceMock(INITIAL_SETTINGS),
+  settingsService: createSettingsServiceMock({ settings: INITIAL_SETTINGS }),
   initialData: INITIAL_DATA,
   displayMode: "large",
 } satisfies InitMockData;

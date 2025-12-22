@@ -47,15 +47,16 @@
 package org.knime.database.node.io.reader.query;
 
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
+import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
 
 /**
  * Factory class for the Database Query node.
  *
  * @author Gal Rubinstein
  */
-public final class DBQueryReaderNodeFactory extends NodeFactory<DBQueryReaderNodeModel> {
+public final class DBQueryReaderNodeFactory extends AbstractFallbackScriptingNodeFactory<DBQueryReaderNodeModel> {
 
     @Override
     public DBQueryReaderNodeModel createNodeModel() {
@@ -74,12 +75,12 @@ public final class DBQueryReaderNodeFactory extends NodeFactory<DBQueryReaderNod
     }
 
     @Override
-    public boolean hasDialog() {
-        return true;
+    public AbstractDefaultScriptingNodeDialog createNodeDialog() {
+        return new DBQueryReaderScriptingNodeDialog();
     }
 
     @Override
-    public NodeDialogPane createNodeDialogPane() {
+    public NodeDialogPane createLegacyNodeDialogPane() {
         return new DBQueryReaderNodeDialog();
     }
 }

@@ -53,6 +53,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog.StaticCompletionItem;
@@ -93,7 +95,7 @@ public final class DBScriptingNodeUtils {
      * Set of flow variable types supported in database scripting nodes (String, Integer, Double).
      */
     public static final Set<VariableType<?>> SUPPORTED_VARIABLE_TYPES =
-            Set.of(VariableType.StringType.INSTANCE, VariableType.IntType.INSTANCE, VariableType.DoubleType.INSTANCE);
+        Set.of(VariableType.StringType.INSTANCE, VariableType.IntType.INSTANCE, VariableType.DoubleType.INSTANCE);
 
     private static char getFlowVariableTypePrefix(final FlowVariable variable) {
         if (variable.getVariableType().getSimpleType() == Double.class) {
@@ -129,6 +131,19 @@ public final class DBScriptingNodeUtils {
                         fv.getVariableType().getSimpleType().getSimpleName()));
                 }
             });
+
+        // Add columns
+        var inputSpecs = Optional.ofNullable(workflowControl.getInputSpec()) //
+            .orElse(new PortObjectSpec[0]);
+
+        if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
+            tableSpec.forEach(dcs -> items.add( //
+                new StaticCompletionItem( //
+                    "$" + dcs.getName() + "$", //
+                    null, //
+                    "Input column '" + dcs.getName() + "'", //
+                    dcs.getType().getName())));
+        }
 
         return items.toArray(StaticCompletionItem[]::new);
     }

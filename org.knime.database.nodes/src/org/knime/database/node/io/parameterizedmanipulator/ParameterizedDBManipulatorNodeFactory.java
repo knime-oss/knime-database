@@ -47,15 +47,16 @@
 package org.knime.database.node.io.parameterizedmanipulator;
 
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
+import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
 
 /**
  * The <code>NodeFactory</code> for the parameterized db manipulation node.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class ParameterizedDBManipulatorNodeFactory extends NodeFactory<ParameterizedDBManipulatorNodeModel> {
+public class ParameterizedDBManipulatorNodeFactory extends AbstractFallbackScriptingNodeFactory<ParameterizedDBManipulatorNodeModel> {
 
     @Override
     public ParameterizedDBManipulatorNodeModel createNodeModel() {
@@ -74,13 +75,13 @@ public class ParameterizedDBManipulatorNodeFactory extends NodeFactory<Parameter
     }
 
     @Override
-    public boolean hasDialog() {
-        return true;
+    public NodeDialogPane createLegacyNodeDialogPane() {
+        return new ParameterizedDBManipulatorNodeDialog();
     }
 
     @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new ParameterizedDBManipulatorNodeDialog();
+    public AbstractDefaultScriptingNodeDialog createNodeDialog() {
+        return new ParameterizedDBManipulatorScriptingNodeDialog();
     }
 
 }

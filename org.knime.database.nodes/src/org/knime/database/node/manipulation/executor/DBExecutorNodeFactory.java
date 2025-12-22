@@ -47,15 +47,16 @@
 package org.knime.database.node.manipulation.executor;
 
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
+import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
 
 /**
  * Factory class for the database sql executor node.
  *
  * @author Mor Kalla
  */
-public final class DBExecutorNodeFactory extends NodeFactory<DBExecutorNodeModel> {
+public final class DBExecutorNodeFactory extends AbstractFallbackScriptingNodeFactory<DBExecutorNodeModel> {
 
     @Override
     public DBExecutorNodeModel createNodeModel() {
@@ -74,12 +75,12 @@ public final class DBExecutorNodeFactory extends NodeFactory<DBExecutorNodeModel
     }
 
     @Override
-    public boolean hasDialog() {
-        return true;
+    public AbstractDefaultScriptingNodeDialog createNodeDialog() {
+        return new DBExecutorScriptingNodeDialog();
     }
 
     @Override
-    public NodeDialogPane createNodeDialogPane() {
+    public NodeDialogPane createLegacyNodeDialogPane() {
         return new DBExecutorNodeDialog();
     }
 }

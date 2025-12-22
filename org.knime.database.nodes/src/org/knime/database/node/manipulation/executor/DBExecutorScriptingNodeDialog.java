@@ -48,22 +48,16 @@
  */
 package org.knime.database.node.manipulation.executor;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
-import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.NodeContext;
-import org.knime.core.node.workflow.VariableType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
 import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
+import org.knime.database.node.webui.util.DBScriptingNodeUtils;
 
 /**
  * WebUI Scripting node dialog for the DB SQL Executor node
@@ -76,101 +70,29 @@ class DBExecutorScriptingNodeDialog extends AbstractDefaultScriptingNodeDialog {
         super(DBExecutorScriptingNodeParameters.class);
     }
 
-    private static final String COLUMN_ALIAS_TEMPLATE = """
-            {{~#if subItems.[0].insertionText~}}
-                {{ subItems.[0].insertionText }}
-            {{~else~}}
-                ${{~{ subItems.[0].name }~}}$
-            {{~/if~}}
-            """;
-
-    private static final String FLOWVAR_ALIAS_TEMPLATE = """
-            {{#when subItems.[0].type.id 'eq' 'INTEGER'~}}
-              $${I {{~{ subItems.[0].name }~}} }$$
-            {{~/when~}}
-            {{~#when subItems.[0].type.id 'eq' 'DOUBLE'~}}
-              $${D {{~{subItems.[0].name}~}} }$$
-            {{~/when~}}
-            {{~#when subItems.[0].type.id 'eq' 'STRING'~}}
-              $${S {{~{subItems.[0].name}~}} }$$
-            {{~/when}}""";
-
-    private static final Set<VariableType<?>> SUPPORTED_VARIABLE_TYPES =
-        Set.of(VariableType.StringType.INSTANCE, VariableType.IntType.INSTANCE, VariableType.DoubleType.INSTANCE);
-
     @Override
     protected GenericInitialDataBuilder getInitialData(final NodeContext context) {
         var workflowControl = new WorkflowControl(context.getNodeContainer());
         return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
             .addDataSupplier("mainScriptConfigKey", () -> "statement") //
-            .addDataSupplier("inputObjects", () -> {
-                var inputSpecs = Optional.ofNullable(workflowControl.getInputSpec()) //
-                    .orElse(new PortObjectSpec[0]);
-
-                var inputObjects = new ArrayList<InputOutputModel>();
-
-                // Check if we have at least one input and it's a DataTableSpec
-                if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
-                    // Create a single InputOutputModel representing the table with all its columns
-                    var inputModel = InputOutputModel.table() //
-                        .name("Input Table") //
-                        .subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE) //
-                        .subItems(tableSpec, dataType -> dataType.getName()) //
-                        .build();
-                    inputObjects.add(inputModel);
-                }
-
-                return inputObjects;
-            }) //
+            .addDataSupplier("inputObjects", Collections::emptyList) //
             .addDataSupplier("flowVariables", () -> {
                 var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
                     .map(stack -> stack.getAllAvailableFlowVariables().values()) //
                     .orElseGet(List::of) //
                     .stream() //
-                    .filter(fv -> SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) //
+                    .filter(fv -> DBScriptingNodeUtils.SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) //
                     .toList();
 
                 return InputOutputModel.flowVariables() //
                     .subItems(flowVariables, varType -> true) //
-                    .subItemCodeAliasTemplate(FLOWVAR_ALIAS_TEMPLATE) //
+                    .subItemCodeAliasTemplate(DBScriptingNodeUtils.FLOWVAR_ALIAS_TEMPLATE) //
                     .build();
             }) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
             .addDataSupplier("language", () -> "sql") //
             .addDataSupplier("fileName", () -> "script.sql") //
-            .addDataSupplier("staticCompletionItems", () -> getCompletionItems(workflowControl));
-    }
-
-    private static char getFlowVariableTypePrefix(final FlowVariable variable) {
-        if (variable.getVariableType().getSimpleType() == Double.class) {
-            return 'D';
-        } else if (variable.getVariableType().getSimpleType() == String.class) {
-            return 'S';
-        } else if (variable.getVariableType().getSimpleType() == Integer.class) {
-            return 'I';
-        }
-        throw new IllegalArgumentException(
-            "Flow Variable is of unsupported type: " + variable.getVariableType().getIdentifier());
-    }
-
-    private static StaticCompletionItem[] getCompletionItems(final WorkflowControl workflowControl) {
-        Set<StaticCompletionItem> items = new HashSet<>();
-
-        // Add flow variables
-        Optional.ofNullable(workflowControl.getFlowObjectStack()) //
-            .map(stack -> stack.getAllAvailableFlowVariables().values()) //
-            .orElseGet(List::of) //
-            .forEach(fv -> {
-                if (SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) {
-                    items.add(new StaticCompletionItem(//
-                        "$${" + getFlowVariableTypePrefix(fv) + fv.getName() + "}$$", //
-                        null, //
-                        "Input flow variable '" + fv.getName() + "'", //
-                        fv.getVariableType().getSimpleType().getSimpleName()));
-                }
-            });
-
-        return items.toArray(StaticCompletionItem[]::new);
+            .addDataSupplier("staticCompletionItems", () -> DBScriptingNodeUtils.getCompletionItems(workflowControl));
     }
 
 }

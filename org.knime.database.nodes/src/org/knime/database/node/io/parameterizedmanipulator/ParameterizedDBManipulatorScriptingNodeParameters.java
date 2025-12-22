@@ -48,9 +48,14 @@
  */
 package org.knime.database.node.io.parameterizedmanipulator;
 
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.NodeParametersPersistor;
 import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation;
 
@@ -79,4 +84,47 @@ class ParameterizedDBManipulatorScriptingNodeParameters implements NodeParameter
         description = "Enable this to append two additional (status and error) columns to the output table (see description).")
     @Persist(configKey = "showStatus")
     boolean m_showStatus = true;
+
+    /**
+     * TODO: replace everything below by proper type mapping
+     */
+    @Persistor(MockTypeMappingPersistor.class)
+    MockTypeMapping m_typeMapping = new MockTypeMapping();
+
+    /**
+     * Mock type mapping placeholder for database type mappings.
+     */
+    static class MockTypeMapping {
+    }
+
+    /**
+     * Custom persistor for MockTypeMapping that saves/loads an empty NodeSettings object.
+     */
+    static final class MockTypeMappingPersistor implements NodeParametersPersistor<MockTypeMapping> {
+
+        private static final String CFG_KEY = "knime_to_external_mapping";
+        private static final String CFG_RULES_KEY = "name_to_type_mapping_rules";
+
+        @Override
+        public MockTypeMapping load(final NodeSettingsRO settings) throws InvalidSettingsException {
+            // Load empty NodeSettings object from the config key, or create empty one if not present
+            if (settings.containsKey(CFG_KEY)) {
+                settings.getNodeSettings(CFG_KEY);
+            }
+            return new MockTypeMapping();
+        }
+
+        @Override
+        public void save(final MockTypeMapping param, final NodeSettingsWO settings) {
+            // Save NodeSettings structure expected by SettingsModelDataTypeMapping
+            var mappingSettings = settings.addNodeSettings(CFG_KEY);
+            // Add empty rules config that SettingsModelDataTypeMapping expects
+            mappingSettings.addNodeSettings(CFG_RULES_KEY);
+        }
+
+        @Override
+        public String[][] getConfigPaths() {
+            return new String[][]{{CFG_KEY}};
+        }
+    }
 }

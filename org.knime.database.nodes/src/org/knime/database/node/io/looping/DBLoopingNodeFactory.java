@@ -47,15 +47,16 @@
 package org.knime.database.node.io.looping;
 
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
+import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
 
 /**
  * The <code>NodeFactory</code> for the database looping node.
  *
  * @author Zkriya Rakhimberdiyev
  */
-public class DBLoopingNodeFactory extends NodeFactory<DBLoopingNodeModel> {
+public class DBLoopingNodeFactory extends AbstractFallbackScriptingNodeFactory<DBLoopingNodeModel> {
 
     @Override
     public DBLoopingNodeModel createNodeModel() {
@@ -74,12 +75,12 @@ public class DBLoopingNodeFactory extends NodeFactory<DBLoopingNodeModel> {
     }
 
     @Override
-    public boolean hasDialog() {
-        return true;
+    public AbstractDefaultScriptingNodeDialog createNodeDialog() {
+        return new DBLoopingScriptingNodeDialog();
     }
 
     @Override
-    public NodeDialogPane createNodeDialogPane() {
+    public NodeDialogPane createLegacyNodeDialogPane() {
         return new DBLoopingNodeDialog();
     }
 }

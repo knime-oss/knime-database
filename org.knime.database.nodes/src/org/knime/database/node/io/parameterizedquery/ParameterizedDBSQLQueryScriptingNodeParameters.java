@@ -48,14 +48,14 @@
  */
 package org.knime.database.node.io.parameterizedquery;
 
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
+import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMapping;
+import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMappingPersistor;
+import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMapping;
+import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMappingPersistor;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
-import org.knime.node.parameters.persistence.NodeParametersPersistor;
 import org.knime.node.parameters.persistence.Persist;
 import org.knime.node.parameters.persistence.Persistor;
 
@@ -87,7 +87,6 @@ public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParam
                 missing cells. All input rows will be retained.
                 """)
     @Persist(configKey = "include_empty_results")
-    //@Effect(predicate = AppendInputColumnsSelected.class, type = EffectType.SHOW)
     @Layout(OutputOptionsSection.class)
     boolean m_includeEmptyResults = ParameterizedDBSQLQueryNodeModel.DEFAULT_INCLUDE_EMPTY_RESULTS;
 
@@ -97,7 +96,6 @@ public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParam
                 will be appended to the output table.
                 """)
     @Persist(configKey = "retain_all_columns")
-    //@Effect(predicate = AppendInputColumnsSelected.class, type = EffectType.SHOW)
     @Layout(OutputOptionsSection.class)
     boolean m_retainAllColumns = ParameterizedDBSQLQueryNodeModel.DEFAULT_RETAIN_ALL_COLUMNS;
 
@@ -111,87 +109,11 @@ public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParam
     boolean m_failIfException = ParameterizedDBSQLQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION;
 
     /**
-     * TODO: replace everything below by proper type mapping
+     * TODO: replace by proper type mapping
      */
-    @Persistor(KnimeToExternalMappingPersistor.class)
-    MockTypeMapping m_knimeToExternalMapping = new MockTypeMapping();
+    @Persistor(KnimeToExternalMockTypeMappingPersistor.class)
+    KnimeToExternalMockTypeMapping m_knimeToExternalMapping = new KnimeToExternalMockTypeMapping();
 
-    @Persistor(ExternalToKnimeMappingPersistor.class)
-    MockTypeMapping m_externalToKnimeMapping = new MockTypeMapping();
-
-    /**
-     * Mock type mapping placeholder for database type mappings.
-     */
-    static class MockTypeMapping {
-    }
-
-    /**
-     * Custom persistor for knime_to_external_mapping that saves/loads an empty NodeSettings object.
-     */
-    static final class KnimeToExternalMappingPersistor implements NodeParametersPersistor<MockTypeMapping> {
-
-        private static final String CFG_KEY = "knime_to_external_mapping";
-        private static final String CFG_RULES_KEY = "name_to_type_mapping_rules";
-
-        @Override
-        public MockTypeMapping load(final NodeSettingsRO settings) throws InvalidSettingsException {
-            // Load empty NodeSettings object from the config key, or create empty one if not present
-            if (settings.containsKey(CFG_KEY)) {
-                settings.getNodeSettings(CFG_KEY);
-            }
-            return new MockTypeMapping();
-        }
-
-        @Override
-        public void save(final MockTypeMapping param, final NodeSettingsWO settings) {
-            // Save NodeSettings structure expected by SettingsModelDataTypeMapping
-            var mappingSettings = settings.addNodeSettings(CFG_KEY);
-            // Add empty rules config that SettingsModelDataTypeMapping expects
-            mappingSettings.addNodeSettings(CFG_RULES_KEY);
-        }
-
-        @Override
-        public String[][] getConfigPaths() {
-            return new String[][]{{CFG_KEY}};
-        }
-    }
-
-    /**
-     * Custom persistor for external_to_knime_mapping that saves/loads an empty NodeSettings object.
-     */
-    static final class ExternalToKnimeMappingPersistor implements NodeParametersPersistor<MockTypeMapping> {
-
-        private static final String CFG_KEY = "external_to_knime_mapping";
-        private static final String CFG_RULES_KEY = "name_to_type_mapping_rules";
-
-        @Override
-        public MockTypeMapping load(final NodeSettingsRO settings) throws InvalidSettingsException {
-            // Load empty NodeSettings object from the config key, or create empty one if not present
-            if (settings.containsKey(CFG_KEY)) {
-                settings.getNodeSettings(CFG_KEY);
-            }
-            return new MockTypeMapping();
-        }
-
-        @Override
-        public void save(final MockTypeMapping param, final NodeSettingsWO settings) {
-            // Save NodeSettings structure expected by SettingsModelDataTypeMapping
-            var mappingSettings = settings.addNodeSettings(CFG_KEY);
-            // Add empty rules config that SettingsModelDataTypeMapping expects
-            mappingSettings.addNodeSettings(CFG_RULES_KEY);
-        }
-
-        @Override
-        public String[][] getConfigPaths() {
-            return new String[][]{{CFG_KEY}};
-        }
-    }
-
-    /*static final class AppendInputColumnsSelected implements PredicateProvider {
-        @Override
-        public Predicate init(final PredicateInitializer i) {
-            return i.getBoolean(ParameterizedDBSQLQueryScriptingNodeParameters.class::m_appendInputColumns);
-        }
-    }*/
-
+    @Persistor(ExternalToKnimeMockTypeMappingPersistor.class)
+    ExternalToKnimeMockTypeMapping m_externalToKnimeMapping = new ExternalToKnimeMockTypeMapping();
 }

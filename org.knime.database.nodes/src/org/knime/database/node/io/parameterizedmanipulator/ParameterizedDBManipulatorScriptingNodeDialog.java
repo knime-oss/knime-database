@@ -48,72 +48,17 @@
  */
 package org.knime.database.node.io.parameterizedmanipulator;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.workflow.NodeContext;
-import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
-import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
-import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
-import org.knime.database.node.webui.util.DBScriptingNodeUtils;
+import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
 
 /**
  * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class ParameterizedDBManipulatorScriptingNodeDialog extends AbstractDefaultScriptingNodeDialog {
+class ParameterizedDBManipulatorScriptingNodeDialog extends AbstractDBScriptingNodeDialog {
 
     protected ParameterizedDBManipulatorScriptingNodeDialog() {
-        super(ParameterizedDBManipulatorScriptingNodeParameters.class);
-    }
-
-    @Override
-    protected GenericInitialDataBuilder getInitialData(final NodeContext context) {
-        var workflowControl = new WorkflowControl(context.getNodeContainer());
-        return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
-            .addDataSupplier("mainScriptConfigKey", () -> "sqlStatemt") //
-            .addDataSupplier("inputObjects", () -> {
-                var inputSpecs = Optional.ofNullable(workflowControl.getInputSpec()) //
-                        .orElse(new PortObjectSpec[0]);
-
-                    var inputObjects = new ArrayList<InputOutputModel>();
-
-                    // Check if we have at least one input and it's a DataTableSpec
-                    if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
-                        // Create a single InputOutputModel representing the table with all its columns
-                        var inputModel = InputOutputModel.table() //
-                            .name("Input Table") //
-                            .subItemCodeAliasTemplate(DBScriptingNodeUtils.COLUMN_ALIAS_TEMPLATE) //
-                            .subItems(tableSpec, dataType -> dataType.getName()) //
-                            .build();
-                        inputObjects.add(inputModel);
-                    }
-
-                    return inputObjects;
-            }) //
-            .addDataSupplier("flowVariables", () -> {
-                var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
-                    .map(stack -> stack.getAllAvailableFlowVariables().values()) //
-                    .orElseGet(List::of) //
-                    .stream() //
-                    .filter(fv -> DBScriptingNodeUtils.SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) //
-                    .toList();
-
-                return InputOutputModel.flowVariables() //
-                    .subItems(flowVariables, varType -> true) //
-                    .subItemCodeAliasTemplate(DBScriptingNodeUtils.FLOWVAR_ALIAS_TEMPLATE) //
-                    .build();
-            }) //
-            .addDataSupplier("outputObjects", Collections::emptyList) //
-            .addDataSupplier("language", () -> "sql") //
-            .addDataSupplier("fileName", () -> "script.sql") //
-            .addDataSupplier("staticCompletionItems", () -> DBScriptingNodeUtils.getCompletionItems(workflowControl));
+        super("sqlStatemt", ParameterizedDBManipulatorScriptingNodeParameters.class);
     }
 
 }

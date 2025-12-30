@@ -48,51 +48,15 @@
  */
 package org.knime.database.node.manipulation.executor;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import org.knime.core.node.workflow.NodeContext;
-import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
-import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
-import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
-import org.knime.database.node.webui.util.DBScriptingNodeUtils;
+import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
 
 /**
  * WebUI Scripting node dialog for the DB SQL Executor node
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class DBExecutorScriptingNodeDialog extends AbstractDefaultScriptingNodeDialog {
-
+class DBExecutorScriptingNodeDialog extends AbstractDBScriptingNodeDialog {
     protected DBExecutorScriptingNodeDialog() {
-        super(DBExecutorScriptingNodeParameters.class);
+        super("statement", DBExecutorScriptingNodeParameters.class);
     }
-
-    @Override
-    protected GenericInitialDataBuilder getInitialData(final NodeContext context) {
-        var workflowControl = new WorkflowControl(context.getNodeContainer());
-        return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
-            .addDataSupplier("mainScriptConfigKey", () -> "statement") //
-            .addDataSupplier("inputObjects", Collections::emptyList) //
-            .addDataSupplier("flowVariables", () -> {
-                var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
-                    .map(stack -> stack.getAllAvailableFlowVariables().values()) //
-                    .orElseGet(List::of) //
-                    .stream() //
-                    .filter(fv -> DBScriptingNodeUtils.SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) //
-                    .toList();
-
-                return InputOutputModel.flowVariables() //
-                    .subItems(flowVariables, varType -> true) //
-                    .subItemCodeAliasTemplate(DBScriptingNodeUtils.FLOWVAR_ALIAS_TEMPLATE) //
-                    .build();
-            }) //
-            .addDataSupplier("outputObjects", Collections::emptyList) //
-            .addDataSupplier("language", () -> "sql") //
-            .addDataSupplier("fileName", () -> "script.sql") //
-            .addDataSupplier("staticCompletionItems", () -> DBScriptingNodeUtils.getCompletionItems(workflowControl));
-    }
-
 }

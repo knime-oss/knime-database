@@ -48,14 +48,9 @@
  */
 package org.knime.database.node.io.looping;
 
-import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMapping;
-import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMappingPersistor;
-import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMapping;
-import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMappingPersistor;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
-import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsNonNegativeValidation;
 
@@ -120,13 +115,4 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
             """)
     @Persist(configKey = "fail_if_exception")
     boolean m_failIfException = true;
-
-    /**
-     * TODO: replace by proper type mapping
-     */
-    @Persistor(ExternalToKnimeMockTypeMappingPersistor.class)
-    ExternalToKnimeMockTypeMapping m_inputTypeMapping = new ExternalToKnimeMockTypeMapping();
-
-    @Persistor(KnimeToExternalMockTypeMappingPersistor.class)
-    KnimeToExternalMockTypeMapping m_outputTypeMapping = new KnimeToExternalMockTypeMapping();
 }

@@ -48,16 +48,11 @@
  */
 package org.knime.database.node.io.parameterizedquery;
 
-import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMapping;
-import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMappingPersistor;
-import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMapping;
-import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMappingPersistor;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
 import org.knime.node.parameters.persistence.Persist;
-import org.knime.node.parameters.persistence.Persistor;
 
 /**
  * Settings for the Parameterized DB Query Reader node.
@@ -107,13 +102,4 @@ public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParam
     @Persist(configKey = "fail_if_exception")
     @Layout(OutputOptionsSection.class)
     boolean m_failIfException = ParameterizedDBSQLQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION;
-
-    /**
-     * TODO: replace by proper type mapping
-     */
-    @Persistor(KnimeToExternalMockTypeMappingPersistor.class)
-    KnimeToExternalMockTypeMapping m_knimeToExternalMapping = new KnimeToExternalMockTypeMapping();
-
-    @Persistor(ExternalToKnimeMockTypeMappingPersistor.class)
-    ExternalToKnimeMockTypeMapping m_externalToKnimeMapping = new ExternalToKnimeMockTypeMapping();
 }

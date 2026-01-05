@@ -51,14 +51,21 @@ package org.knime.database.node.webui.util;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.NodeContext;
+import org.knime.core.webui.node.dialog.NodeAndVariableSettingsRO;
+import org.knime.core.webui.node.dialog.NodeAndVariableSettingsWO;
+import org.knime.core.webui.node.dialog.NodeSettingsService;
+import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
 import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
+import org.knime.core.webui.node.dialog.scripting.ScriptingNodeSettings;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 import org.knime.node.parameters.NodeParameters;
 
@@ -67,11 +74,13 @@ import org.knime.node.parameters.NodeParameters;
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
+@SuppressWarnings("restriction") // WebUI API is not yet public
 public abstract class AbstractDBScriptingNodeDialog extends AbstractDefaultScriptingNodeDialog {
 
     private final String m_scriptConfigKey;
 
-    protected AbstractDBScriptingNodeDialog(final String scriptConfigKey, final Class<? extends NodeParameters> modelSettings) {
+    protected AbstractDBScriptingNodeDialog(final String scriptConfigKey,
+        final Class<? extends NodeParameters> modelSettings) {
         super(modelSettings);
         m_scriptConfigKey = scriptConfigKey;
     }
@@ -83,22 +92,22 @@ public abstract class AbstractDBScriptingNodeDialog extends AbstractDefaultScrip
             .addDataSupplier("mainScriptConfigKey", () -> m_scriptConfigKey) //
             .addDataSupplier("inputObjects", () -> {
                 var inputSpecs = Optional.ofNullable(workflowControl.getInputSpec()) //
-                        .orElse(new PortObjectSpec[0]);
+                    .orElse(new PortObjectSpec[0]);
 
-                    var inputObjects = new ArrayList<InputOutputModel>();
+                var inputObjects = new ArrayList<InputOutputModel>();
 
-                    // Check if we have at least one input and it's a DataTableSpec
-                    if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
-                        // Create a single InputOutputModel representing the table with all its columns
-                        var inputModel = InputOutputModel.table() //
-                            .name("Input Table") //
-                            .subItemCodeAliasTemplate(DBScriptingNodeUtils.COLUMN_ALIAS_TEMPLATE) //
-                            .subItems(tableSpec, dataType -> dataType.getName()) //
-                            .build();
-                        inputObjects.add(inputModel);
-                    }
+                // Check if we have at least one input and it's a DataTableSpec
+                if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
+                    // Create a single InputOutputModel representing the table with all its columns
+                    var inputModel = InputOutputModel.table() //
+                        .name("Input Table") //
+                        .subItemCodeAliasTemplate(DBScriptingNodeUtils.COLUMN_ALIAS_TEMPLATE) //
+                        .subItems(tableSpec, dataType -> dataType.getName()) //
+                        .build();
+                    inputObjects.add(inputModel);
+                }
 
-                    return inputObjects;
+                return inputObjects;
             }) //
             .addDataSupplier("flowVariables", () -> {
                 var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
@@ -119,4 +128,63 @@ public abstract class AbstractDBScriptingNodeDialog extends AbstractDefaultScrip
             .addDataSupplier("staticCompletionItems", () -> DBScriptingNodeUtils.getCompletionItems(workflowControl));
     }
 
+    @Override
+    public NodeSettingsService getNodeSettingsService() {
+        return new TypeMappingCopyingNodeSettingsService(super.getNodeSettingsService());
+    }
+
+    /**
+     * A {@link NodeSettingsService} that copies type mapping settings from previous settings to the new ones and
+     * therefore does not require them to be part of the NodeParameters.
+     */
+    private static final class TypeMappingCopyingNodeSettingsService implements NodeSettingsService {
+
+        private static final List<String> TYPE_MAPPING_KEYS = List.of( //
+            "knime_to_external_mapping_Internals", "knime_to_external_mapping", //
+            "external_to_knime_mapping_Internals", "external_to_knime_mapping" //
+        );
+
+        private final NodeSettingsService m_delegate;
+
+        public TypeMappingCopyingNodeSettingsService(final NodeSettingsService delegate) {
+            m_delegate = delegate;
+        }
+
+        @Override
+        public String fromNodeSettings(final Map<SettingsType, NodeAndVariableSettingsRO> settings,
+            final PortObjectSpec[] specs) {
+            return m_delegate.fromNodeSettings(settings, specs);
+        }
+
+        @Override
+        public void toNodeSettings(final String textSettings,
+            final Map<SettingsType, NodeAndVariableSettingsRO> previousSettings,
+            final Map<SettingsType, NodeAndVariableSettingsWO> settings) throws InvalidSettingsException {
+
+            // HACK: Copy the type mapping from the previous settings because it is not part of the modern dialog
+            // However, if a user has them configured, we want to keep them as they are
+            copyTypeMappingFromPreviousSettings(previousSettings.get(SettingsType.MODEL),
+                settings.get(SettingsType.MODEL));
+
+            m_delegate.toNodeSettings(textSettings, previousSettings, settings);
+        }
+
+        private void copyTypeMappingFromPreviousSettings(final NodeAndVariableSettingsRO previousSettings,
+            final NodeAndVariableSettingsWO settings) throws InvalidSettingsException {
+            // Copy node settings if they existed in the previous settings
+            for (var key : TYPE_MAPPING_KEYS) {
+                if (previousSettings.containsKey(key)) {
+                    previousSettings.getNodeSettings(key).copyTo(settings.addNodeSettings(key));
+                }
+            }
+
+            // Copy variable settings if they existed in the previous settings
+            for (String key : previousSettings.getVariableSettingsIterable()) {
+                if (TYPE_MAPPING_KEYS.contains(key)) {
+                    ScriptingNodeSettings.copyVariableSettings(previousSettings.getVariableSettings(key),
+                        settings.getOrCreateVariableSettings(key));
+                }
+            }
+        }
+    }
 }

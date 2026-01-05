@@ -48,10 +48,7 @@
  */
 package org.knime.database.node.io.reader.query;
 
-import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMapping;
-import org.knime.database.node.webui.util.MockTypeMapping.ExternalToKnimeMockTypeMappingPersistor;
 import org.knime.node.parameters.NodeParameters;
-import org.knime.node.parameters.persistence.Persistor;
 
 /**
  * Configuration parameters for the DB SQL Query Reader node
@@ -60,10 +57,4 @@ import org.knime.node.parameters.persistence.Persistor;
  */
 class DBQueryReaderScriptingNodeParameters implements NodeParameters {
     String m_sql_statement = "this could be a SQL script";
-
-    /**
-     * TODO: replace by proper type mapping
-     */
-    @Persistor(ExternalToKnimeMockTypeMappingPersistor.class)
-    ExternalToKnimeMockTypeMapping m_typeMapping = new ExternalToKnimeMockTypeMapping();
 }

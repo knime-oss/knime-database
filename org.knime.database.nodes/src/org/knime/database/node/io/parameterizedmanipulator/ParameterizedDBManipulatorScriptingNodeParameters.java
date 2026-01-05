@@ -48,12 +48,9 @@
  */
 package org.knime.database.node.io.parameterizedmanipulator;
 
-import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMapping;
-import org.knime.database.node.webui.util.MockTypeMapping.KnimeToExternalMockTypeMappingPersistor;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
-import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation;
 
@@ -82,10 +79,4 @@ class ParameterizedDBManipulatorScriptingNodeParameters implements NodeParameter
         description = "Enable this to append two additional (status and error) columns to the output table (see description).")
     @Persist(configKey = "showStatus")
     boolean m_showStatus = true;
-
-    /**
-     * TODO: replace by proper type mapping
-     */
-    @Persistor(KnimeToExternalMockTypeMappingPersistor.class)
-    KnimeToExternalMockTypeMapping m_typeMapping = new KnimeToExternalMockTypeMapping();
 }

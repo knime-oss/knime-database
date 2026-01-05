@@ -60,8 +60,14 @@ import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.Node;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.workflow.NodeContext;
+import org.knime.core.webui.node.dialog.scripting.CodeGenerationRequest;
+import org.knime.core.webui.node.dialog.scripting.CodeGenerationRequest.PromptRequestBody;
+import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
+import org.knime.core.webui.node.dialog.scripting.InputOutputModelNameAndTypeUtils;
 import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
@@ -263,6 +269,79 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
 
         private void updatePreviewStatus(final PreviewResult result) {
             sendEvent("updatePreviewState", result);
+        }
+
+        @Override
+        protected CodeGenerationRequest getCodeSuggestionRequest(final String userPrompt, final String currentCode,
+            final InputOutputModel[] inputModels) {
+            NodeContext context = NodeContext.getContext();
+            String source = context == null ? "DB SQL Query" : context.getNodeContainer().getName();
+
+            var inputTables = InputOutputModelNameAndTypeUtils.getAllTables(inputModels);
+
+            // Build a description of available input tables
+            StringBuilder tableInfo = new StringBuilder();
+            if (inputTables.length > 0) {
+                tableInfo.append("Available input table:\n");
+                tableInfo.append("- Use the placeholder '#table#' to reference the incoming DB Data table\n");
+                tableInfo.append("- Available columns:\n");
+                for (var column : inputTables[0]) {
+                    tableInfo.append("  * ").append(column.name())
+                            .append(" (").append(column.type()).append(")\n");
+                }
+            } else {
+                tableInfo.append("No input tables available. The '#table#' placeholder represents the incoming DB Data.\n");
+            }
+
+            String prompt = """
+                    Generate SQL code for the DB SQL Query node based on the user's request.
+
+                    CRITICAL REQUIREMENTS:
+                    1. You MUST use the '#table#' placeholder to reference the incoming DB Data table
+                    2. The '#table#' placeholder will be replaced with the incoming SQL query during execution
+                    3. Your SQL will create a sub-query by wrapping the incoming query
+                    4. Do NOT remove or forget the '#table#' placeholder - it is essential
+
+                    %s
+
+                    Node Description:
+                    %s
+
+                    User Request:
+                    %s
+
+                    Generate only the SQL query without additional explanations.
+                    Do NOT put it in a ```sql ``` code block, but return it plain text.
+                    Remember to use '#table#' as the table reference.
+                    """.formatted(tableInfo.toString(),
+                                 Node.invokeGetNodeDescription(new DBSQLQueryNodeFactory()).getXMLDescription(),
+                                 userPrompt);
+
+            return new CodeGenerationRequest(//
+                "/prompt", new PromptRequestBody(prompt, source));
+        }
+
+        // Forward DBBrowserTreeAPI calls to the the service instance
+
+        @Override
+        public Result<List<String>> getCatalogs(final boolean forceReload) {
+            return m_dbBrowserTreeService.getCatalogs(forceReload);
+        }
+
+        @Override
+        public Result<List<String>> getSchemas(final String catalog, final boolean forceReload) {
+            return m_dbBrowserTreeService.getSchemas(catalog, forceReload);
+        }
+
+        @Override
+        public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
+            return m_dbBrowserTreeService.getTables(catalog, schema, forceReload);
+        }
+
+        @Override
+        public Result<List<Column>> getColumns(final String catalog, final String schema, final String table,
+            final boolean forceReload) {
+            return m_dbBrowserTreeService.getColumns(catalog, schema, table, forceReload);
         }
     }
 }

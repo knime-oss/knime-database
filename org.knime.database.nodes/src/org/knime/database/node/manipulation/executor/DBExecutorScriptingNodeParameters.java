@@ -59,7 +59,7 @@ import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.ValueReference;
 
 /**
- * Configuration parameters for the DB SQL Executor node
+ * Configuration parameters for the DB SQL Executor node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */

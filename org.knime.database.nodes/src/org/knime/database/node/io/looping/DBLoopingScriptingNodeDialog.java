@@ -51,7 +51,7 @@ package org.knime.database.node.io.looping;
 import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
 
 /**
- * WebUI Scripting node dialog for the DB Looping node
+ * WebUI Scripting node dialog for the DB Looping node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */

@@ -51,7 +51,7 @@ package org.knime.database.node.io.reader.query;
 import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
 
 /**
- * WebUI Scripting node dialog for the DB Query Reader node
+ * WebUI Scripting node dialog for the DB Query Reader node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */

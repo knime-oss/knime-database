@@ -55,21 +55,22 @@ import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsNonNegativeValidation;
 
 /**
- * Configuration parameters for the DB Looping node
+ * Configuration parameters for the DB Looping node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 class DBLoopingScriptingNodeParameters implements NodeParameters {
 
+    // Needs to be named like this to persist it as "sql_statement"
     String m_sql_statement = "SELECT * FROM #table#";
 
     @Widget(title = "No of values per query",
         description = """
-                Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows from
-                the input KNIME data table within each query send to the database for execution.
-                The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a table
-                with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in the last
-                query send to the database.
+                Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows
+                from the input KNIME data table within each query send to the database for execution.
+                The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a
+                table with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in
+                the last query send to the database.
                 """)
     @NumberInputWidget(minValidation = IsNonNegativeValidation.class)
     @Persist(configKey = "values_per_query")

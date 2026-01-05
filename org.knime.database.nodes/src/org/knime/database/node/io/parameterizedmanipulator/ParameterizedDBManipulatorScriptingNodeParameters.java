@@ -55,12 +55,11 @@ import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation;
 
 /**
- * Configuration parameters for the Parameterized DB Row Manipulator node
+ * Configuration parameters for the Parameterized DB Row Manipulator node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 class ParameterizedDBManipulatorScriptingNodeParameters implements NodeParameters {
-    @Persist(configKey = "sqlStatemt")
     String m_sqlStatemt = "this could be a SQL script";
 
     @Widget(title = "Batch size", description = """
@@ -75,8 +74,9 @@ class ParameterizedDBManipulatorScriptingNodeParameters implements NodeParameter
     @Persist(configKey = "failOnError")
     boolean m_failOnError = true;
 
-    @Widget(title = "Append manipulation status columns",
-        description = "Enable this to append two additional (status and error) columns to the output table (see description).")
+    @Widget(title = "Append manipulation status columns", description = """
+            Enable this to append two additional (status and error) columns to the output table (see description).
+            """)
     @Persist(configKey = "showStatus")
     boolean m_showStatus = true;
 }

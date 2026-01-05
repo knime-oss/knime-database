@@ -66,6 +66,10 @@ import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 public final class DBScriptingNodeUtils {
+
+    private DBScriptingNodeUtils() {
+    }
+
     /**
      * Handlebars template for column name insertion in SQL scripts.
      */

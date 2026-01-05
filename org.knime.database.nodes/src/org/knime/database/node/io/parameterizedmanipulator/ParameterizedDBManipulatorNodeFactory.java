@@ -56,7 +56,8 @@ import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeF
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class ParameterizedDBManipulatorNodeFactory extends AbstractFallbackScriptingNodeFactory<ParameterizedDBManipulatorNodeModel> {
+public class ParameterizedDBManipulatorNodeFactory
+    extends AbstractFallbackScriptingNodeFactory<ParameterizedDBManipulatorNodeModel> {
 
     @Override
     public ParameterizedDBManipulatorNodeModel createNodeModel() {

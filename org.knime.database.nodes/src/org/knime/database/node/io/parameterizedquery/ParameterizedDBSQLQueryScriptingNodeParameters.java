@@ -61,44 +61,41 @@ import org.knime.node.parameters.persistence.Persist;
  */
 public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParameters {
 
-    @Persist(configKey = ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT)
+    // Needs to be named like this to persist it as "sql_statement"
     String m_sql_statement = "";
 
     @Section(title = "Output Options")
-    interface OutputOptionsSection {}
+    interface OutputOptionsSection {
+    }
 
-    @Widget(title = "Append input columns",
-            description = """
-                If selected, the columns from the input table will be appended to the output table.
-                Only columns that are used in the looping SQL statement will be appended.
-                """)
+    @Widget(title = "Append input columns", description = """
+            If selected, the columns from the input table will be appended to the output table.
+            Only columns that are used in the looping SQL statement will be appended.
+            """)
     @Persist(configKey = "append_input_columns")
     @Layout(OutputOptionsSection.class)
     boolean m_appendInputColumns = ParameterizedDBSQLQueryNodeModel.DEFAULT_APPEND_INPUT_COLUMNS;
 
-    @Widget(title = "Include empty results",
-            description = """
-                If selected, all empty results will be appended to the output table and represented as
-                missing cells. All input rows will be retained.
-                """)
+    @Widget(title = "Include empty results", description = """
+            If selected, all empty results will be appended to the output table and represented as
+            missing cells. All input rows will be retained.
+            """)
     @Persist(configKey = "include_empty_results")
     @Layout(OutputOptionsSection.class)
     boolean m_includeEmptyResults = ParameterizedDBSQLQueryNodeModel.DEFAULT_INCLUDE_EMPTY_RESULTS;
 
-    @Widget(title = "Retain all columns",
-            description = """
-                If selected, all columns including columns that are not used in the looping SQL statement
-                will be appended to the output table.
-                """)
+    @Widget(title = "Retain all columns", description = """
+            If selected, all columns including columns that are not used in the looping SQL statement
+            will be appended to the output table.
+            """)
     @Persist(configKey = "retain_all_columns")
     @Layout(OutputOptionsSection.class)
     boolean m_retainAllColumns = ParameterizedDBSQLQueryNodeModel.DEFAULT_RETAIN_ALL_COLUMNS;
 
-    @Widget(title = "Fail on error",
-            description = """
-                If selected, the node will fail if there is any error. Otherwise, the node will continue
-                executing and all errors will be collected in the second output table.
-                """)
+    @Widget(title = "Fail on error", description = """
+            If selected, the node will fail if there is any error. Otherwise, the node will continue
+            executing and all errors will be collected in the second output table.
+            """)
     @Persist(configKey = "fail_if_exception")
     @Layout(OutputOptionsSection.class)
     boolean m_failIfException = ParameterizedDBSQLQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION;

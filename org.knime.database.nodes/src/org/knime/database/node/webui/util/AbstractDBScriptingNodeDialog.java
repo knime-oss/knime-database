@@ -70,7 +70,7 @@ import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 import org.knime.node.parameters.NodeParameters;
 
 /**
- * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node
+ * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
@@ -146,7 +146,7 @@ public abstract class AbstractDBScriptingNodeDialog extends AbstractDefaultScrip
 
         private final NodeSettingsService m_delegate;
 
-        public TypeMappingCopyingNodeSettingsService(final NodeSettingsService delegate) {
+        TypeMappingCopyingNodeSettingsService(final NodeSettingsService delegate) {
             m_delegate = delegate;
         }
 

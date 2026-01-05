@@ -56,7 +56,8 @@ import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeF
  *
  * @author Viktor Buria
  */
-public class ParameterizedDBSQLQueryNodeFactory extends AbstractFallbackScriptingNodeFactory<ParameterizedDBSQLQueryNodeModel> {
+public class ParameterizedDBSQLQueryNodeFactory
+    extends AbstractFallbackScriptingNodeFactory<ParameterizedDBSQLQueryNodeModel> {
 
     @Override
     public ParameterizedDBSQLQueryNodeModel createNodeModel() {
@@ -74,20 +75,13 @@ public class ParameterizedDBSQLQueryNodeFactory extends AbstractFallbackScriptin
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public AbstractDefaultScriptingNodeDialog createNodeDialog() {
         return new ParameterizedDBSQLQueryScriptingNodeDialog();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createLegacyNodeDialogPane() {
         return new ParameterizedDBSQLQueryNodeDialog();
     }
-
 }

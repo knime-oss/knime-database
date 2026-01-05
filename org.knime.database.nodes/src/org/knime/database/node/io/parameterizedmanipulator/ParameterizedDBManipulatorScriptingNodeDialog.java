@@ -51,7 +51,7 @@ package org.knime.database.node.io.parameterizedmanipulator;
 import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
 
 /**
- * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node
+ * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */

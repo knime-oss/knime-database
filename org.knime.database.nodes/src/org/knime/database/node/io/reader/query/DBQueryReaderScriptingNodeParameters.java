@@ -51,10 +51,11 @@ package org.knime.database.node.io.reader.query;
 import org.knime.node.parameters.NodeParameters;
 
 /**
- * Configuration parameters for the DB SQL Query Reader node
+ * Configuration parameters for the DB SQL Query Reader node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 class DBQueryReaderScriptingNodeParameters implements NodeParameters {
+    // Needs to be named like this to persist it as "sql_statement"
     String m_sql_statement = "this could be a SQL script";
 }

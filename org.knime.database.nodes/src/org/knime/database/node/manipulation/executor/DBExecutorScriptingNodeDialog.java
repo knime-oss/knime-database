@@ -51,7 +51,7 @@ package org.knime.database.node.manipulation.executor;
 import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
 
 /**
- * WebUI Scripting node dialog for the DB SQL Executor node
+ * WebUI Scripting node dialog for the DB SQL Executor node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */

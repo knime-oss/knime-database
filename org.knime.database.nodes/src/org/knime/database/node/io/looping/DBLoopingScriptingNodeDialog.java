@@ -48,14 +48,14 @@
  */
 package org.knime.database.node.io.looping;
 
-import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
+import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 
 /**
  * WebUI Scripting node dialog for the DB Looping node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class DBLoopingScriptingNodeDialog extends AbstractDBScriptingNodeDialog {
+class DBLoopingScriptingNodeDialog extends SQLEditorNodeDialog {
 
     protected DBLoopingScriptingNodeDialog() {
         super("sql_statement", DBLoopingScriptingNodeParameters.class);

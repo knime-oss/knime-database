@@ -48,14 +48,14 @@
  */
 package org.knime.database.node.io.parameterizedquery;
 
-import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
+import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 
 /**
  * WebUI Scripting node dialog for the Parameterized DB SQL Query Reader node.
  *
  * @author Marc Lehner
  */
-class ParameterizedDBSQLQueryScriptingNodeDialog extends AbstractDBScriptingNodeDialog {
+class ParameterizedDBSQLQueryScriptingNodeDialog extends SQLEditorNodeDialog {
 
     protected ParameterizedDBSQLQueryScriptingNodeDialog() {
         super("sql_statement", ParameterizedDBSQLQueryScriptingNodeParameters.class);

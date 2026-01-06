@@ -46,7 +46,7 @@
  * History
  *   22 Dec 2025 (chaubold): created
  */
-package org.knime.database.node.webui.util;
+package org.knime.database.node.webui.sql;
 
 import java.util.Collections;
 import java.util.List;
@@ -63,21 +63,31 @@ import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDi
 import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
 import org.knime.core.webui.node.dialog.scripting.ScriptingNodeSettings;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
-import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.node.parameters.NodeParameters;
 
 /**
- * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node.
+ * Minimal WebUI dialog for the DB SQL Scripting nodes.
+ * <ul>
+ * <li>Extends the {@link AbstractDefaultScriptingNodeDialog} with SQL-specific settings for the initial data.</li>
+ * <li>Uses a custom {@link NodeSettingsService} that copies type mapping settings from previous settings to the new
+ * ones.</li>
+ * <li>Does <em>not</em> provide preview execution or the database metadata browser.</li>
+ * </ul>
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 @SuppressWarnings("restriction") // WebUI API is not yet public
-public abstract class AbstractDBScriptingNodeDialog extends AbstractDefaultScriptingNodeDialog {
+public abstract class SQLEditorNodeDialog extends AbstractDefaultScriptingNodeDialog {
 
     private final String m_scriptConfigKey;
 
-    protected AbstractDBScriptingNodeDialog(final String scriptConfigKey,
-        final Class<? extends NodeParameters> modelSettings) {
+    /**
+     * Creates a new SQL Editor node dialog.
+     *
+     * @param scriptConfigKey the script configuration key to use for this node
+     * @param modelSettings the class of the {@link NodeParameters} used for this node
+     */
+    protected SQLEditorNodeDialog(final String scriptConfigKey, final Class<? extends NodeParameters> modelSettings) {
         super(modelSettings);
         m_scriptConfigKey = scriptConfigKey;
     }

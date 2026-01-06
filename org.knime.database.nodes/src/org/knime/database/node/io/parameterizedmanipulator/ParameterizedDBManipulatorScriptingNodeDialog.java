@@ -48,14 +48,14 @@
  */
 package org.knime.database.node.io.parameterizedmanipulator;
 
-import org.knime.database.node.webui.util.AbstractDBScriptingNodeDialog;
+import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 
 /**
  * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class ParameterizedDBManipulatorScriptingNodeDialog extends AbstractDBScriptingNodeDialog {
+class ParameterizedDBManipulatorScriptingNodeDialog extends SQLEditorNodeDialog {
 
     protected ParameterizedDBManipulatorScriptingNodeDialog() {
         super("sqlStatemt", ParameterizedDBManipulatorScriptingNodeParameters.class);

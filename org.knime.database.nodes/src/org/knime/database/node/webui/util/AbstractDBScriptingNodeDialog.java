@@ -48,13 +48,10 @@
  */
 package org.knime.database.node.webui.util;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.NodeContext;
@@ -64,9 +61,9 @@ import org.knime.core.webui.node.dialog.NodeSettingsService;
 import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
 import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
-import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.ScriptingNodeSettings;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
+import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.node.parameters.NodeParameters;
 
 /**
@@ -90,42 +87,14 @@ public abstract class AbstractDBScriptingNodeDialog extends AbstractDefaultScrip
         var workflowControl = new WorkflowControl(context.getNodeContainer());
         return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
             .addDataSupplier("mainScriptConfigKey", () -> m_scriptConfigKey) //
-            .addDataSupplier("inputObjects", () -> {
-                var inputSpecs = Optional.ofNullable(workflowControl.getInputSpec()) //
-                    .orElse(new PortObjectSpec[0]);
-
-                var inputObjects = new ArrayList<InputOutputModel>();
-
-                // Check if we have at least one input and it's a DataTableSpec
-                if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
-                    // Create a single InputOutputModel representing the table with all its columns
-                    var inputModel = InputOutputModel.table() //
-                        .name("Input Table") //
-                        .subItemCodeAliasTemplate(DBScriptingNodeUtils.COLUMN_ALIAS_TEMPLATE) //
-                        .subItems(tableSpec, dataType -> dataType.getName()) //
-                        .build();
-                    inputObjects.add(inputModel);
-                }
-
-                return inputObjects;
-            }) //
-            .addDataSupplier("flowVariables", () -> {
-                var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
-                    .map(stack -> stack.getAllAvailableFlowVariables().values()) //
-                    .orElseGet(List::of) //
-                    .stream() //
-                    .filter(fv -> DBScriptingNodeUtils.SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) //
-                    .toList();
-
-                return InputOutputModel.flowVariables() //
-                    .subItems(flowVariables, varType -> true) //
-                    .subItemCodeAliasTemplate(DBScriptingNodeUtils.FLOWVAR_ALIAS_TEMPLATE) //
-                    .build();
-            }) //
+            .addDataSupplier("inputObjects",
+                () -> SQLEditorDialogUtils.createInputModels(workflowControl.getInputSpec())) //
+            .addDataSupplier("flowVariables",
+                () -> SQLEditorDialogUtils.createFlowVarInputModel(workflowControl.getFlowObjectStack())) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
             .addDataSupplier("language", () -> "sql") //
             .addDataSupplier("fileName", () -> "script.sql") //
-            .addDataSupplier("staticCompletionItems", () -> DBScriptingNodeUtils.getCompletionItems(workflowControl));
+            .addDataSupplier("staticCompletionItems", () -> SQLEditorDialogUtils.getCompletionItems(workflowControl));
     }
 
     @Override

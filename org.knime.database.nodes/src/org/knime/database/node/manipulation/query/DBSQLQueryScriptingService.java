@@ -75,7 +75,7 @@ import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeAPI;
 import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeService;
 import org.knime.database.node.webui.sql.DBFlowVariableProvider;
-import org.knime.database.node.webui.sql.SQLEditorScriptingServiceUtils;
+import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -97,7 +97,7 @@ final class DBSQLQueryScriptingService extends ScriptingService {
     private final DBOutputTablePreview m_tablePreview;
 
     DBSQLQueryScriptingService(final DBOutputTablePreview tablePreview) {
-        super(null, SQLEditorScriptingServiceUtils.FLOW_VARIBALE_FILTER);
+        super(null, SQLEditorDialogUtils.SUPPORTED_VARIABLE_TYPES::contains);
         m_tablePreview = tablePreview;
         m_flowVarProvider = new DBFlowVariableProvider(getWorkflowControl());
     }

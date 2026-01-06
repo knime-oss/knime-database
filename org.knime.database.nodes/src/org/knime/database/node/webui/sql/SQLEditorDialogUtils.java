@@ -46,7 +46,7 @@
  * History
  *   22 Dec 2025 (chaubold): created
  */
-package org.knime.database.node.webui.util;
+package org.knime.database.node.webui.sql;
 
 import java.util.HashSet;
 import java.util.List;
@@ -54,10 +54,13 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.workflow.FlowObjectStack;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog.StaticCompletionItem;
+import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 
 /**
@@ -65,21 +68,15 @@ import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-public final class DBScriptingNodeUtils {
+public final class SQLEditorDialogUtils {
 
-    private DBScriptingNodeUtils() {
+    private SQLEditorDialogUtils() {
     }
 
     /**
      * Handlebars template for column name insertion in SQL scripts.
      */
-    public static final String COLUMN_ALIAS_TEMPLATE = """
-            {{~#if subItems.[0].insertionText~}}
-                {{ subItems.[0].insertionText }}
-            {{~else~}}
-                ${{~{ subItems.[0].name }~}}$
-            {{~/if~}}
-            """;
+    public static final String COLUMN_ALIAS_TEMPLATE = "${{~{ subItems.[0].name }~}}$";
 
     /**
      * Handlebars template for flow variable insertion in SQL scripts with type prefixes (I, D, S).
@@ -111,6 +108,42 @@ public final class DBScriptingNodeUtils {
         }
         throw new IllegalArgumentException(
             "Flow Variable is of unsupported type: " + variable.getVariableType().getIdentifier());
+    }
+
+    /**
+     * Creates input models for the given input specifications of a DB scripting node.
+     *
+     * @param inputSpecs array of input port specifications
+     * @return list of input models based on the provided specifications
+     */
+    public static List<InputOutputModel> createInputModels(final PortObjectSpec[] inputSpecs) {
+        // Check if we have at least one input and it's a DataTableSpec
+        if (inputSpecs.length > 0) {
+            // Create a single InputOutputModel representing the table with all its columns
+            var builder = InputOutputModel.table().name("Input Table");
+            if (inputSpecs[0] instanceof DataTableSpec tableSpec) {
+                builder.subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE).subItems(tableSpec, DataType::getName);
+            }
+            return List.of(builder.build());
+        }
+        return List.of();
+    }
+
+    /**
+     * Creates an {@link InputOutputModel} for the flow variables available in the given flow object stack.
+     *
+     * @param flowObjectStack the flow object stack to retrieve the flow variables from or <code>null</code> if none are
+     *            available
+     * @return The created {@link InputOutputModel} for the flow variables
+     */
+    public static InputOutputModel createFlowVarInputModel(final FlowObjectStack flowObjectStack) {
+        var flowVariables = Optional.ofNullable(flowObjectStack) //
+            .map(stack -> stack.getAllAvailableFlowVariables().values()) //
+            .orElseGet(List::of);
+        return InputOutputModel.flowVariables() //
+            .subItemCodeAliasTemplate(FLOWVAR_ALIAS_TEMPLATE) //
+            .subItems(flowVariables, SUPPORTED_VARIABLE_TYPES::contains) //
+            .build();
     }
 
     /**

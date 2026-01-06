@@ -49,7 +49,6 @@
 package org.knime.database.node.manipulation.query;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -63,7 +62,7 @@ import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils;
 import org.knime.core.webui.node.dialog.scripting.ScriptingNodeSettingsService;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 import org.knime.core.webui.page.Page;
-import org.knime.database.node.webui.sql.SQLEditorInputOutputItemUtils;
+import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.database.port.DBPortObject;
 
 /**
@@ -105,15 +104,10 @@ public class DBSQLQueryWebUINodeDialog implements NodeDialog {
         var workflowControl = new WorkflowControl(NodeContext.getContext().getNodeContainer());
 
         var initialData = GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
-            .addDataSupplier("inputObjects", () -> List.of( //
-                SQLEditorInputOutputItemUtils.createInputModel("DB Input", workflowControl.getInputSpec()[0])) //
-            ) //
-            .addDataSupplier("flowVariables", () -> {
-                var flowVariables = Optional.ofNullable(workflowControl.getFlowObjectStack()) //
-                    .map(stack -> stack.getAllAvailableFlowVariables().values()) //
-                    .orElseGet(List::of);
-                return SQLEditorInputOutputItemUtils.createFlowVarInputModel(flowVariables);
-            }) //
+            .addDataSupplier("inputObjects",
+                () -> SQLEditorDialogUtils.createInputModels(workflowControl.getInputSpec())) //
+            .addDataSupplier("flowVariables",
+                () -> SQLEditorDialogUtils.createFlowVarInputModel(workflowControl.getFlowObjectStack())) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
             .addDataSupplier("nodeId", () -> "db-query") //
             .addDataSupplier("isSessionActive", () -> {

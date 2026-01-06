@@ -58,6 +58,7 @@ import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 class ParameterizedDBManipulatorScriptingNodeDialog extends SQLEditorNodeDialog {
 
     protected ParameterizedDBManipulatorScriptingNodeDialog() {
+        // NOTE: This is the actual spelling of the config key used
         super("sqlStatemt", ParameterizedDBManipulatorScriptingNodeParameters.class);
     }
 

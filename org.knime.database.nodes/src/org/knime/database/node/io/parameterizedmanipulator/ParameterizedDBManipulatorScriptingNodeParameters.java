@@ -60,6 +60,7 @@ import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinVa
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 class ParameterizedDBManipulatorScriptingNodeParameters implements NodeParameters {
+    // NOTE: This spelling error is deliberate because this is the config key used in ParameterizedDBManipulatorConfig
     String m_sqlStatemt = "this could be a SQL script";
 
     @Widget(title = "Batch size", description = """

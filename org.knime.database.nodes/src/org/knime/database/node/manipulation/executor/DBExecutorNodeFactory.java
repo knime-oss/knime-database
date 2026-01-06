@@ -49,14 +49,14 @@ package org.knime.database.node.manipulation.executor;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
+import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
 
 /**
  * Factory class for the database sql executor node.
  *
  * @author Mor Kalla
  */
-public final class DBExecutorNodeFactory extends AbstractFallbackScriptingNodeFactory<DBExecutorNodeModel> {
+public final class DBExecutorNodeFactory extends SQLEditorNodeFactory<DBExecutorNodeModel> {
 
     @Override
     public DBExecutorNodeModel createNodeModel() {
@@ -69,8 +69,7 @@ public final class DBExecutorNodeFactory extends AbstractFallbackScriptingNodeFa
     }
 
     @Override
-    public NodeView<DBExecutorNodeModel> createNodeView(final int viewIndex,
-        final DBExecutorNodeModel nodeModel) {
+    public NodeView<DBExecutorNodeModel> createNodeView(final int viewIndex, final DBExecutorNodeModel nodeModel) {
         return null;
     }
 

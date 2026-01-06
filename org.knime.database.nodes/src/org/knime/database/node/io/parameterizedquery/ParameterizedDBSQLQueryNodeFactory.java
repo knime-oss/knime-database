@@ -49,15 +49,14 @@ package org.knime.database.node.io.parameterizedquery;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
+import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
 
 /**
  * The <code>NodeFactory</code> for the parameterized database query node.
  *
  * @author Viktor Buria
  */
-public class ParameterizedDBSQLQueryNodeFactory
-    extends AbstractFallbackScriptingNodeFactory<ParameterizedDBSQLQueryNodeModel> {
+public class ParameterizedDBSQLQueryNodeFactory extends SQLEditorNodeFactory<ParameterizedDBSQLQueryNodeModel> {
 
     @Override
     public ParameterizedDBSQLQueryNodeModel createNodeModel() {

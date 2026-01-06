@@ -49,15 +49,14 @@ package org.knime.database.node.io.parameterizedmanipulator;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
+import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
 
 /**
  * The <code>NodeFactory</code> for the parameterized db manipulation node.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class ParameterizedDBManipulatorNodeFactory
-    extends AbstractFallbackScriptingNodeFactory<ParameterizedDBManipulatorNodeModel> {
+public class ParameterizedDBManipulatorNodeFactory extends SQLEditorNodeFactory<ParameterizedDBManipulatorNodeModel> {
 
     @Override
     public ParameterizedDBManipulatorNodeModel createNodeModel() {

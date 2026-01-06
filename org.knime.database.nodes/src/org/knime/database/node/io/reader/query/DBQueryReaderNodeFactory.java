@@ -49,14 +49,14 @@ package org.knime.database.node.io.reader.query;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
+import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
 
 /**
  * Factory class for the Database Query node.
  *
  * @author Gal Rubinstein
  */
-public final class DBQueryReaderNodeFactory extends AbstractFallbackScriptingNodeFactory<DBQueryReaderNodeModel> {
+public final class DBQueryReaderNodeFactory extends SQLEditorNodeFactory<DBQueryReaderNodeModel> {
 
     @Override
     public DBQueryReaderNodeModel createNodeModel() {

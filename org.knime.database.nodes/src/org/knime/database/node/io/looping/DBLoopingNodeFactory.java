@@ -49,14 +49,14 @@ package org.knime.database.node.io.looping;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
-import org.knime.core.webui.node.dialog.scripting.AbstractFallbackScriptingNodeFactory;
+import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
 
 /**
  * The <code>NodeFactory</code> for the database looping node.
  *
  * @author Zkriya Rakhimberdiyev
  */
-public class DBLoopingNodeFactory extends AbstractFallbackScriptingNodeFactory<DBLoopingNodeModel> {
+public class DBLoopingNodeFactory extends SQLEditorNodeFactory<DBLoopingNodeModel> {
 
     @Override
     public DBLoopingNodeModel createNodeModel() {
@@ -69,8 +69,7 @@ public class DBLoopingNodeFactory extends AbstractFallbackScriptingNodeFactory<D
     }
 
     @Override
-    public NodeView<DBLoopingNodeModel> createNodeView(final int viewIndex,
-        final DBLoopingNodeModel nodeModel) {
+    public NodeView<DBLoopingNodeModel> createNodeView(final int viewIndex, final DBLoopingNodeModel nodeModel) {
         return null;
     }
 

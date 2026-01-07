@@ -73,10 +73,23 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
     }
 
     @Test
-    public void canConfigureNode() throws Throwable {
+    public void canConnectToInPort() throws Throwable {
         // given
         registerDBSession();
         createNodeWithInputPorts();
+
+        // when
+        final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+
+        // then
+        assertThat(portObjectSpec, Matchers.arrayWithSize(1));
+        assertThat(portObjectSpec[0], Matchers.instanceOf(DBSessionPortObjectSpec.class));
+    }
+
+    @Test
+    public void canConfigureNode() throws Throwable {
+        // given
+        canConnectToInPort();
 
         final NodeSettings settings = new NodeSettings("node_settings");
         openConfigureDialog(settings);

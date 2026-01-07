@@ -51,13 +51,12 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.migration.DBMigrationUtil;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.database.node.connector.tablewriter.DBConnectionTableWriterNodeSettings.ActionOnTableExist;
 import org.knime.workflow.migration.MigrationException;
-import org.knime.workflow.migration.MigrationMessage.Severity;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationAction;
 import org.knime.workflow.migration.NodeMigrationRule;
 import org.knime.workflow.migration.NodeSettingsMigrationManager;
+import org.knime.workflow.migration.MigrationMessage.Severity;
 import org.knime.workflow.migration.model.MigrationNode;
 
 /**
@@ -97,7 +96,7 @@ public class DBConnectionTableWriterNodeMigrationRule extends NodeMigrationRule 
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         final SettingsModelDBMetadata modelDBMetadata = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
             origModelSettings, origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
-        newModelSettings.addString("table_exist_command", ActionOnTableExist.OVERWRITE.name());
+        newModelSettings.addString("table_exist_command", DBConnectorTableWriterExistingTableOption.OVERWRITE.name());
         modelDBMetadata.saveSettingsTo(newModelSettings);
 
         // Miscellaneous settings

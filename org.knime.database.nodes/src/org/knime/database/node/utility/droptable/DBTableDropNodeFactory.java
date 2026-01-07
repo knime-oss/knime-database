@@ -46,42 +46,39 @@
 
 package org.knime.database.node.utility.droptable;
 
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
-import org.knime.core.webui.node.impl.WebUINodeFactory;
-import org.knime.database.port.DBSessionPortObject;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
- * Factory class for DB table deleter web ui node.
+ * Factory class.
  *
- * @author David Hickey, TNG Technology Consulting GmbH
+ * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings("restriction")
-public class DBTableDropNodeFactory extends WebUINodeFactory<DBTableDropNodeModel> {
-
-    /**
-     * Default constructor for the DB table drop node factory.
-     */
-    public DBTableDropNodeFactory() {
-        super(CONFIGURATION);
-    }
+public class DBTableDropNodeFactory extends NodeFactory<DBTableDropNodeModel> {
 
     @Override
     public DBTableDropNodeModel createNodeModel() {
-        return new DBTableDropNodeModel(CONFIGURATION);
+        return new DBTableDropNodeModel();
     }
 
-    static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Table Deleter") //
-        .icon("db_drop.png") //
-        .shortDescription("Removes a table from the database using the input DB Connection.") //
-        .fullDescription("""
-                This node removes a table with the given name from the database described \
-                by the incoming DB Connection. This is usually done by executing the SQL \
-                command <i>drop</i>.
-                """) //
-        .modelSettingsClass(DBTableDropNodeSettings.class) //
-        .addInputPort("Input DB Connection", DBSessionPortObject.TYPE,
-            "The DB connection from which to drop the table.") //
-        .addOutputPort("Output DB Connection", DBSessionPortObject.TYPE, "The DB connection with the table removed.") //
-        .build();
+    @Override
+    protected int getNrNodeViews() {
+        return 0;
+    }
+
+    @Override
+    public NodeView<DBTableDropNodeModel> createNodeView(final int viewIndex, final DBTableDropNodeModel nodeModel) {
+        return null;
+    }
+
+    @Override
+    protected boolean hasDialog() {
+        return true;
+    }
+
+    @Override
+    protected NodeDialogPane createNodeDialogPane() {
+        return new DBTableDropNodeDialog();
+    }
 }

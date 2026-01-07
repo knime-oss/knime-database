@@ -5,12 +5,12 @@
          point="org.knime.workbench.repository.nodes">
       <node
             category-path="/db/query"
-            deprecated="true"
+            deprecated="false"
             factory-class="org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory">
       </node>
       <node
             category-path="/db/query"
-            deprecated="false"
+            hidden="true"
             factory-class="org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory2">
       </node>
       <node
@@ -37,12 +37,12 @@
       </node>
       <node
             category-path="/db/io"
-            deprecated="true"
+            deprecated="false"
             factory-class="org.knime.database.node.io.insert.DBInsertNodeFactory">
       </node>
       <node
             category-path="/db/io"
-            deprecated="false"
+            hidden="true"
             factory-class="org.knime.database.node.io.insert2.DBInsert2NodeFactory">
       </node>
       <node
@@ -87,12 +87,12 @@
       </node>
       <node
             category-path="/db/io"
-            deprecated="true"
+            deprecated="false"
             factory-class="org.knime.database.node.io.delete.DBDeleteNodeFactory">
       </node>
       <node
             category-path="/db/io"
-            deprecated="false"
+            hidden="true"
             factory-class="org.knime.database.node.io.delete2.DBDelete2NodeFactory">
       </node>
       <node
@@ -102,22 +102,22 @@
       </node>
       <node
             category-path="/db/io"
-            deprecated="true"
+            deprecated="false"
             factory-class="org.knime.database.node.io.update.DBUpdateNodeFactory">
       </node>
       <node
             category-path="/db/io"
-            deprecated="false"
+            hidden="true"
             factory-class="org.knime.database.node.io.update2.DBUpdate2NodeFactory">
       </node>
       <node
             category-path="/db/io"
-            deprecated="true"
+            deprecated="false"
             factory-class="org.knime.database.node.io.merge.DBMergeNodeFactory">
       </node>
       <node
             category-path="/db/io"
-            deprecated="false"
+            hidden="true"
             factory-class="org.knime.database.node.io.merge2.DBMerge2NodeFactory">
       </node>
       <node
@@ -233,12 +233,12 @@
        </node>
        <node
              category-path="/db/io"
-             deprecated="true"
+             deprecated="false"
              factory-class="org.knime.database.node.io.write.DBWriteNodeFactory">
        </node>
        <node
              category-path="/db/io"
-             deprecated="false"
+             hidden="true"
              factory-class="org.knime.database.node.io.write2.DBWrite2NodeFactory">
        </node>
       <node

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<knimeNode type="Sink" icon="./db_connection_writer.png"
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
+    <name>DB Connection Table Writer</name>
+    
+    <shortDescription>
+        Writes the input database table into a new database table.
+    </shortDescription>
+    
+    <fullDescription>
+        <intro>        
+        Writes the table from the input database connection into a new table
+        inside the database.
+        </intro>
+         <option name="Schema">
+            The optional database schema name.
+        </option>
+        <option name="Table">
+            The table name to append or create.
+        </option>
+        <option name="Select a table">
+            Click on the button to open the Database Metadata Browser which allows you to browse the database
+            metadata and to select a table. At first opening it fetches the metadata from the database and
+            caches it for subsequent use. Click the <i>Refresh</i> button to re-fetch the metadata from the database.
+        </option>
+        <option name="If table exists...">
+            If no table with the given name exists in the database a new table will be created.
+            However if a table with the entered name already exists in the database one of the following operations
+            is performed depending on the selected option:            
+            <ul>
+                <li><b>Overwrite</b>: Overwrites an existing database table. All previous data will be deleted.</li>
+                <li><b>Append</b>: All data rows will be appended to an existing database table. All previous data will be preserved.</li>
+                <li><b>Fail</b>: The node will fail if a table with the same name already exists in the database.</li>
+            </ul> 
+        </option>
+    </fullDescription>
+    
+    <ports>
+        <inPort index="0" name="DB Data to write">DB Data referencing the data to write.</inPort>
+        <outPort index="0" name="DB Data">DB Data referencing the database table the data was inserted into.</outPort>
+    </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
+</knimeNode>

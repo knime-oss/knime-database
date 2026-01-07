@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { DataType } from "@knime/kds-components";
+import { KdsDataType } from "@knime/kds-components";
 import { type BaseTreeNode, type TreeNodeOptions } from "@knime/virtual-tree";
 
 import ReloadButton from "./ReloadButton.vue";
 
 /**
- * Adds a KNIME data type to the TreeNodeOptions to be used with the DataType component
+ * Adds a KNIME data type to the TreeNodeOptions to be used with the KdsDataType component
  * as an alternative to the icon
  */
 export type DBTreeNodeOptions = TreeNodeOptions & {
@@ -40,7 +40,7 @@ const emit = defineEmits<{
   <span class="tree-node">
     <span class="tree-node-title" :title="title">
       <Component :is="node.icon" v-if="node.icon" />
-      <DataType
+      <KdsDataType
         v-if="node.origin && node.origin.dataType"
         :icon-name="node.origin.dataType.knimeTypeId"
         :icon-title="node.origin.dataType.sqlType"

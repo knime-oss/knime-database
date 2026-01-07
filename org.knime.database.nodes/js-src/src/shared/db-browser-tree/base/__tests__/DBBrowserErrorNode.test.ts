@@ -19,7 +19,7 @@ describe("DBBrowserErrorNode", () => {
       props: { errorMessage: "Error occurred" },
     });
 
-    const retryButton = wrapper.findComponent({ name: "Button" });
+    const retryButton = wrapper.findComponent({ name: "KdsButton" });
     expect(retryButton.exists()).toBe(true);
 
     await retryButton.trigger("click");

@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { formatDistanceToNow } from "date-fns";
 
-import { Button } from "@knime/kds-components";
+import { KdsButton } from "@knime/kds-components";
 
 const { timestamp = null } = defineProps<{
   timestamp?: number | null;
@@ -17,9 +17,9 @@ const updateReloadTooltip = () => {
 </script>
 
 <template>
-  <Button
+  <KdsButton
     variant="transparent"
-    icon="reload"
+    leading-icon="reload"
     size="small"
     :title="reloadTooltip"
     @mouseover="updateReloadTooltip"

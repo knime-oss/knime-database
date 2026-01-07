@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { markRaw } from "vue";
 import { mount } from "@vue/test-utils";
 
-import { DataType } from "@knime/kds-components";
+import { KdsDataType } from "@knime/kds-components";
 
 import DBBrowserNode, {
   type DBBrowserBaseTreeNode,
@@ -74,7 +74,7 @@ describe("DBBrowserNode", () => {
       expect(iconComponent.exists()).toBe(true);
     });
 
-    it("should show DataType icon for column nodes", () => {
+    it("should show KdsDataType icon for column nodes", () => {
       const wrapper = doMount({
         node: { name: "column1" },
         origin: {
@@ -85,7 +85,7 @@ describe("DBBrowserNode", () => {
         },
       });
 
-      const dataTypeComponent = wrapper.findComponent(DataType);
+      const dataTypeComponent = wrapper.findComponent(KdsDataType);
       expect(dataTypeComponent.exists()).toBe(true);
       expect(dataTypeComponent.props("iconName")).toBe(
         "org.knime.core.data.StringValue",
@@ -93,10 +93,10 @@ describe("DBBrowserNode", () => {
       expect(dataTypeComponent.props("iconTitle")).toBe("VARCHAR(255)");
     });
 
-    it("should not show DataType icon for non-column nodes", () => {
+    it("should not show KdsDataType icon for non-column nodes", () => {
       const wrapper = doMount({ node: { name: "schema1" } });
 
-      const dataTypeComponent = wrapper.findComponent(DataType);
+      const dataTypeComponent = wrapper.findComponent(KdsDataType);
       expect(dataTypeComponent.exists()).toBe(false);
     });
 
@@ -104,15 +104,15 @@ describe("DBBrowserNode", () => {
       // With timestamp
       const wrapperWithTimestamp = doMount();
       const reloadButton = wrapperWithTimestamp.findComponent({
-        name: "Button",
+        name: "KdsButton",
       });
       expect(reloadButton.exists()).toBe(true);
-      expect(reloadButton.props("icon")).toBe("reload");
+      expect(reloadButton.props("leadingIcon")).toBe("reload");
 
       // Without timestamp
       const wrapperWithoutTimestamp = doMount({ timestamp: null });
       expect(
-        wrapperWithoutTimestamp.findComponent({ name: "Button" }).exists(),
+        wrapperWithoutTimestamp.findComponent({ name: "KdsButton" }).exists(),
       ).toBe(false);
     });
 
@@ -149,7 +149,7 @@ describe("DBBrowserNode", () => {
 
     const wrapper = doMount({ timestamp });
 
-    const reloadButton = wrapper.findComponent({ name: "Button" });
+    const reloadButton = wrapper.findComponent({ name: "KdsButton" });
     expect(reloadButton.exists()).toBe(true);
 
     // Click the reload button

@@ -15,7 +15,7 @@ describe("ReloadButton", () => {
 
     const wrapper = mount(ReloadButton, { props: { timestamp } });
 
-    const reloadButton = wrapper.findComponent({ name: "Button" });
+    const reloadButton = wrapper.findComponent({ name: "KdsButton" });
     expect(reloadButton.exists()).toBe(true);
 
     // Initial tooltip should be empty

@@ -66,7 +66,7 @@ public class DBWrite2NodeFactory extends WebUINodeFactory<DBWrite2NodeModel> {
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Writer") //
+        .name("DB Writer (Labs)") //
         .icon("db_writer.png") //
         .shortDescription("""
                 Inserts the selected rows in the database based on the selected columns from the input table.

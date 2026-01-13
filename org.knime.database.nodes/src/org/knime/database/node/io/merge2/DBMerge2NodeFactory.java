@@ -66,7 +66,7 @@ public final class DBMerge2NodeFactory extends WebUINodeFactory<DBMerge2NodeMode
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Merger") //
+        .name("DB Merger (Labs)") //
         .icon("db_merge.png") //
         .shortDescription("""
                 Merges (insert or updates) rows in the database based on the values of the selected columns from \

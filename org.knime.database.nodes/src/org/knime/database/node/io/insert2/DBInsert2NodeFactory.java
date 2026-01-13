@@ -66,7 +66,7 @@ public final class DBInsert2NodeFactory extends WebUINodeFactory<DBInsert2NodeMo
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Row Inserter") //
+        .name("DB Row Inserter (Labs)") //
         .icon("db_inserter.png") //
         .shortDescription(
             "Inserts rows in the database based on the values of the selected columns from the KNIME input table.") //

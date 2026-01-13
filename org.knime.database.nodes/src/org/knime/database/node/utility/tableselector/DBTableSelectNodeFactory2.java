@@ -74,7 +74,7 @@ public class DBTableSelectNodeFactory2 extends WebUINodeFactory<DBTableSelectNod
     }
 
     static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Table Selector") //
+        .name("DB Table Selector (Labs)") //
         .icon("db_table_selector.png") //
         .shortDescription("Selects a table from a database connection") //
         .fullDescription("""

@@ -66,7 +66,7 @@ public final class DBUpdate2NodeFactory extends WebUINodeFactory<DBUpdate2NodeMo
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Updater") //
+        .name("DB Updater (Labs)") //
         .icon("db_update.png") //
         .shortDescription(
             "Updates rows in the database based on the values of the selected columns from the KNIME input table.") //

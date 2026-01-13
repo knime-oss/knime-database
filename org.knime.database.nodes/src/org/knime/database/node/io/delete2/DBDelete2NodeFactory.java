@@ -66,7 +66,7 @@ public final class DBDelete2NodeFactory extends WebUINodeFactory<DBDelete2NodeMo
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Reference Row Deleter") //
+        .name("DB Reference Row Deleter (Labs)") //
         .icon("db_delete.png") //
         .shortDescription(
             "Deletes rows in the database based on the values of the selected columns from the KNIME input table.") //

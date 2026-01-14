@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.webui.sql;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -55,6 +56,7 @@ import java.util.Set;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowObjectStack;
 import org.knime.core.node.workflow.FlowVariable;
@@ -62,6 +64,9 @@ import org.knime.core.node.workflow.VariableType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog.StaticCompletionItem;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
+import org.knime.core.webui.node.dialog.scripting.WorkflowControl.InputPortInfo;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
  * Utility class providing helper methods and templates for database scripting nodes.
@@ -113,20 +118,37 @@ public final class SQLEditorDialogUtils {
     /**
      * Creates input models for the given input specifications of a DB scripting node.
      *
-     * @param inputSpecs array of input port specifications
+     * @param inputInfo the input port information array (see {@link WorkflowControl#getInputInfo()})
      * @return list of input models based on the provided specifications
      */
-    public static List<InputOutputModel> createInputModels(final PortObjectSpec[] inputSpecs) {
-        // Check if we have at least one input and it's a DataTableSpec
-        if (inputSpecs.length > 0) {
-            // Create a single InputOutputModel representing the table with all its columns
-            var builder = InputOutputModel.table().name("Input Table");
-            if (inputSpecs[0] instanceof DataTableSpec tableSpec) {
-                builder.subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE).subItems(tableSpec, DataType::getName);
+    public static List<InputOutputModel> createInputModels(final InputPortInfo[] inputInfo) {
+        var models = new ArrayList<InputOutputModel>();
+        for (InputPortInfo info : inputInfo) {
+
+            // Table port
+            if (BufferedDataTable.TYPE.equals(info.portType())) {
+                var builder = InputOutputModel.table().name("Input table");
+                if (info.portSpec() instanceof DataTableSpec tableSpec) {
+                    builder //
+                        .subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE) //
+                        .subItems(tableSpec, DataType::getName);
+                }
+                models.add(builder.build());
+            } else if (DBDataPortObject.TYPE.equals(info.portType())) {
+                // DB data port
+                var builder = InputOutputModel.portObject(DBDataPortObject.TYPE).name("DB data");
+                if (info.portSpec() instanceof DBDataPortObjectSpec dbSpec) {
+                    builder //
+                        .subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE) //
+                        .subItems(dbSpec.getDataTableSpec(), DataType::getName);
+                }
+                models.add(builder.build());
             }
-            return List.of(builder.build());
+
+            // else: other ports should not be shown in the input panel
         }
-        return List.of();
+
+        return models;
     }
 
     /**

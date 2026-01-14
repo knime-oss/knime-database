@@ -29,7 +29,12 @@ const scriptingService = createScriptingServiceMock({
 
       return Promise.resolve();
     },
-    ...metadataBrowserBackend,
+  },
+  callRpcMethodMockResponses: {
+    "DBBrowserTree.getCatalogs": metadataBrowserBackend.getCatalogs,
+    "DBBrowserTree.getSchemas": metadataBrowserBackend.getSchemas,
+    "DBBrowserTree.getTables": metadataBrowserBackend.getTables,
+    "DBBrowserTree.getColumns": metadataBrowserBackend.getColumns,
   },
 });
 

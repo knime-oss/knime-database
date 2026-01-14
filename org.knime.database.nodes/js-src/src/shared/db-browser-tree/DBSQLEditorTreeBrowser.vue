@@ -4,18 +4,22 @@ import { editor, getScriptingService } from "@knime/scripting-editor";
 import { getDBInitialData } from "../db-initial-data";
 
 import { DBBrowserTree, type DBBrowserTreeAPI, type ErrorResult } from "./base";
+import type { Result } from "./base/backend";
 
 const showDBBrowser = getDBInitialData().isSessionActive;
 
 const scriptingService = getScriptingService();
 
-const wrapServiceMethod = (method: string) => {
-  return async (...args: unknown[]) => {
-    const result = await scriptingService.sendToService(method, args);
+const wrapServiceMethod = <T,>(method: string) => {
+  return async (...options: unknown[]) => {
+    const result = await scriptingService.callRpcMethod({
+      method: `DBBrowserTree.${method}`,
+      options,
+    });
 
     // NOTE: Backend exceptions cause resolved promises with undefined result
     // The BDBrowserTree expects an ErrorResult in this case
-    if (typeof result === "undefined") {
+    if (result === undefined) {
       return {
         data: null,
         fetchedAt: null,
@@ -23,7 +27,7 @@ const wrapServiceMethod = (method: string) => {
         errorDetail: "Check the KNIME log for details.",
       } satisfies ErrorResult;
     }
-    return result;
+    return result as Result<T>;
   };
 };
 

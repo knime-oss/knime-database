@@ -51,18 +51,28 @@ package org.knime.database.node.webui.sql;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.NodeContext;
+import org.knime.core.webui.data.RpcDataService;
+import org.knime.core.webui.data.RpcDataService.RpcDataServiceBuilder;
 import org.knime.core.webui.node.dialog.NodeAndVariableSettingsRO;
 import org.knime.core.webui.node.dialog.NodeAndVariableSettingsWO;
 import org.knime.core.webui.node.dialog.NodeSettingsService;
 import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
+import org.knime.core.webui.node.dialog.scripting.AbstractScriptingNodeDialog;
 import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
+import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils;
 import org.knime.core.webui.node.dialog.scripting.ScriptingNodeSettings;
+import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
+import org.knime.core.webui.page.Page;
+import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeAPI;
+import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeService;
+import org.knime.database.port.DBPortObject;
 import org.knime.node.parameters.NodeParameters;
 
 /**
@@ -74,22 +84,45 @@ import org.knime.node.parameters.NodeParameters;
  * <li>Does <em>not</em> provide preview execution or the database metadata browser.</li>
  * </ul>
  *
+ * @param <T> type of the {@link ScriptingService}
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 @SuppressWarnings("restriction") // WebUI API is not yet public
-public abstract class SQLEditorNodeDialog extends AbstractDefaultScriptingNodeDialog {
+public abstract class SQLEditorNodeDialog<T extends ScriptingService> extends AbstractScriptingNodeDialog {
+
+    private final String m_nodeId;
 
     private final String m_scriptConfigKey;
 
+    /** The scripting service to use for this dialog. */
+    protected final T m_scriptingService;
+
     /**
-     * Creates a new SQL Editor node dialog.
+     * Creates a new SQL Editor node dialog with a custom scripting service.
      *
+     * @param nodeId the identifier of the node dialog to load
      * @param scriptConfigKey the script configuration key to use for this node
      * @param modelSettings the class of the {@link NodeParameters} used for this node
+     * @param scriptingService the scripting service to use
      */
-    protected SQLEditorNodeDialog(final String scriptConfigKey, final Class<? extends NodeParameters> modelSettings) {
+    protected SQLEditorNodeDialog(final String nodeId, final String scriptConfigKey,
+        final Class<? extends NodeParameters> modelSettings, final T scriptingService) {
         super(modelSettings);
+        m_nodeId = nodeId;
         m_scriptConfigKey = scriptConfigKey;
+        m_scriptingService = scriptingService;
+    }
+
+    @Override
+    public Page getPage() {
+        return Page.create() //
+            .fromFile() //
+            .bundleClass(SQLEditorNodeDialog.class) //
+            .basePath("js-src/dist/") //
+            .relativeFilePath("index.html") //
+            .addResourceDirectory("assets") //
+            .addResourceDirectory("monacoeditorwork")
+            .addResources(OutputTablePreviewUtils::getCoreUIResource, "core-ui", true);
     }
 
     @Override
@@ -98,18 +131,45 @@ public abstract class SQLEditorNodeDialog extends AbstractDefaultScriptingNodeDi
         return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
             .addDataSupplier("mainScriptConfigKey", () -> m_scriptConfigKey) //
             .addDataSupplier("inputObjects",
-                () -> SQLEditorDialogUtils.createInputModels(workflowControl.getInputSpec())) //
+                () -> SQLEditorDialogUtils.createInputModels(workflowControl.getInputInfo())) //
             .addDataSupplier("flowVariables",
                 () -> SQLEditorDialogUtils.createFlowVarInputModel(workflowControl.getFlowObjectStack())) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
-            .addDataSupplier("language", () -> "sql") //
-            .addDataSupplier("fileName", () -> "script.sql") //
+            .addDataSupplier("nodeId", () -> m_nodeId) //
+            .addDataSupplier("isSessionActive", () -> Stream.of(workflowControl.getInputSpec()) //
+                .filter(DBPortObject.class::isInstance) // false if null
+                .map(DBPortObject.class::cast) //
+                .findFirst() //
+                .filter(DBPortObject::isSessionExists) //
+                .isPresent())
             .addDataSupplier("staticCompletionItems", () -> SQLEditorDialogUtils.getCompletionItems(workflowControl));
     }
 
     @Override
     public NodeSettingsService getNodeSettingsService() {
         return new TypeMappingCopyingNodeSettingsService(super.getNodeSettingsService());
+    }
+
+    @Override
+    protected RpcDataServiceBuilder getDataServiceBuilder(final NodeContext context) {
+        var workflowControl = new WorkflowControl(context.getNodeContainer());
+
+        // DB Metadata browser backend
+        final DBBrowserTreeAPI dbBrowserTreeService;
+        var dbPortOpt = SQLEditorDialogUtils.findDBPortObject(workflowControl.getInputData());
+        if (dbPortOpt.isPresent() && dbPortOpt.get().isSessionExists()) {
+            var dbPort = dbPortOpt.get();
+            var session = dbPort.getDBSession();
+            dbBrowserTreeService =
+                new DBBrowserTreeService(session, () -> SQLEditorDialogUtils.getExternalToKnimeMapping(dbPort));
+        } else {
+            dbBrowserTreeService = DBBrowserTreeAPI.withStaticError("No valid database connection available.", null);
+        }
+
+        return RpcDataService.builder() //
+            .addService("DBBrowserTree", dbBrowserTreeService) //
+            .addService("ScriptingService", m_scriptingService.getJsonRpcService()) //
+            .onDeactivate(m_scriptingService::onDeactivate);
     }
 
     /**

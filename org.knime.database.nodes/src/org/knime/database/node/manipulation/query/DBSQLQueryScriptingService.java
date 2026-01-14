@@ -53,7 +53,6 @@ import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
@@ -64,18 +63,14 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.core.webui.node.dialog.scripting.CodeGenerationRequest;
-import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeAPI;
-import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeService;
 import org.knime.database.node.webui.sql.DBFlowVariableProvider;
-import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -86,7 +81,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
  */
-final class DBSQLQueryScriptingService extends ScriptingService {
+final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSQLQueryScriptingService.class);
 
@@ -97,7 +92,6 @@ final class DBSQLQueryScriptingService extends ScriptingService {
     private final DBOutputTablePreview m_tablePreview;
 
     DBSQLQueryScriptingService(final DBOutputTablePreview tablePreview) {
-        super(null, SQLEditorDialogUtils.SUPPORTED_VARIABLE_TYPES::contains);
         m_tablePreview = tablePreview;
         m_flowVarProvider = new DBFlowVariableProvider(getWorkflowControl());
     }
@@ -107,11 +101,13 @@ final class DBSQLQueryScriptingService extends ScriptingService {
         return new DBSQLQueryRpcService();
     }
 
-    public final class DBSQLQueryRpcService extends RpcService implements DBBrowserTreeAPI {
+    public DBOutputTablePreview getTablePreview() {
+        return m_tablePreview;
+    }
+
+    public final class DBSQLQueryRpcService extends SQLEditorRpcService {
 
         private final Optional<DBPortObject> m_dbPortObject;
-
-        private final DBBrowserTreeAPI m_dbBrowserTreeService;
 
         DBSQLQueryRpcService() {
             var workflowControl = getWorkflowControl();
@@ -120,16 +116,6 @@ final class DBSQLQueryScriptingService extends ScriptingService {
             m_dbPortObject = Optional.ofNullable(workflowControl.getInputData()[0]) //
                 .filter(DBPortObject.class::isInstance) //
                 .map(DBPortObject.class::cast);
-
-            // Initialize the metadata browser service (if a DB connection is available)
-            if (m_dbPortObject.isPresent() && m_dbPortObject.get().isSessionExists()) {
-                var dbPort = m_dbPortObject.get();
-                var session = dbPort.getDBSession();
-                m_dbBrowserTreeService = new DBBrowserTreeService(session, () -> getExternalToKnimeMapping(dbPort));
-            } else {
-                m_dbBrowserTreeService =
-                    DBBrowserTreeAPI.withStaticError("No valid database connection available.", null);
-            }
         }
 
         /**
@@ -298,35 +284,6 @@ final class DBSQLQueryScriptingService extends ScriptingService {
 
         private void updatePreviewStatus(final PreviewResult result) {
             sendEvent("updatePreviewState", result);
-        }
-
-        @Override
-        protected CodeGenerationRequest getCodeSuggestionRequest(final String userPrompt, final String currentCode,
-            final InputOutputModel[] inputModels) {
-            throw new UnsupportedOperationException("Code suggestions are not yet supported for this node.");
-        }
-
-        // Forward DBBrowserTreeAPI calls to the the service instance
-
-        @Override
-        public Result<List<String>> getCatalogs(final boolean forceReload) {
-            return m_dbBrowserTreeService.getCatalogs(forceReload);
-        }
-
-        @Override
-        public Result<List<String>> getSchemas(final String catalog, final boolean forceReload) {
-            return m_dbBrowserTreeService.getSchemas(catalog, forceReload);
-        }
-
-        @Override
-        public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
-            return m_dbBrowserTreeService.getTables(catalog, schema, forceReload);
-        }
-
-        @Override
-        public Result<List<Column>> getColumns(final String catalog, final String schema, final String table,
-            final boolean forceReload) {
-            return m_dbBrowserTreeService.getColumns(catalog, schema, table, forceReload);
         }
     }
 }

@@ -48,15 +48,19 @@
  */
 package org.knime.database.node.webui.sql;
 
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowObjectStack;
 import org.knime.core.node.workflow.FlowVariable;
@@ -65,8 +69,12 @@ import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDi
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl.InputPortInfo;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBPortObject;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Utility class providing helper methods and templates for database scripting nodes.
@@ -205,5 +213,40 @@ public final class SQLEditorDialogUtils {
         }
 
         return items.toArray(StaticCompletionItem[]::new);
+    }
+
+    /**
+     * Helper to find the first DBPortObject in the given array of PortObjects.
+     *
+     * @param portObjects the array of PortObjects or <code>null</code>
+     * @return an Optional containing the first DBPortObject if found, otherwise an empty Optional
+     */
+    public static Optional<DBPortObject> findDBPortObject(final PortObject[] portObjects) {
+        if (portObjects == null) {
+            return Optional.empty();
+        }
+
+        return Stream.of(portObjects) //
+            .filter(DBPortObject.class::isInstance) // false for null
+            .map(DBPortObject.class::cast) //
+            .findFirst();
+    }
+
+    /**
+     * Get the external to KNIME type mapping configuration.
+     *
+     * @param dbPort the connected input DBPortObject
+     * @return the external to KNIME type mapping configuration
+     * @throws IllegalStateException if the type mapping configuration is invalid (this should be prevented by disabling
+     *             the preview evaluation in this case)
+     */
+    public static DataTypeMappingConfiguration<SQLType> getExternalToKnimeMapping(final DBPortObject dbPort) {
+        try {
+            return dbPort.getExternalToKnimeTypeMapping().resolve(
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPort.getDBSession().getDBType()),
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        } catch (InvalidSettingsException e) {
+            throw new IllegalStateException("The type mapping configuration is invalid.", e);
+        }
     }
 }

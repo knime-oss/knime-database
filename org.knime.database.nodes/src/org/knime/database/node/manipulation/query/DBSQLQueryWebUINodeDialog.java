@@ -48,22 +48,10 @@
  */
 package org.knime.database.node.manipulation.query;
 
-import java.util.Collections;
-import java.util.Optional;
-import java.util.Set;
-
 import org.knime.core.node.workflow.NodeContext;
-import org.knime.core.webui.data.RpcDataService;
-import org.knime.core.webui.node.dialog.NodeDialog;
-import org.knime.core.webui.node.dialog.NodeSettingsService;
-import org.knime.core.webui.node.dialog.SettingsType;
-import org.knime.core.webui.node.dialog.scripting.GenericInitialDataBuilder;
+import org.knime.core.webui.data.RpcDataService.RpcDataServiceBuilder;
 import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils;
-import org.knime.core.webui.node.dialog.scripting.ScriptingNodeSettingsService;
-import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
-import org.knime.core.webui.page.Page;
-import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
-import org.knime.database.port.DBPortObject;
+import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 
 /**
  * The dialog for the DB SQL Query node using the WebUI framework.
@@ -71,65 +59,16 @@ import org.knime.database.port.DBPortObject;
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
  */
 @SuppressWarnings("restriction") // WebUI API is still restricted
-public class DBSQLQueryWebUINodeDialog implements NodeDialog {
-
-    private final DBSQLQueryScriptingService m_scriptingService;
-
-    private final DBOutputTablePreview m_tablePreview;
+public class DBSQLQueryWebUINodeDialog extends SQLEditorNodeDialog<DBSQLQueryScriptingService> {
 
     DBSQLQueryWebUINodeDialog() {
-        m_tablePreview = new DBOutputTablePreview();
-        m_scriptingService = new DBSQLQueryScriptingService(m_tablePreview);
+        super("db-query", "sql_statement", DBSQLQueryScriptingNodeParameters.class,
+            new DBSQLQueryScriptingService(new DBOutputTablePreview()));
     }
 
     @Override
-    public Page getPage() {
-        return Page.create() //
-            .fromFile() //
-            .bundleClass(DBSQLQueryWebUINodeDialog.class) //
-            .basePath("js-src/dist/") //
-            .relativeFilePath("index.html") //
-            .addResourceDirectory("assets") //
-            .addResourceDirectory("monacoeditorwork")
-            .addResources(OutputTablePreviewUtils::getCoreUIResource, "core-ui", true);
-    }
-
-    @Override
-    public Set<SettingsType> getSettingsTypes() {
-        return Set.of(SettingsType.MODEL);
-    }
-
-    @Override
-    public NodeSettingsService getNodeSettingsService() {
-        var workflowControl = new WorkflowControl(NodeContext.getContext().getNodeContainer());
-
-        var initialData = GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
-            .addDataSupplier("inputObjects",
-                () -> SQLEditorDialogUtils.createInputModels(workflowControl.getInputSpec())) //
-            .addDataSupplier("flowVariables",
-                () -> SQLEditorDialogUtils.createFlowVarInputModel(workflowControl.getFlowObjectStack())) //
-            .addDataSupplier("outputObjects", Collections::emptyList) //
-            .addDataSupplier("nodeId", () -> "db-query") //
-            .addDataSupplier("isSessionActive", () -> {
-                var inputSpecs = workflowControl.getInputSpec()[0];
-                // Note: The specs of the DB ports implement the DBPortObject which provides the session check
-                return inputSpecs != null && inputSpecs instanceof DBPortObject dbSpec && dbSpec.isSessionExists();
-            });
-
-        return new ScriptingNodeSettingsService(DBSQLQuerySettings::new, initialData);
-    }
-
-    @Override
-    public Optional<RpcDataService> createRpcDataService() {
-        return Optional.of(RpcDataService.builder() //
-            .addService("ScriptingService", m_scriptingService.getJsonRpcService()) //
-            .addService(OutputTablePreviewUtils.INITIAL_DATA_SERVICE_NAME, m_tablePreview) //
-            .onDeactivate(m_scriptingService::onDeactivate) //
-            .build());
-    }
-
-    @Override
-    public boolean canBeEnlarged() {
-        return true;
+    protected RpcDataServiceBuilder getDataServiceBuilder(final NodeContext context) {
+        return super.getDataServiceBuilder(context) //
+            .addService(OutputTablePreviewUtils.INITIAL_DATA_SERVICE_NAME, m_scriptingService.getTablePreview());
     }
 }

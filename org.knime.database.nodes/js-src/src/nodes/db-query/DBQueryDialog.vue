@@ -11,7 +11,11 @@ export default {};
 </script>
 
 <script setup lang="ts">
-import { InputOutputPane, ScriptingEditor } from "@knime/scripting-editor";
+import {
+  InputOutputPane,
+  ScriptingEditor,
+  joinSettings,
+} from "@knime/scripting-editor";
 
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
 import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrowser.vue";
@@ -24,6 +28,9 @@ const inputOutputItems = [
   ...initialData.inputObjects,
   initialData.flowVariables,
 ];
+
+const toSettings = (commonSettings: { script: string }) =>
+  joinSettings(commonSettings, undefined);
 </script>
 
 <template>
@@ -43,6 +50,7 @@ const inputOutputItems = [
           slotName: 'bottomPaneTabSlot:outputPreview',
         },
       ]"
+      :to-settings="toSettings"
     >
       <template #left-pane>
         <LeftPaneWithTabs

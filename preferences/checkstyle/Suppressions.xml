@@ -71,6 +71,7 @@
     <suppress checks="MemberName" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]io[\\/]reader[\\/]query[\\/]DBQueryReaderScriptingNodeParameters\.java$"/>
     <suppress checks="MemberName" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]io[\\/]looping[\\/]DBLoopingScriptingNodeParameters\.java$"/>
     <suppress checks="MemberName" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]io[\\/]parameterizedquery[\\/]ParameterizedDBSQLQueryScriptingNodeParameters\.java$"/>
+    <suppress checks="MemberName" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]query[\\/]DBSQLQueryScriptingNodeParameters\.java$"/>
 
 	<suppress checks="NewlineAtEndOfFile" files=".*flattened-pom.xml$"/>
 

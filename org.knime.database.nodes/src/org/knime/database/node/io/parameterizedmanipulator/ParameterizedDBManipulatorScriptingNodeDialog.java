@@ -49,17 +49,19 @@
 package org.knime.database.node.io.parameterizedmanipulator;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 
 /**
  * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class ParameterizedDBManipulatorScriptingNodeDialog extends SQLEditorNodeDialog {
+class ParameterizedDBManipulatorScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScriptingService> {
 
     protected ParameterizedDBManipulatorScriptingNodeDialog() {
         // NOTE: This is the actual spelling of the config key used
-        super("sqlStatemt", ParameterizedDBManipulatorScriptingNodeParameters.class);
+        super("db-row-manipulator", "sqlStatemt", ParameterizedDBManipulatorScriptingNodeParameters.class,
+            new SQLEditorScriptingService());
     }
 
 }

@@ -48,7 +48,7 @@ package org.knime.database.node.manipulation.executor;
 
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
-import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog;
+import org.knime.core.webui.node.dialog.scripting.AbstractScriptingNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
 
 /**
@@ -74,7 +74,7 @@ public final class DBExecutorNodeFactory extends SQLEditorNodeFactory<DBExecutor
     }
 
     @Override
-    public AbstractDefaultScriptingNodeDialog createNodeDialog() {
+    public AbstractScriptingNodeDialog createNodeDialog() {
         return new DBExecutorScriptingNodeDialog();
     }
 

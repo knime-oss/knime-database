@@ -49,14 +49,15 @@
 package org.knime.database.node.manipulation.executor;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 
 /**
  * WebUI Scripting node dialog for the DB SQL Executor node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class DBExecutorScriptingNodeDialog extends SQLEditorNodeDialog {
+class DBExecutorScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScriptingService> {
     protected DBExecutorScriptingNodeDialog() {
-        super("statement", DBExecutorScriptingNodeParameters.class);
+        super("db-sql-executor", "statement", DBExecutorScriptingNodeParameters.class, new SQLEditorScriptingService());
     }
 }

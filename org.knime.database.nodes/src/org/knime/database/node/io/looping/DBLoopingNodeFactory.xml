@@ -3,7 +3,7 @@
     xmlns="http://knime.org/node/v4.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
-    <name>DB Looping</name>
+    <name>DB Looper</name>
 
     <shortDescription>
         This node runs SQL queries in the connected database restricted by the possible values given by the input table.

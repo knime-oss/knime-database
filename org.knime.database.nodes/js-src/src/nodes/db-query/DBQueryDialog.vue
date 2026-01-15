@@ -15,6 +15,7 @@ import {
   InputOutputPane,
   ScriptingEditor,
   joinSettings,
+  useStaticCompletionProvider,
 } from "@knime/scripting-editor";
 
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
@@ -31,6 +32,8 @@ const inputOutputItems = [
 
 const toSettings = (commonSettings: { script: string }) =>
   joinSettings(commonSettings, undefined);
+
+useStaticCompletionProvider("sql", initialData.staticCompletionItems);
 </script>
 
 <template>

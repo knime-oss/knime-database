@@ -1,5 +1,6 @@
 import {
   type GenericInitialData,
+  type StaticCompletionItem,
   getInitialData,
 } from "@knime/scripting-editor";
 
@@ -10,6 +11,8 @@ export type DBInitialData = GenericInitialData & {
   nodeId: NodeId;
   /** Whether the database session is currently active */
   isSessionActive: boolean;
+  /** Static completion items for SQL code completion */
+  staticCompletionItems: StaticCompletionItem[];
 };
 
 export const getDBInitialData = (): DBInitialData =>

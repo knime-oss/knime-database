@@ -18,6 +18,7 @@ import {
   InputOutputPane,
   ScriptingEditor,
   joinSettings,
+  useStaticCompletionProvider,
 } from "@knime/scripting-editor";
 import { NodeParametersPanel } from "@knime/scripting-editor/parameters";
 
@@ -38,6 +39,7 @@ const toSettings = (commonSettings: { script: string }) =>
     nodeParametersPanel.value?.getDataAndFlowVariableSettings(),
   );
 
+useStaticCompletionProvider("sql", initialData.staticCompletionItems);
 </script>
 
 <template>

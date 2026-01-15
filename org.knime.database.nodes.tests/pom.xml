@@ -12,7 +12,7 @@
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
         <checkstyle.config.location>${parent.project.basedir}/preferences/checkstyle/Checkstyle-testing.xml</checkstyle.config.location>
-        <revision>5.6.0</revision>
+        <revision>5.8.2</revision>
     </properties>
 
     <build>

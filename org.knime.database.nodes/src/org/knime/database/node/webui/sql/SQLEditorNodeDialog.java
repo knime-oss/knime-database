@@ -51,7 +51,6 @@ package org.knime.database.node.webui.sql;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
@@ -72,7 +71,6 @@ import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 import org.knime.core.webui.page.Page;
 import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeAPI;
 import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeService;
-import org.knime.database.port.DBPortObject;
 import org.knime.node.parameters.NodeParameters;
 
 /**
@@ -136,12 +134,8 @@ public abstract class SQLEditorNodeDialog<T extends ScriptingService> extends Ab
                 () -> SQLEditorDialogUtils.createFlowVarInputModel(workflowControl.getFlowObjectStack())) //
             .addDataSupplier("outputObjects", Collections::emptyList) //
             .addDataSupplier("nodeId", () -> m_nodeId) //
-            .addDataSupplier("isSessionActive", () -> Stream.of(workflowControl.getInputSpec()) //
-                .filter(DBPortObject.class::isInstance) // false if null
-                .map(DBPortObject.class::cast) //
-                .findFirst() //
-                .filter(DBPortObject::isSessionExists) //
-                .isPresent())
+            .addDataSupplier("isSessionActive",
+                () -> SQLEditorDialogUtils.isSessionActive(workflowControl.getInputSpec()))
             .addDataSupplier("staticCompletionItems", () -> SQLEditorDialogUtils.getCompletionItems(workflowControl));
     }
 

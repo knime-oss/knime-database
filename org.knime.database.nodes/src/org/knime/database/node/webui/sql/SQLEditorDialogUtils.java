@@ -233,6 +233,25 @@ public final class SQLEditorDialogUtils {
     }
 
     /**
+     * Checks if there is an active DB session in the given port object specifications.
+     *
+     * @param portObjectSpecs the array of port object specifications or <code>null</code>
+     * @return <code>true</code> if a DB session exists and is active, <code>false</code> otherwise
+     */
+    public static boolean isSessionActive(final PortObjectSpec[] portObjectSpecs) {
+        if (portObjectSpecs == null) {
+            return false;
+        }
+
+        return Stream.of(portObjectSpecs) //
+            .filter(DBPortObject.class::isInstance) // false if null
+            .map(DBPortObject.class::cast) //
+            .findFirst() //
+            .filter(DBPortObject::isSessionExists) //
+            .isPresent();
+    }
+
+    /**
      * Get the external to KNIME type mapping configuration.
      *
      * @param dbPort the connected input DBPortObject

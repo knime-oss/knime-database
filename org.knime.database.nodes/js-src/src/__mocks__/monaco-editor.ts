@@ -2,7 +2,11 @@ import { vi } from "vitest";
 
 export const MarkerTag = {};
 export const MarkerSeverity = {};
-export const languages = {};
+export const languages = {
+  CompletionItemKind: { Constant: 1 },
+  CompletionItemInsertTextRule: { InsertAsSnippet: 0 },
+  registerCompletionItemProvider: vi.fn(),
+};
 
 export const editor = {
   getModel: vi.fn(() => ({

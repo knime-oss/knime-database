@@ -50,11 +50,10 @@ package org.knime.database.node.utility.tableselector;
 
 import java.util.Optional;
 
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.database.node.webui.dbbrowser.DBTableMigration;
-import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
+import org.knime.database.node.webui.dbtableselection.DBTableMigration;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
+import org.knime.database.node.webui.dbtableselection.DBTableSelectionWidget;
 import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
@@ -72,7 +71,6 @@ import org.knime.node.parameters.widget.text.TextAreaWidget;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, allowViews = true)
 final class DBTableSelectNodeSettings implements NodeParameters {
 
     @Widget(title = "Select a table", description = """
@@ -81,6 +79,7 @@ final class DBTableSelectNodeSettings implements NodeParameters {
             select a table or view.
             """)
     @Migration(DBTableMigration.class)
+    @DBTableSelectionWidget(allowViews = true)
     DBTableSelection m_dbTableSelection = new DBTableSelection();
 
     @Widget(title = "Custom query", description = """

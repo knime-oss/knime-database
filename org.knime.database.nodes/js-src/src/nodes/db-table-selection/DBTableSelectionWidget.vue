@@ -1,0 +1,130 @@
+<script setup lang="ts">
+import { computed, inject, ref } from "vue";
+
+import { Button, InlineMessage } from "@knime/components";
+import { SettingsSubPanel, type VueControlProps } from "@knime/jsonforms";
+import SelectTableIcon from "@knime/styles/img/icons/browse-db-table.svg";
+
+import type { DBBrowserTreeAPI } from "@/shared/db-browser-tree/base";
+
+import FieldControl from "./FieldControl.vue";
+import type { DBTableSelection } from "./types";
+
+const props = defineProps<VueControlProps<DBTableSelection>>();
+
+
+const options = computed(() => props.control.uischema.options!);
+const areCatalogsSupported = computed<boolean>(
+  () => options.value.catalogsSupported,
+);
+const dbConnectionError = computed<string | undefined>(
+  () => options.value.dbConnectionError,
+);
+const isDbConnected = computed<boolean>(
+  () => typeof dbConnectionError.value === "undefined",
+);
+
+
+const settingsSubPanelRef = ref<typeof SettingsSubPanel | null>(null);
+
+const close = () => {
+  settingsSubPanelRef.value?.close();
+};
+
+const rpcService = inject<DBBrowserTreeAPI>("rpcService")!;
+
+console.log(await rpcService.getSchemas("catalog", false));
+
+const onTableSelected = ({table, schema, catalog}: {
+  table: string;
+  schema: string | null;
+  catalog: string | null;
+}) => {
+  const newData: DBTableSelection = {
+    tableName: table,
+    schemaName: schema,
+    catalogName: areCatalogsSupported.value
+      ? catalog ?? ""
+      : "",
+  };
+  props.changeValue(newData);
+  close();
+};
+
+</script>
+
+<template>
+  <div class="flex-column">
+    <InlineMessage
+      v-if="dbConnectionError"
+      variant="info"
+      title="Database not connected"
+      :description="dbConnectionError"
+    />
+
+    <template v-if="areCatalogsSupported">
+      <FieldControl field-name="catalogName" :control />
+    </template>
+    <FieldControl
+      field-name="schemaName"
+      :control
+      :options="{
+        hideOnNull: true,
+        default: '',
+      }"
+    />
+    <div class="browse-button-flex-row">
+    <FieldControl class="flex-grow" field-name="tableName" :control />
+      <SettingsSubPanel
+        ref="settingsSubPanelRef"
+        hide-buttons-when-expanded
+        :background-color-override="'var(--knime-porcelain)'"
+      >
+        <template #expand-button="{ expand }">
+            <div class="flex-fixed expand-button-container">
+              <Button
+                primary
+                compact
+                :disabled="!isDbConnected"
+                class="expand-button"
+                @click="expand"
+              >
+                <span class="icon">
+                  <SelectTableIcon />
+                </span>
+                <span class="label">Browse</span>
+              </Button>
+            </div>
+          </template>
+          <template #default>
+            Add db table tree browser with apply/cancel buttons here
+          </template>
+        </SettingsSubPanel>
+      </div>
+    </div>
+</template>
+
+<style lang="postcss" scoped>
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.browse-button-flex-row {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-8);
+  align-items: flex-end;
+
+  & .flex-grow {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  & .flex-fixed {
+    flex: 0 0 auto;
+  }
+}
+
+</style>

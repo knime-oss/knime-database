@@ -44,45 +44,63 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 29, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
+ *   Jan 20, 2026 (paulbaernreuther): created
  */
-package org.knime.database.node.webui.dbbrowser;
+package org.knime.database.node.webui.dbtableselection;
 
-import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.List;
 
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.port.AbstractDBPortObject;
+import org.knime.core.webui.data.DataServiceContext;
+import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeAPI;
+import org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeService;
 
 /**
- * Default implementation for a Table Adapter. Override the {@link DefaultDBTableAdapter#getPortNumber()} method if the
- * DB Session Port is not in the first slot.
+ * RPC Data Service used by all {@link DBTableSelection} widgets to fetch database metadata like catalogs, schemas,
+ * tables, and columns for browsing.
  *
- * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @author Paul Baernreuther
  */
-public class DefaultDBTableAdapter extends AbstractDBTableAdapter {
+@SuppressWarnings("restriction")
+public final class DBTableSelectionWidgetRpcDataService implements DBBrowserTreeAPI {
 
-    /**
-     * Constructor.
-     *
-     * @param specsSupplier The supplier for the port object specs.
-     */
-    protected DefaultDBTableAdapter(final Supplier<PortObjectSpec[]> specsSupplier) {
-        super(specsSupplier);
+    private DBBrowserTreeAPI m_dbBrowserTreeService;
+
+    private synchronized DBBrowserTreeAPI getBrowserTreeAPI() {
+        if (m_dbBrowserTreeService == null) {
+            m_dbBrowserTreeService = createBrowserTreeAPI();
+        }
+        return m_dbBrowserTreeService;
     }
 
-    /**
-     * @return the port number of the DBSessionPort
-     */
-    protected int getPortNumber() {
-        return 0;
+    private DBBrowserTreeAPI createBrowserTreeAPI() {
+        final var specs = DataServiceContext.get().getInputSpecs();
+        final var dbPortObjectSpec = DBTableSelectionWidgetUtil.findDBInSpec(specs);
+        if (dbPortObjectSpec.isPresent() && dbPortObjectSpec.get().isSessionExists()) {
+            return new DBBrowserTreeService(dbPortObjectSpec.get());
+        } else {
+            return DBBrowserTreeAPI.withStaticError("No valid database connection available.", null);
+        }
     }
 
     @Override
-    protected Optional<AbstractDBPortObject> getInPortSpec(final PortObjectSpec[] specs) {
-        if (specs.length <= getPortNumber()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable((AbstractDBPortObject)specs[getPortNumber()]);
+    public Result<List<String>> getCatalogs(final boolean forceReload) {
+        return getBrowserTreeAPI().getCatalogs(forceReload);
     }
+
+    @Override
+    public Result<List<String>> getSchemas(final String catalog, final boolean forceReload) {
+        return getBrowserTreeAPI().getSchemas(catalog, forceReload);
+    }
+
+    @Override
+    public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
+        return getBrowserTreeAPI().getTables(catalog, schema, forceReload);
+    }
+
+    @Override
+    public Result<List<Column>> getColumns(final String catalog, final String schema, final String table,
+        final boolean forceReload) {
+        return getBrowserTreeAPI().getColumns(catalog, schema, table, forceReload);
+    }
+
 }

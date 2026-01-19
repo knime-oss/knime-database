@@ -50,20 +50,17 @@ package org.knime.database.node.io.merge2;
 
 import java.util.Optional;
 
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection.DBTableSelectionModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.node.io.DBManipulation2NodeSettings;
-import org.knime.database.node.io.DBManipulation2NodeSettings.ManipulationDBTableAdapter;
 import org.knime.database.node.io.merge2.DBMerge2NodeSettings.DBMergeModification;
 import org.knime.database.node.io.merge2.DBMerge2NodeSettings.TableSelectionModification;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection.DBTableSelectionModification;
 
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, allowViews = false)
 @Modification({DBMergeModification.class, TableSelectionModification.class})
 final class DBMerge2NodeSettings extends DBManipulation2NodeSettings {
 

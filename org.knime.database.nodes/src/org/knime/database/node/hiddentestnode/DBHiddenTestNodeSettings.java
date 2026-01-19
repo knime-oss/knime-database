@@ -48,9 +48,7 @@
  */
 package org.knime.database.node.hiddentestnode;
 
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
-import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 
@@ -59,7 +57,6 @@ import org.knime.node.parameters.Widget;
  *
  * @author David Hickey, TNG Technology Consulting GmbH
  */
-@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, allowViews = true)
 final class DBHiddenTestNodeSettings implements NodeParameters {
 
     @Widget(title = "Database Table Selection", description = "Select a database table to use in this node.")

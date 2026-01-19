@@ -53,10 +53,8 @@ import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
-import org.knime.database.node.webui.dbbrowser.DBTableMigration;
-import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
+import org.knime.database.node.webui.dbtableselection.DBTableMigration;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.migration.ConfigMigration;
@@ -72,7 +70,6 @@ import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
  * @author David Hickey, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, allowViews = false)
 final class DBTableDropNodeSettings implements NodeParameters {
 
     @Widget(title = "Table Selection", description = "Select the table to drop.")

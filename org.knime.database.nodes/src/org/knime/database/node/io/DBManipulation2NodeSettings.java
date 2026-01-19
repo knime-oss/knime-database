@@ -48,15 +48,9 @@
  */
 package org.knime.database.node.io;
 
-import java.util.function.Supplier;
-
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
-import org.knime.database.node.io.DBManipulation2NodeSettings.ManipulationDBTableAdapter;
-import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
@@ -84,25 +78,7 @@ import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinVa
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, allowViews = false)
 public abstract class DBManipulation2NodeSettings implements NodeParameters {
-
-    /**
-     * DB Table adapter using the second port.
-     *
-     * @author Martin Sillye, TNG Technology Consulting GmbH
-     */
-    public static final class ManipulationDBTableAdapter extends DefaultDBTableAdapter {
-
-        ManipulationDBTableAdapter(final Supplier<PortObjectSpec[]> inputPortSpecSupplier) {
-            super(inputPortSpecSupplier);
-        }
-
-        @Override
-        protected int getPortNumber() {
-            return 1;
-        }
-    }
 
     /**
      * Modification class to fix node description of Set and Where columns.

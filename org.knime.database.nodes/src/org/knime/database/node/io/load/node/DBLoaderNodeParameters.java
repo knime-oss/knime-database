@@ -58,7 +58,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.ClassIdStrategy;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DefaultClassIdStrategy;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicParameters;
@@ -72,8 +71,6 @@ import org.knime.database.node.io.load.DBLoaderNodeRegistry2;
 import org.knime.database.node.io.load.DBLoaderParameters;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.util.PortObjectSpecHelper;
-import org.knime.database.node.webui.dbbrowser.AbstractDBTableAdapter;
-import org.knime.database.port.AbstractDBPortObject;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSessionSummary;
 import org.knime.node.parameters.NodeParameters;
@@ -84,7 +81,6 @@ import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.migration.NodeParametersMigration;
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.StateProvider;
-import org.knime.node.parameters.updates.StateProvider.StateProviderInitializer;
 import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.widget.message.TextMessage;
@@ -97,7 +93,6 @@ import org.knime.node.parameters.widget.message.TextMessage.MessageType;
  * @author Paul Baernreuther
  */
 @SuppressWarnings({"restriction", "rawtypes"})
-@DBTableAdapterProvider(value = DBLoaderNodeParameters.DBLoaderDBTableAdapter.class, allowViews = false)
 public class DBLoaderNodeParameters implements NodeParameters {
 
     static final DBLoaderNodeRegistry2 REGISTRY = DBLoaderNodeRegistry2.getInstance();
@@ -206,24 +201,6 @@ public class DBLoaderNodeParameters implements NodeParameters {
             return NodeParametersUtil.createSettings(parameterClass, parametersInput);
         }
 
-    }
-
-    /**
-     * Load the last port spec as {@link AbstractDBPortObject}.
-     */
-    public static final class DBLoaderDBTableAdapter extends AbstractDBTableAdapter {
-
-        DBLoaderDBTableAdapter(final Supplier<PortObjectSpec[]> specsSupplier) {
-            super(specsSupplier);
-        }
-
-        @Override
-        protected Optional<AbstractDBPortObject> getInPortSpec(final PortObjectSpec[] specs) {
-            if (specs.length == 0) {
-                return Optional.empty();
-            }
-            return Optional.ofNullable((AbstractDBPortObject)getDBSpec(specs));
-        }
     }
 
     @TextMessage(ConnectionErrorMessageProvider.class)

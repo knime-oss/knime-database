@@ -9,6 +9,7 @@
     "dev:browser": "vite --mode development.browser",
     "build": "run-p type-check build-only",
     "build-only": "vite build",
+    "build:DBTableSelectionWidget": "BUILD_WIDGET=true vite build",
     "type-check": "vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
     "format": "prettier --cache --write .",
     "format:check": "prettier --cache --check .",
@@ -26,6 +27,7 @@
     "postinstall": "license-check -c"
   },
   "dependencies": {
+    "@knime/jsonforms": "1.17.4",
     "@knime/kds-components": "0.5.2",
     "@knime/scripting-editor": "0.0.120",
     "@knime/styles": "1.13.0",
@@ -33,7 +35,9 @@
     "@knime/virtual-tree": "1.6.24",
     "@vueuse/core": "13.8.0",
     "consola": "3.4.2",
-    "vue": "3.5.18"
+    "vue": "3.5.18",
+    "@jsonforms/core": "3.4.0",
+    "@jsonforms/vue": "3.4.0"
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "1.19.3",
@@ -59,6 +63,7 @@
     "stylelint": "16.26.1",
     "typescript": "5.8.3",
     "vite": "5.4.19",
+    "vite-plugin-external-globals": "0.4.1",
     "vite-plugin-monaco-editor-esm": "2.0.2",
     "vite-svg-loader": "5.1.0",
     "vitest": "2.1.9",

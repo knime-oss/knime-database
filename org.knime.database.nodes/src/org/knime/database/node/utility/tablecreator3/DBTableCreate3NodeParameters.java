@@ -63,9 +63,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.booleanhelpers.DoNotPersistBoolean;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -76,10 +74,9 @@ import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.Disab
 import org.knime.database.node.utility.tablecreator3.BaseKeysParameters.DisabledKeysParameters;
 import org.knime.database.node.utility.tablecreator3.BaseKeysParameters.KeysParameters;
 import org.knime.database.node.utility.tablecreator3.BaseKeysParameters.KeysParameters.KeysRef;
-import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.DynamicDBTableAdapter;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.DynamicKeysParameters.DynamicKeysRef;
 import org.knime.database.node.utility.tablecreator3.DynamicTypeParameters.DynamicTypeParametersRef;
-import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -112,26 +109,9 @@ import org.knime.node.parameters.widget.text.TextAreaWidget;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = DynamicDBTableAdapter.class, allowViews = false, validateTable = false)
 public final class DBTableCreate3NodeParameters implements NodeParameters {
 
     static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableCreate3NodeParameters.class);
-
-    static final class DynamicDBTableAdapter extends DefaultDBTableAdapter {
-
-        private Supplier<PortObjectSpec[]> m_specsSupplier;
-
-        protected DynamicDBTableAdapter(final Supplier<PortObjectSpec[]> inputPortSpecSupplier) {
-            super(inputPortSpecSupplier);
-            m_specsSupplier = inputPortSpecSupplier;
-        }
-
-        @Override
-        protected int getPortNumber() {
-            return m_specsSupplier.get().length == 2 ? 1 : 0;
-        }
-
-    }
 
     @Section(title = "Settings")
     interface TableSettingsSection {

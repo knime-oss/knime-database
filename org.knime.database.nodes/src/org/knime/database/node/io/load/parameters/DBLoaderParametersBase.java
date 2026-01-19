@@ -51,12 +51,10 @@ package org.knime.database.node.io.load.parameters;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
 import org.knime.database.model.impl.DefaultDBColumnContainer;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.io.load.DBLoaderParameters;
-import org.knime.database.node.io.load.node.DBLoaderNodeParameters;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.NodeParametersPersistor;
 import org.knime.node.parameters.persistence.Persistor;
@@ -68,7 +66,6 @@ import org.knime.node.parameters.persistence.Persistor;
  * @author Paul Baernreuther
  * @since 5.10
  */
-@DBTableAdapterProvider(value = DBLoaderNodeParameters.DBLoaderDBTableAdapter.class, allowViews = false)
 @SuppressWarnings("restriction")
 public class DBLoaderParametersBase implements DBLoaderParameters {
 

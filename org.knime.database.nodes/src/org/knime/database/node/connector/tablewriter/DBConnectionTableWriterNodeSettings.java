@@ -53,12 +53,10 @@ import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection.DBTableSelectionModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.database.node.webui.dbbrowser.DBTableMigration;
-import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
+import org.knime.database.node.webui.dbtableselection.DBTableMigration;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection.DBTableSelectionModification;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.migration.ConfigMigration;
@@ -72,7 +70,6 @@ import org.knime.node.parameters.widget.choices.RadioButtonsWidget;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = DefaultDBTableAdapter.class, validateTable = false, allowViews = false)
 final class DBConnectionTableWriterNodeSettings implements NodeParameters {
 
     @Widget(title = "Database table selection", description = "Select a database table to use in this node.")

@@ -343,6 +343,12 @@
             classMapper="org.knime.database.node.factory.mapper.DatabaseNodeFactoryClassMapper">
       </NodeFactoryClassMapper>
    </extension>
+   <extension
+         point="org.knime.core.ui.defaultNodeDialogWidget">
+      <DefaultNodeDialogWidget
+            class="org.knime.database.node.webui.dbtableselection.DBTableSelectionWidgetExtension">
+      </DefaultNodeDialogWidget>
+   </extension>
    <extension point="org.knime.workflow.migration.NodeMigrationRule">
       <Rule class="org.knime.database.node.connector.generic.DefaultDBConnectorNodeMigrationRule"/>
       <!-- <Rule class="org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule2"/> -->

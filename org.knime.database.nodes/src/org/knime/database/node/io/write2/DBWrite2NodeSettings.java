@@ -50,13 +50,11 @@ package org.knime.database.node.io.write2;
 
 import java.util.Optional;
 
-import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection.DBTableSelectionModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.node.io.DBManipulation2NodeSettings;
-import org.knime.database.node.io.DBManipulation2NodeSettings.ManipulationDBTableAdapter;
 import org.knime.database.node.io.write2.DBWrite2NodeSettings.DBUpdateModification;
 import org.knime.database.node.io.write2.DBWrite2NodeSettings.TableSelectionModification;
+import org.knime.database.node.webui.dbtableselection.DBTableSelection.DBTableSelectionModification;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.widget.choices.Label;
@@ -68,7 +66,6 @@ import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
 @SuppressWarnings("restriction")
-@DBTableAdapterProvider(value = ManipulationDBTableAdapter.class, validateTable = false, allowViews = false)
 @Modification({DBUpdateModification.class, TableSelectionModification.class})
 public class DBWrite2NodeSettings extends DBManipulation2NodeSettings {
 

@@ -46,13 +46,12 @@
  * History
  *   Jul 29, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-package org.knime.database.node.webui.dbbrowser;
+package org.knime.database.node.webui.dbtableselection;
 
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
 import org.knime.node.parameters.migration.ConfigMigration;
 import org.knime.node.parameters.migration.NodeParametersMigration;
 
@@ -61,7 +60,6 @@ import org.knime.node.parameters.migration.NodeParametersMigration;
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-@SuppressWarnings("restriction")
 public class DBTableMigration implements NodeParametersMigration<DBTableSelection> {
 
     private static final String DEFAULT_PARENT_KEY = "dbTable";

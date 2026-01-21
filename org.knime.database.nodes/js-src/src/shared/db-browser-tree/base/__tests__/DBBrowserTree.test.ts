@@ -85,8 +85,13 @@ describe("DBBrowserTree", () => {
   });
 
   /** Mounts the component and waits for loading to complete */
-  const doMount = async (backend: DBBrowserTreeAPI) => {
-    const wrapper = mount(DBBrowserTree, { props: { backend } });
+  const doMount = async (
+    backend: DBBrowserTreeAPI,
+    interactionMode: "table-selection" | "drag-drop" = "drag-drop",
+  ) => {
+    const wrapper = mount(DBBrowserTree, {
+      props: { backend, interactionMode },
+    });
     // Wait for onMounted async operations to complete
     await flushPromises();
 

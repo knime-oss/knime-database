@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { type Component, markRaw, onMounted, reactive, ref } from "vue";
+import {
+  type Component,
+  computed,
+  markRaw,
+  onMounted,
+  reactive,
+  ref,
+} from "vue";
 
 import { SkeletonItem } from "@knime/components";
 import DBSchemaIcon from "@knime/styles/img/icons/db-schema.svg";
@@ -43,9 +50,25 @@ type ColumnNode = DBTreeNodeOptions & {
   insertionText: string;
 };
 
-const { backend } = defineProps<{
+const { backend, interactionMode } = defineProps<{
   backend: DBBrowserTreeAPI;
+  /**
+   * Defines how the user can interact with the tree nodes.
+   * - "table-selection": Single-click selects a table node. The selected table is
+   *   exposed via the selectedTable v-model prop.
+   * - "drag-drop": Table and column nodes can be dragged and dropped to other
+   *   components. No selection is possible and the selectedTable prop stays undefined.
+   */
+  interactionMode: "table-selection" | "drag-drop";
 }>();
+
+// Table selection state
+export type DBTableSelection = {
+  catalogName: string | null;
+  schemaName: string;
+  tableName: string;
+};
+const selectedTable = defineModel<DBTableSelection>("selectedTable");
 
 const emit = defineEmits<{
   (e: "element-dblclick", args: { insertionText: string }): void;
@@ -154,6 +177,12 @@ const getSchemaNodes = async (catalog: string | null, forceReload?: boolean) =>
     "No schemas",
   );
 
+const getTableNodeKey = (
+  catalog: string | null,
+  schema: string,
+  table: string,
+) => `${catalog ?? ""}_${schema}_table_${table}`;
+
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
 const getTableNodes = async (catalog: string | null, schema: string) =>
   resultToChildrenAndTimestamp(
@@ -169,7 +198,7 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
         (table: Table): TableNode => ({
           catalogName: catalog,
           schemaName: schema,
-          nodeKey: `${catalog ?? ""}_${schema}_table_${table.name}`,
+          nodeKey: getTableNodeKey(catalog, schema, table.name),
           name: table.name,
           icon,
           hasChildren: true,
@@ -398,13 +427,36 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
     return;
   }
 
-  // Treat keyboard activation (detail === 0) as single-click
-  singleClickTimer = setTimeout(() => {
-    // Single-click: expand/collapse the table to show/hide columns
-    treeRef.value?.toggleExpand(node.key);
-    singleClickTimer = null;
-  }, TABLE_SINGLE_CLICK_DELAY);
+  if (interactionMode === "drag-drop") {
+    // Treat keyboard activation (detail === 0) as single-click
+    // Note: we use a timer to only trigger single-click action if no double-click follows
+    singleClickTimer = setTimeout(() => {
+      // Single-click: expand/collapse the table to show/hide columns
+      treeRef.value?.toggleExpand(node.key);
+      singleClickTimer = null;
+    }, TABLE_SINGLE_CLICK_DELAY);
+  } else /* (interactionMode === "table-selection") */ {
+    // Single-click: select the table
+    // Note: we do not use the timer because selection should also happen for a double-click
+    const tableOptions = node.origin as TableNode;
+    selectedTable.value = {
+      catalogName: tableOptions.catalogName,
+      schemaName: tableOptions.schemaName,
+      tableName: node.name,
+    };
+  }
 };
+
+/** The key of the currently selected table node */
+const selectedTableKey = computed(() =>
+  selectedTable.value
+    ? getTableNodeKey(
+        selectedTable.value.catalogName,
+        selectedTable.value.schemaName,
+        selectedTable.value.tableName,
+      )
+    : undefined,
+);
 </script>
 
 <template>
@@ -432,8 +484,11 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
         <DBBrowserNode
           :node="treeNode"
           :timestamp="nodeTimestamps.get(treeNode.key as string)"
-          class="draggable"
-          draggable="true"
+          :class="{
+            draggable: interactionMode === 'drag-drop',
+            selected: treeNode.key === selectedTableKey,
+          }"
+          :draggable="interactionMode === 'drag-drop'"
           @click.stop="onTableNodeClick(treeNode, $event)"
           @dragstart="onNodeDragStart(treeNode, $event)"
           @reload="reloadNode(treeNode)"
@@ -442,8 +497,9 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
       <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
         <DBBrowserNode
           :node="treeNode"
-          class="draggable"
-          draggable="true"
+          :class="{ draggable: interactionMode === 'drag-drop' }"
+          :draggable="interactionMode === 'drag-drop'"
+          @click.stop
           @dblclick="onNodeDoubleClick(treeNode)"
           @dragstart="onNodeDragStart(treeNode, $event)"
         />

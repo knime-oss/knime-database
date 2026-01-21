@@ -63,6 +63,7 @@ const showLoadingError = ({
   <DBBrowserTree
     v-if="showDBBrowser"
     :backend="backend"
+    interaction-mode="drag-drop"
     @element-dblclick="onElementDblClick"
     @loading-error="showLoadingError"
   />

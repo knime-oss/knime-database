@@ -180,7 +180,7 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
       // A node with all tables as children
       const tablesNode = {
         nodeKey: `${catalog ?? ""}_${schema}_tables`,
-        name: "Table",
+        name: "Tables",
         hasChildren: true,
         icon: markRaw(FolderIcon),
         children: tables.map(childNode(markRaw(DBTableIcon))),
@@ -189,7 +189,7 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
       // A node with all views as children
       const viewsNode = {
         nodeKey: `${catalog ?? ""}_${schema}_views`,
-        name: "View",
+        name: "Views",
         hasChildren: true,
         icon: markRaw(FolderIcon),
         children: views.map(childNode(markRaw(DBTableViewIcon))),

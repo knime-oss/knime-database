@@ -151,7 +151,7 @@ describe("DBBrowserTree", () => {
       const returnedTableNodes = schemaCallback.mock
         .calls[0][0] as TreeNodeOptions[];
       const tablesContainer = returnedTableNodes.find(
-        (node) => node.name === "Table",
+        (node) => node.name === "Tables",
       );
       expect(tablesContainer?.children).toBeDefined();
 
@@ -205,7 +205,7 @@ describe("DBBrowserTree", () => {
       const returnedTableNodes = schemaCallback.mock
         .calls[0][0] as TreeNodeOptions[];
       const tablesContainer = returnedTableNodes.find(
-        (node) => node.name === "Table",
+        (node) => node.name === "Tables",
       );
       const firstTableNode = tablesContainer!.children![0] as TreeNodeOptions;
       const tableNode = baseTreeNodeFromOptions(firstTableNode, [
@@ -324,8 +324,8 @@ describe("DBBrowserTree", () => {
       // Should create both Table and View folders
       expect(returnedNodes).toHaveLength(2);
 
-      const tablesFolder = returnedNodes.find((node) => node.name === "Table");
-      const viewsFolder = returnedNodes.find((node) => node.name === "View");
+      const tablesFolder = returnedNodes.find((node) => node.name === "Tables");
+      const viewsFolder = returnedNodes.find((node) => node.name === "Views");
 
       expect(tablesFolder?.children).toHaveLength(2);
       expect(viewsFolder?.children).toHaveLength(2);
@@ -360,7 +360,7 @@ describe("DBBrowserTree", () => {
 
       // Should only create Table folder, no empty View folder
       expect(returnedNodes).toHaveLength(1);
-      expect(returnedNodes[0].name).toBe("Table");
+      expect(returnedNodes[0].name).toBe("Tables");
       expect(returnedNodes[0].children).toHaveLength(1);
     });
 
@@ -383,7 +383,7 @@ describe("DBBrowserTree", () => {
       await loadData(schemaNode, tableCallback);
 
       const tableNodes = tableCallback.mock.calls[0][0] as TreeNodeOptions[];
-      const tablesFolder = tableNodes.find((node) => node.name === "Table");
+      const tablesFolder = tableNodes.find((node) => node.name === "Tables");
       const tableNode = baseTreeNodeFromOptions(
         tablesFolder!.children![0] as TreeNodeOptions,
         [catalogNode.name, schemaNode.name, "tables"],
@@ -462,7 +462,7 @@ describe("DBBrowserTree", () => {
       await loadData(schemaNode, tableCallback);
 
       const tableNodes = tableCallback.mock.calls[0][0] as TreeNodeOptions[];
-      const tablesFolder = tableNodes.find((node) => node.name === "Table");
+      const tablesFolder = tableNodes.find((node) => node.name === "Tables");
       const tableNode = baseTreeNodeFromOptions(
         tablesFolder!.children![0] as TreeNodeOptions,
         [schemaNode.name, "tables"],
@@ -518,7 +518,7 @@ describe("DBBrowserTree", () => {
       await loadData(baseTreeNodeFromOptions(schemaNode, []), callback);
 
       const tableNodes = callback.mock.calls[0][0] as TreeNodeOptions[];
-      const tablesFolder = tableNodes.find((node) => node.name === "Table");
+      const tablesFolder = tableNodes.find((node) => node.name === "Tables");
       const tableNode = tablesFolder!.children![0] as TreeNodeOptions;
 
       expect(tableNode.nodeKey).toBe("_schema1_table_table1");
@@ -549,7 +549,7 @@ describe("DBBrowserTree", () => {
       );
 
       const tableNodes = tableCallback.mock.calls[0][0] as TreeNodeOptions[];
-      const tablesFolder = tableNodes.find((node) => node.name === "Table");
+      const tablesFolder = tableNodes.find((node) => node.name === "Tables");
       const tableNode = tablesFolder!.children![0] as TreeNodeOptions;
 
       expect(tableNode.nodeKey).toBe("catalog1_schema1_table_table1");
@@ -566,7 +566,7 @@ describe("DBBrowserTree", () => {
       await loadData(schemaNode, tableCallback);
 
       const tableNodes = tableCallback.mock.calls[0][0] as TreeNodeOptions[];
-      const tablesFolder = tableNodes.find((node) => node.name === "Table");
+      const tablesFolder = tableNodes.find((node) => node.name === "Tables");
       const tableNode = baseTreeNodeFromOptions(
         tablesFolder!.children![0] as TreeNodeOptions,
         [schemaNode.name, "tables"],

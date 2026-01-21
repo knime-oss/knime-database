@@ -76,6 +76,7 @@ const emit = defineEmits<{
     e: "loading-error",
     args: { errorMessage: string; errorDetail: string | null },
   ): void;
+  (e: "table-selection-confirmed", args: DBTableSelection): void;
 }>();
 
 const treeRef = ref<InstanceType<typeof Tree>>();
@@ -404,7 +405,7 @@ const onNodeDragStart = (node: BaseTreeNode, event: DragEvent) => {
 };
 
 // Double-click handler for column and table nodes
-const onNodeDoubleClick = (node: BaseTreeNode) => {
+const onNodeDoubleClickForInsert = (node: BaseTreeNode) => {
   const nodeWithInsertionText = node.origin as TableNode | ColumnNode;
   emit("element-dblclick", {
     insertionText: nodeWithInsertionText.insertionText,
@@ -416,18 +417,19 @@ const onNodeDoubleClick = (node: BaseTreeNode) => {
 let singleClickTimer: null | ReturnType<typeof setTimeout> = null;
 const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
   const count = event.detail; // 1 for first click, 2 for double click; 0 for keyboard "Enter/Space"
-  if (singleClickTimer) {
-    clearTimeout(singleClickTimer);
-    singleClickTimer = null;
-  }
-
-  if (count === 2) {
-    // Double-click: emit event
-    onNodeDoubleClick(node);
-    return;
-  }
 
   if (interactionMode === "drag-drop") {
+    if (singleClickTimer) {
+      clearTimeout(singleClickTimer);
+      singleClickTimer = null;
+    }
+
+    if (count === 2) {
+      // Double-click: emit event
+      onNodeDoubleClickForInsert(node);
+      return;
+    }
+
     // Treat keyboard activation (detail === 0) as single-click
     // Note: we use a timer to only trigger single-click action if no double-click follows
     singleClickTimer = setTimeout(() => {
@@ -437,13 +439,18 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
     }, TABLE_SINGLE_CLICK_DELAY);
   } else /* (interactionMode === "table-selection") */ {
     // Single-click: select the table
-    // Note: we do not use the timer because selection should also happen for a double-click
+    // We do not use the timer because selection should also happen for a double-click
     const tableOptions = node.origin as TableNode;
     selectedTable.value = {
       catalogName: tableOptions.catalogName,
       schemaName: tableOptions.schemaName,
       tableName: node.name,
     };
+
+    // Double-click: confirm the selection
+    if (count === 2) {
+      emit("table-selection-confirmed", selectedTable.value);
+    }
   }
 };
 
@@ -500,7 +507,11 @@ const selectedTableKey = computed(() =>
           :class="{ draggable: interactionMode === 'drag-drop' }"
           :draggable="interactionMode === 'drag-drop'"
           @click.stop
-          @dblclick="onNodeDoubleClick(treeNode)"
+          @dblclick="
+            interactionMode === 'drag-drop'
+              ? onNodeDoubleClickForInsert(treeNode)
+              : null
+          "
           @dragstart="onNodeDragStart(treeNode, $event)"
         />
       </template>

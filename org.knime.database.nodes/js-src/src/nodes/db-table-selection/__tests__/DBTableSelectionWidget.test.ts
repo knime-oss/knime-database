@@ -50,7 +50,9 @@ const createMockRpcService = () => ({
   ),
 });
 
-const createMockControl = (options: Record<string, unknown> = {}) : VueControlProps<DBTableSelection> => ({
+const createMockControl = (
+  options: Record<string, unknown> = {},
+): VueControlProps<DBTableSelection> => ({
   control: {
     uischema: {
       options: {
@@ -82,7 +84,7 @@ const createMockControl = (options: Record<string, unknown> = {}) : VueControlPr
   handleChange: vi.fn(),
   disabled: false,
   isValid: true,
-  messages: {errors: []},
+  messages: { errors: [] },
   onRegisterValidation: vi.fn(),
 });
 
@@ -126,7 +128,9 @@ describe("DBTableSelectionWidget", () => {
       const { wrapper } = await doMount();
 
       // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
-      const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      const cancelAndApplyButtons = wrapper.findComponent(
+        CancelAndApplyButtons,
+      );
       expect(cancelAndApplyButtons.exists()).toBe(true);
     });
 
@@ -134,7 +138,9 @@ describe("DBTableSelectionWidget", () => {
       const { wrapper } = await doMount();
 
       // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
-      const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      const cancelAndApplyButtons = wrapper.findComponent(
+        CancelAndApplyButtons,
+      );
       // @ts-expect-error
       expect(cancelAndApplyButtons.props("applyText")).toBe("Choose table");
     });
@@ -143,7 +149,9 @@ describe("DBTableSelectionWidget", () => {
       const { wrapper } = await doMount();
 
       // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
-      const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      const cancelAndApplyButtons = wrapper.findComponent(
+        CancelAndApplyButtons,
+      );
       // @ts-expect-error
       cancelAndApplyButtons.vm.$emit("cancel");
       await flushPromises();
@@ -155,7 +163,9 @@ describe("DBTableSelectionWidget", () => {
       const { wrapper, mockControl } = await doMount();
 
       // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
-      const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      const cancelAndApplyButtons = wrapper.findComponent(
+        CancelAndApplyButtons,
+      );
       const tableSelection = {
         tableName: "users",
         schemaName: "public",
@@ -179,7 +189,9 @@ describe("DBTableSelectionWidget", () => {
       });
 
       // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
-      const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      const cancelAndApplyButtons = wrapper.findComponent(
+        CancelAndApplyButtons,
+      );
       const tableSelection = {
         tableName: "users",
         schemaName: "public",
@@ -202,7 +214,9 @@ describe("DBTableSelectionWidget", () => {
       });
 
       // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
-      const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      const cancelAndApplyButtons = wrapper.findComponent(
+        CancelAndApplyButtons,
+      );
       const tableSelection = {
         tableName: "users",
         schemaName: "public",

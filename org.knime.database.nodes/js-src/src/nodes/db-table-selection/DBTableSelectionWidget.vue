@@ -24,7 +24,7 @@ const dbConnectionError = computed<string | undefined>(
   () => options.value.dbConnectionError,
 );
 const isDbConnected = computed<boolean>(
-  () => typeof dbConnectionError.value === "undefined"
+  () => typeof dbConnectionError.value === "undefined",
 );
 
 const settingsSubPanelRef = ref<typeof SettingsSubPanel | null>(null);
@@ -57,50 +57,47 @@ const onTableSelected = (selection: DBTableSelection) => {
     <template v-if="areCatalogsSupported">
       <FieldControl field-name="catalogName" :control />
     </template>
-    <FieldControl
-      field-name="schemaName"
-      :control
-    />
+    <FieldControl field-name="schemaName" :control />
     <FieldControl class="flex-grow" field-name="tableName" :control />
-      <SettingsSubPanel
-        ref="settingsSubPanelRef"
-        hide-buttons-when-expanded
-        :show-back-arrow="false"
-        :background-color-override="'var(--knime-porcelain)'"
-      >
-        <template #expand-button="{ expand }">
-            <Button
-              primary
-              compact
-              :disabled="!isDbConnected"
-              class="expand-button"
-              @click="expand"
-            >
-              <span class="icon">
-                <SelectTableIcon />
-              </span>
-              <span class="label">Browse</span>
-            </Button>
-        </template>
-        <template #default>
-          <DBBrowserTree
-            class="db-browser-tree"
-            :backend="rpcService"
-            :allow-views="control.uischema.options?.allowViews"
-            interaction-mode="table-selection"
-            @table-selection-confirmed="onTableSelected"
-          >
-            <template #button="{ selectedTable }">
-              <CancelAndApplyButtons
-                :apply-item="selectedTable ?? null"
-                apply-text="Choose table"
-                @cancel="close"
-                @apply="onTableSelected"
-              />
-            </template>
-          </DBBrowserTree>
-        </template>
-      </SettingsSubPanel>
+    <SettingsSubPanel
+      ref="settingsSubPanelRef"
+      hide-buttons-when-expanded
+      :show-back-arrow="false"
+      :background-color-override="'var(--knime-porcelain)'"
+    >
+      <template #expand-button="{ expand }">
+        <Button
+          primary
+          compact
+          :disabled="!isDbConnected"
+          class="expand-button"
+          @click="expand"
+        >
+          <span class="icon">
+            <SelectTableIcon />
+          </span>
+          <span class="label">Browse</span>
+        </Button>
+      </template>
+      <template #default>
+        <DBBrowserTree
+          class="db-browser-tree"
+          :backend="rpcService"
+          :allow-views="control.uischema.options?.allowViews"
+          interaction-mode="table-selection"
+          @table-selection-confirmed="onTableSelected"
+        >
+          <template #button="{ selectedTable }">
+            <CancelAndApplyButtons
+              :apply-item="selectedTable ?? null"
+              apply-text="Choose table"
+              @cancel="close"
+              @apply="onTableSelected"
+            />
+          </template>
+        </DBBrowserTree>
+      </template>
+    </SettingsSubPanel>
   </div>
 </template>
 
@@ -114,12 +111,11 @@ const onTableSelected = (selection: DBTableSelection) => {
 .db-browser-tree {
   margin-top: var(--space-16);
   /* to compensate the padding of the Form wrapper inside the SettingsSubPanel we should get rid of at some point */
-  margin-bottom: calc(var(--space-8) * -1); 
+  margin-bottom: calc(var(--space-8) * -1);
 }
 
 .expand-button {
   max-width: fit-content;
   margin-top: var(--space-8);
 }
-
 </style>

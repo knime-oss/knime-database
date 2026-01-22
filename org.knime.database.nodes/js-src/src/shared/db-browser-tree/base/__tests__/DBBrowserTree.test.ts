@@ -245,7 +245,6 @@ describe("DBBrowserTree", () => {
       const catalogCallback = vi.fn();
       await loadData(catalogNode, catalogCallback);
       const returnedSchemaNodes = catalogCallback.mock
-
         .calls[0][0] as TreeNodeOptions[];
       const firstSchemaNode = returnedSchemaNodes[0];
       const schemaNode = baseTreeNodeFromOptions(firstSchemaNode, [
@@ -479,7 +478,12 @@ describe("DBBrowserTree", () => {
       await loadData(schemaNode, callback);
 
       // Should return empty array, no folders created
-      expect(backend.getTables).toHaveBeenCalledWith(null, "schema1", true, false);
+      expect(backend.getTables).toHaveBeenCalledWith(
+        null,
+        "schema1",
+        true,
+        false,
+      );
       const returnedNodes = callback.mock.calls[0][0] as TreeNodeOptions[];
       expect(returnedNodes.length).toBe(1);
       expect(returnedNodes[0]).toMatchObject({

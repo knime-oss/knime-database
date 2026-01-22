@@ -80,7 +80,7 @@ describe("DBBrowserTree", () => {
     getSchemas: vi.fn((_, forceReload) =>
       successResult(schemas ?? DEFAULT_SCHEMAS, forceReload),
     ),
-    getTables: vi.fn((_, __, forceReload) =>
+    getTables: vi.fn((_, __, ___, forceReload) =>
       successResult(tables ?? DEFAULT_TABLES, forceReload),
     ),
     getColumns: vi.fn((_, __, ___, forceReload) =>
@@ -92,9 +92,10 @@ describe("DBBrowserTree", () => {
   const doMount = async (
     backend: DBBrowserTreeAPI,
     interactionMode: "table-selection" | "drag-drop" = "drag-drop",
+    allowViews: boolean = true,
   ) => {
     const wrapper = mount(DBBrowserTree, {
-      props: { backend, interactionMode },
+      props: { backend, interactionMode, allowViews },
     });
     // Wait for onMounted async operations to complete
     await flushPromises();
@@ -153,6 +154,7 @@ describe("DBBrowserTree", () => {
       expect(backend.getTables).toHaveBeenCalledWith(
         null,
         schemaNode.name,
+        true,
         false,
       );
 
@@ -207,6 +209,7 @@ describe("DBBrowserTree", () => {
       expect(backend.getTables).toHaveBeenCalledWith(
         catalogNode.name,
         schemaNode.name,
+        true,
         false,
       );
 
@@ -229,6 +232,31 @@ describe("DBBrowserTree", () => {
         catalogNode.name,
         schemaNode.name,
         tableNode.name,
+        false,
+      );
+    });
+
+    it("should not load views if view selection is not allowed", async () => {
+      const backend = setupBackend({});
+      const { wrapper } = await doMount(backend, "table-selection", false);
+      const loadData = getLoadDataFunction(wrapper);
+      // Load tables for a schema
+      const catalogNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
+      const catalogCallback = vi.fn();
+      await loadData(catalogNode, catalogCallback);
+      const returnedSchemaNodes = catalogCallback.mock
+
+        .calls[0][0] as TreeNodeOptions[];
+      const firstSchemaNode = returnedSchemaNodes[0];
+      const schemaNode = baseTreeNodeFromOptions(firstSchemaNode, [
+        catalogNode.name,
+      ]);
+      const schemaCallback = vi.fn();
+      await loadData(schemaNode, schemaCallback);
+      expect(backend.getTables).toHaveBeenCalledWith(
+        catalogNode.name,
+        schemaNode.name,
+        false, // includeViews = false
         false,
       );
     });
@@ -451,7 +479,7 @@ describe("DBBrowserTree", () => {
       await loadData(schemaNode, callback);
 
       // Should return empty array, no folders created
-      expect(backend.getTables).toHaveBeenCalledWith(null, "schema1", false);
+      expect(backend.getTables).toHaveBeenCalledWith(null, "schema1", true, false);
       const returnedNodes = callback.mock.calls[0][0] as TreeNodeOptions[];
       expect(returnedNodes.length).toBe(1);
       expect(returnedNodes[0]).toMatchObject({
@@ -668,6 +696,7 @@ describe("DBBrowserTree", () => {
       expect(backend.getTables).toHaveBeenLastCalledWith(
         null,
         schemaNode.props().node.name,
+        true, // includeViews
         false, // forceReload
       );
 
@@ -682,6 +711,7 @@ describe("DBBrowserTree", () => {
       expect(backend.getTables).toHaveBeenLastCalledWith(
         null,
         schemaNode.props().node.name,
+        true, // includeViews
         true, // forceReload
       );
 

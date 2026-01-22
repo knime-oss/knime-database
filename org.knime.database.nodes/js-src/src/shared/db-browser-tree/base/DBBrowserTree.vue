@@ -52,7 +52,7 @@ type ColumnNode = DBTreeNodeOptions & {
   insertionText: string;
 };
 
-const { backend, interactionMode } = defineProps<{
+const { backend, interactionMode, allowViews } = withDefaults(defineProps<{
   backend: DBBrowserTreeAPI;
   /**
    * Defines how the user can interact with the tree nodes.
@@ -62,7 +62,11 @@ const { backend, interactionMode } = defineProps<{
    *   components. No selection is possible and the selectedTable prop stays undefined.
    */
   interactionMode: "table-selection" | "drag-drop";
-}>();
+  allowViews?: boolean;
+}>(),
+{
+  allowViews: true
+});
 
 // Table selection state
 export type DBTableSelection = {
@@ -197,7 +201,7 @@ const getTableNodeKey = (
 /** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
 const getTableNodes = async (catalog: string | null, schema: string) =>
   resultToChildrenAndTimestamp(
-    await backend.getTables(catalog, schema, getAndResetForceReload()),
+    await backend.getTables(catalog, schema, allowViews, getAndResetForceReload()),
     (tablesAndViews) => {
       // Separate tables and views
       const tables = tablesAndViews.filter((t) => t.type === "TABLE");

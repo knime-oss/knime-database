@@ -5,7 +5,10 @@ import { Button, InlineMessage } from "@knime/components";
 import { SettingsSubPanel, type VueControlProps } from "@knime/jsonforms";
 import SelectTableIcon from "@knime/styles/img/icons/browse-db-table.svg";
 
-import { DBBrowserTree, type DBBrowserTreeAPI } from "@/shared/db-browser-tree/base";
+import {
+  DBBrowserTree,
+  type DBBrowserTreeAPI,
+} from "@/shared/db-browser-tree/base";
 
 import FieldControl from "./FieldControl.vue";
 import type { DBTableSelection } from "./types";
@@ -94,6 +97,7 @@ const onTableSelected = (selection: DBTableSelection) => {
         <template #default>
           <DBBrowserTree
             :backend="rpcService"
+            :allow-views="control.uischema.options?.allowViews"
             interaction-mode="table-selection"
             @table-selection-confirmed="onTableSelected"
           />

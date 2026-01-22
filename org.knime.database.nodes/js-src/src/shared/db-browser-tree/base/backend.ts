@@ -80,12 +80,15 @@ export interface DBBrowserTreeAPI {
    * Retrieves all tables within a specific schema.
    * @param catalog - Catalog name (null for databases that don't support catalogs)
    * @param schema - The name of the schema to query
+   * @param includeViews - If true, views are included in the result.
+   *       A view is a table with type "VIEW"
    * @param forceReload - If true, bypasses cache and fetches fresh data from database
    * @returns Promise that resolves to TablesResult containing tables and fetch timestamp
    */
   getTables(
     catalog: string | null,
     schema: string,
+    includeViews: boolean,
     forceReload: boolean,
   ): Promise<Result<Table[]>>;
 

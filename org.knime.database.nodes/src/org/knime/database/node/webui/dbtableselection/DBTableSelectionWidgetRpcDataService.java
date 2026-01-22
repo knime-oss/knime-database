@@ -93,8 +93,9 @@ public final class DBTableSelectionWidgetRpcDataService implements DBBrowserTree
     }
 
     @Override
-    public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
-        return getBrowserTreeAPI().getTables(catalog, schema, forceReload);
+    public Result<List<Table>> getTables(final String catalog, final String schema, final boolean includeViews,
+        final boolean forceReload) {
+        return getBrowserTreeAPI().getTables(catalog, schema, includeViews, forceReload);
     }
 
     @Override

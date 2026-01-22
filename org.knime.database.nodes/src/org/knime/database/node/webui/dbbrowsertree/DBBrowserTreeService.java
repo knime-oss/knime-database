@@ -304,7 +304,8 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
     }
 
     @Override
-    public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
+    public Result<List<Table>> getTables(final String catalog, final String schema, final boolean includeViews,
+        final boolean forceReload) {
         return executeWithHandling("Loading tables of " + schema, () -> {
             var schemaObj = getSchemaByName(catalog, schema);
             var tables = getColumnContainers(schemaObj, forceReload);
@@ -312,7 +313,11 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
 
             var tableList = new ArrayList<Table>();
             for (DBColumnContainer tableContainer : tables) {
-                tableList.add(toTable(tableContainer));
+                var table = toTable(tableContainer);
+                if (!includeViews && table.type() == TableType.VIEW) {
+                    continue;
+                }
+                tableList.add(table);
             }
             return Result.ofData(tableList, timestamp);
         });

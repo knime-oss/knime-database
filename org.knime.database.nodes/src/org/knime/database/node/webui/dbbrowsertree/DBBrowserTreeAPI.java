@@ -83,10 +83,12 @@ public interface DBBrowserTreeAPI {
      *
      * @param catalog name of the catalog or <code>null</code> for databases that don't support catalogs
      * @param schema name of the schema
+     * @param includeViews if true, views are included in the result. A view is a table with {@link TableType#VIEW}
+     *            type.
      * @param forceReload if true, bypasses cache and fetches fresh data from database
      * @return a {@link Result} of an array of {@link Table}s
      */
-    Result<List<Table>> getTables(String catalog, String schema, boolean forceReload);
+    Result<List<Table>> getTables(String catalog, String schema, boolean includeViews, boolean forceReload);
 
     /**
      * Retrieves all available columns for the given catalog, schema and table.
@@ -200,7 +202,8 @@ public interface DBBrowserTreeAPI {
             }
 
             @Override
-            public Result<List<Table>> getTables(final String catalog, final String schema, final boolean forceReload) {
+            public Result<List<Table>> getTables(final String catalog, final String schema, final boolean includeViews,
+                final boolean forceReload) {
                 return Result.ofError(errorMessage, errorDetail);
             }
 

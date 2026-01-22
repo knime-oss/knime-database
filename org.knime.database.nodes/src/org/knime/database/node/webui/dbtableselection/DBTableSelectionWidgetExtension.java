@@ -59,13 +59,13 @@ import java.util.Optional;
 
 import org.eclipse.core.runtime.FileLocator;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.extension.CustomWidgetRenderer;
-import org.osgi.framework.FrameworkUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.extension.DefaultNodeDialogWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.tree.TreeNode;
 import org.knime.database.port.DBPortObject;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.WidgetGroup;
+import org.osgi.framework.FrameworkUtil;
 
 /**
  * The widget that allows using {@link DBTableSelection} in {@link NodeParameters}.
@@ -76,6 +76,7 @@ import org.knime.node.parameters.WidgetGroup;
  *
  * @author Paul Baernreuther (KNIME GmbH, Konstanz, Germany)
  */
+@SuppressWarnings("restriction")
 public final class DBTableSelectionWidgetExtension implements DefaultNodeDialogWidget {
 
     @Override
@@ -89,7 +90,9 @@ public final class DBTableSelectionWidgetExtension implements DefaultNodeDialogW
         var builder = CustomWidgetRenderer.builder(this.getClass());
         final var session = DBTableSelectionWidgetUtil.getDBSession(parametersInput);
         final var dbConnectionError = DBTableSelectionWidgetUtil.getDBConnectionError(session);
-        builder = builder.withOption("dbConnectionError", dbConnectionError.orElse(""));
+        if (dbConnectionError.isPresent()) {
+            builder = builder.withOption("dbConnectionError", dbConnectionError.get());
+        }
         if (dbConnectionError.isEmpty()) {
             builder = builder.withOption("catalogsSupported", DBTableSelectionWidgetUtil.isCatalogsSupported(session));
         }

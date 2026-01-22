@@ -29,7 +29,6 @@ const emit = defineEmits<{
 .flex-row {
   display: flex;
   justify-content: space-between;
-  padding: var(--space-12) var(--space-16);
   flex-direction: row;
   gap: var(--space-4);
 }

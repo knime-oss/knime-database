@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.webui.dbtableselection;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -56,6 +57,9 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.WidgetGroup;
+import org.knime.node.parameters.migration.ConfigMigration;
+import org.knime.node.parameters.migration.Migration;
+import org.knime.node.parameters.migration.NodeParametersMigration;
 import org.knime.node.parameters.persistence.Persistable;
 
 /**
@@ -90,10 +94,24 @@ public final class DBTableSelection implements Persistable, WidgetGroup {
             the default schema of the database will be used.
             """)
     @Modification.WidgetReference(SchemaNameRef.class)
+    @Migration(LoadNullAsEmptyStringMigration.class)
     String m_schemaName; // null means default schema
 
     /**
-     * Gets the name of the schema to use. When an empty optional is returned, the default schema of the database should
+     * Since there is no difference to the outside between null and empty string for schema name, we migrate null values
+     * to empty strings.
+     */
+    static final class LoadNullAsEmptyStringMigration implements NodeParametersMigration<String> {
+
+        @Override
+        public List<ConfigMigration<String>> getConfigMigrations() {
+            return List.of(ConfigMigration.builder(settings -> "")
+                .withMatcher(settings -> settings.getString("schemaName", null) == null).build());
+        }
+    }
+
+    /**
+     * Gets the name of the schema to use. When an empty string is returned, the default schema of the database should
      * be used.
      *
      * @return The name of the schema to use. Never null, but possibly an empty. If validated, it is guaranteed that the

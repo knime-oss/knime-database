@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 
+import type { VueControlProps } from "@knime/jsonforms";
+
 import CancelAndApplyButtons from "../CancelAndApplyButtons.vue";
 import DBTableSelectionWidget from "../DBTableSelectionWidget.vue";
+import type { DBTableSelection } from "../types";
 
 const createMockRpcService = () => ({
   getCatalogs: vi.fn(() =>
@@ -47,14 +50,14 @@ const createMockRpcService = () => ({
   ),
 });
 
-const createMockControl = (options: Record<string, unknown> = {}) => ({
+const createMockControl = (options: Record<string, unknown> = {}) : VueControlProps<DBTableSelection> => ({
   control: {
     uischema: {
       options: {
         catalogsSupported: false,
         ...options,
       },
-    },
+    } as any,
     data: {
       tableName: "",
       schemaName: "",
@@ -65,12 +68,21 @@ const createMockControl = (options: Record<string, unknown> = {}) => ({
     path: "test",
     enabled: true,
     visible: true,
+    cells: [],
+    renderers: [],
+    config: {},
+    description: "",
+    label: "",
+    errors: "",
+    required: false,
+    i18nKeyPrefix: "",
+    id: "test-id",
   },
   changeValue: vi.fn(),
   handleChange: vi.fn(),
   disabled: false,
   isValid: true,
-  messages: [],
+  messages: {errors: []},
   onRegisterValidation: vi.fn(),
 });
 
@@ -113,6 +125,7 @@ describe("DBTableSelectionWidget", () => {
     it("renders CancelAndApplyButtons inside DBBrowserTree slot", async () => {
       const { wrapper } = await doMount();
 
+      // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
       const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
       expect(cancelAndApplyButtons.exists()).toBe(true);
     });
@@ -120,14 +133,18 @@ describe("DBTableSelectionWidget", () => {
     it("passes 'Choose table' as apply text to CancelAndApplyButtons", async () => {
       const { wrapper } = await doMount();
 
+      // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
       const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      // @ts-expect-error
       expect(cancelAndApplyButtons.props("applyText")).toBe("Choose table");
     });
 
     it("closes the panel when cancel is clicked", async () => {
       const { wrapper } = await doMount();
 
+      // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
       const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
+      // @ts-expect-error
       cancelAndApplyButtons.vm.$emit("cancel");
       await flushPromises();
 
@@ -137,12 +154,14 @@ describe("DBTableSelectionWidget", () => {
     it("calls changeValue and closes panel when apply is clicked", async () => {
       const { wrapper, mockControl } = await doMount();
 
+      // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
       const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
       const tableSelection = {
         tableName: "users",
         schemaName: "public",
         catalogName: "",
       };
+      // @ts-expect-error
       cancelAndApplyButtons.vm.$emit("apply", tableSelection);
       await flushPromises();
 
@@ -159,12 +178,14 @@ describe("DBTableSelectionWidget", () => {
         catalogsSupported: true,
       });
 
+      // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
       const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
       const tableSelection = {
         tableName: "users",
         schemaName: "public",
         catalogName: "mydb",
       };
+      // @ts-expect-error
       cancelAndApplyButtons.vm.$emit("apply", tableSelection);
       await flushPromises();
 
@@ -180,12 +201,14 @@ describe("DBTableSelectionWidget", () => {
         catalogsSupported: false,
       });
 
+      // @ts-expect-error Vue Test Utils types do not yet support findComponent with generics
       const cancelAndApplyButtons = wrapper.findComponent(CancelAndApplyButtons);
       const tableSelection = {
         tableName: "users",
         schemaName: "public",
         catalogName: "mydb",
       };
+      // @ts-expect-error
       cancelAndApplyButtons.vm.$emit("apply", tableSelection);
       await flushPromises();
 

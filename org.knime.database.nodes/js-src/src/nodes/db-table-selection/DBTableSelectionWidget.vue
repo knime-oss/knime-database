@@ -24,9 +24,7 @@ const dbConnectionError = computed<string | undefined>(
   () => options.value.dbConnectionError,
 );
 const isDbConnected = computed<boolean>(
-  () =>
-    typeof dbConnectionError.value === "undefined" ||
-    dbConnectionError.value === "", // TODO what should it be now??
+  () => typeof dbConnectionError.value === "undefined"
 );
 
 const settingsSubPanelRef = ref<typeof SettingsSubPanel | null>(null);
@@ -62,20 +60,15 @@ const onTableSelected = (selection: DBTableSelection) => {
     <FieldControl
       field-name="schemaName"
       :control
-      :options="{
-        hideOnNull: true,
-        default: '',
-      }"
     />
-    <div class="browse-button-flex-row">
-      <FieldControl class="flex-grow" field-name="tableName" :control />
+    <FieldControl class="flex-grow" field-name="tableName" :control />
       <SettingsSubPanel
         ref="settingsSubPanelRef"
         hide-buttons-when-expanded
+        :show-back-arrow="false"
         :background-color-override="'var(--knime-porcelain)'"
       >
         <template #expand-button="{ expand }">
-          <div class="flex-fixed expand-button-container">
             <Button
               primary
               compact
@@ -88,10 +81,10 @@ const onTableSelected = (selection: DBTableSelection) => {
               </span>
               <span class="label">Browse</span>
             </Button>
-          </div>
         </template>
         <template #default>
           <DBBrowserTree
+            class="db-browser-tree"
             :backend="rpcService"
             :allow-views="control.uischema.options?.allowViews"
             interaction-mode="table-selection"
@@ -99,7 +92,7 @@ const onTableSelected = (selection: DBTableSelection) => {
           >
             <template #button="{ selectedTable }">
               <CancelAndApplyButtons
-                :apply-item="selectedTable"
+                :apply-item="selectedTable ?? null"
                 apply-text="Choose table"
                 @cancel="close"
                 @apply="onTableSelected"
@@ -108,7 +101,6 @@ const onTableSelected = (selection: DBTableSelection) => {
           </DBBrowserTree>
         </template>
       </SettingsSubPanel>
-    </div>
   </div>
 </template>
 
@@ -119,19 +111,15 @@ const onTableSelected = (selection: DBTableSelection) => {
   gap: var(--space-4);
 }
 
-.browse-button-flex-row {
-  display: flex;
-  flex-direction: row;
-  gap: var(--space-8);
-  align-items: flex-end;
-
-  & .flex-grow {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  & .flex-fixed {
-    flex: 0 0 auto;
-  }
+.db-browser-tree {
+  margin-top: var(--space-16);
+  /* to compensate the padding of the Form wrapper inside the SettingsSubPanel we should get rid of at some point */
+  margin-bottom: calc(var(--space-8) * -1); 
 }
+
+.expand-button {
+  max-width: fit-content;
+  margin-top: var(--space-8);
+}
+
 </style>

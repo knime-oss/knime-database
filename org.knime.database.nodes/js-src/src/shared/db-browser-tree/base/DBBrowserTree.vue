@@ -52,7 +52,11 @@ type ColumnNode = DBTreeNodeOptions & {
   insertionText: string;
 };
 
-const { backend, interactionMode, allowViews } = withDefaults(defineProps<{
+const {
+  backend,
+  interactionMode,
+  allowViews = true,
+} = defineProps<{
   backend: DBBrowserTreeAPI;
   /**
    * Defines how the user can interact with the tree nodes.
@@ -63,10 +67,7 @@ const { backend, interactionMode, allowViews } = withDefaults(defineProps<{
    */
   interactionMode: "table-selection" | "drag-drop";
   allowViews?: boolean;
-}>(),
-{
-  allowViews: true
-});
+}>();
 
 // Table selection state
 export type DBTableSelection = {
@@ -475,6 +476,7 @@ const isTableNodeSelected = (node: TableNode) => {
 </script>
 
 <template>
+  <div class="top-and-bottom-flex-layout">
   <div v-if="loadingState === 'loaded'" class="db-browser">
     <ReloadButton
       v-if="rootTimestamp !== null"
@@ -542,10 +544,20 @@ const isTableNodeSelected = (node: TableNode) => {
     <SkeletonItem height="16px" variant="rounded-sm" />
     <SkeletonItem height="16px" variant="rounded-sm" />
   </div>
+    <slot name="button" :selected-table="selectedTable" />
+  </div>
 </template>
 
 <style scoped lang="postcss">
 @import url("@knime/styles/css/mixins.css");
+
+.top-and-bottom-flex-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
 
 /* Full tree */
 .db-browser {

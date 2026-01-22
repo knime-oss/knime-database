@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, ref } from "vue";
 
 import { Button, InlineMessage } from "@knime/components";
 import { SettingsSubPanel, type VueControlProps } from "@knime/jsonforms";
@@ -10,6 +10,7 @@ import {
   type DBBrowserTreeAPI,
 } from "@/shared/db-browser-tree/base";
 
+import CancelAndApplyButtons from "./CancelAndApplyButtons.vue";
 import FieldControl from "./FieldControl.vue";
 import type { DBTableSelection } from "./types";
 
@@ -30,14 +31,9 @@ const isDbConnected = computed<boolean>(
 
 const settingsSubPanelRef = ref<typeof SettingsSubPanel | null>(null);
 
-const close = () => {
-  settingsSubPanelRef.value?.close();
-};
+const close = () => settingsSubPanelRef.value?.close();
 
 const rpcService = inject<DBBrowserTreeAPI>("rpcService")!;
-
-console.log(await rpcService.getSchemas("catalog", false));
-
 const onTableSelected = (selection: DBTableSelection) => {
   const newData: DBTableSelection = {
     tableName: selection.tableName,
@@ -100,7 +96,16 @@ const onTableSelected = (selection: DBTableSelection) => {
             :allow-views="control.uischema.options?.allowViews"
             interaction-mode="table-selection"
             @table-selection-confirmed="onTableSelected"
-          />
+          >
+            <template #button="{ selectedTable }">
+              <CancelAndApplyButtons
+                :apply-item="selectedTable"
+                apply-text="Choose table"
+                @cancel="close"
+                @apply="onTableSelected"
+              />
+            </template>
+          </DBBrowserTree>
         </template>
       </SettingsSubPanel>
     </div>

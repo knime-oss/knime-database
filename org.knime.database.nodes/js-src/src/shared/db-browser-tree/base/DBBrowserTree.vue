@@ -84,6 +84,7 @@ const emit = defineEmits<{
     args: { errorMessage: string; errorDetail: string | null },
   ): void;
   (e: "table-selection-confirmed", args: DBTableSelection): void;
+  (e: "update:selectedTable", args: DBTableSelection | null): void;
 }>();
 
 // Tree state
@@ -481,90 +482,77 @@ const isTableNodeSelected = (node: TableNode) => {
 </script>
 
 <template>
-  <div class="top-and-bottom-flex-layout">
-    <div v-if="loadingState === 'loaded'" class="db-browser">
-      <ReloadButton
-        v-if="rootTimestamp !== null"
-        :timestamp="rootTimestamp"
-        class="reload-button"
-        @click="reloadRoot"
-      />
-      <Tree
-        ref="treeRef"
-        :source="treeNodes"
-        :load-data="loadData"
-        :selectable="false"
-      >
-        <template
-          #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }"
-        >
-          <DBBrowserNode
-            :node="treeNode"
-            :timestamp="nodeTimestamps.get(treeNode.key as string)"
-            @reload="reloadNode(treeNode)"
-          />
-        </template>
-        <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
-          <DBBrowserNode
-            :node="treeNode"
-            :timestamp="nodeTimestamps.get(treeNode.key as string)"
-            :class="{
-              draggable: interactionMode === 'drag-drop',
-              // NOTE: the selected class is styled by the Tree component
-              selected:
-                interactionMode === 'table-selection' &&
-                isTableNodeSelected(treeNode.origin as TableNode),
-            }"
-            :draggable="interactionMode === 'drag-drop'"
-            @click.stop="onTableNodeClick(treeNode, $event)"
-            @dragstart="onNodeDragStart(treeNode, $event)"
-            @reload="reloadNode(treeNode)"
-          />
-        </template>
-        <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
-          <DBBrowserNode
-            :node="treeNode"
-            :class="{ draggable: interactionMode === 'drag-drop' }"
-            :draggable="interactionMode === 'drag-drop'"
-            @click.stop
-            @dblclick="
-              interactionMode === 'drag-drop'
-                ? onNodeDoubleClickForInsert(treeNode)
-                : null
-            "
-            @dragstart="onNodeDragStart(treeNode, $event)"
-          />
-        </template>
-        <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
-          <DBBrowserErrorNode
-            :error-message="treeNode.name"
-            @retry="retryLoadChildren(treeNode.parentKey)"
-          />
-        </template>
-        <template #empty-node="{ treeNode }: { treeNode: BaseTreeNode }">
-          <DBBrowserEmptyNode :label="treeNode.name" />
-        </template>
-      </Tree>
-    </div>
-    <div v-else class="loading-skeleton-container">
-      <SkeletonItem height="16px" variant="rounded-sm" />
-      <SkeletonItem height="16px" variant="rounded-sm" />
-      <SkeletonItem height="16px" variant="rounded-sm" />
-    </div>
-    <slot name="button" :selected-table="selectedTable" />
+  <div v-if="loadingState === 'loaded'" class="db-browser">
+    <ReloadButton
+      v-if="rootTimestamp !== null"
+      :timestamp="rootTimestamp"
+      class="reload-button"
+      @click="reloadRoot"
+    />
+    <Tree
+      ref="treeRef"
+      :source="treeNodes"
+      :load-data="loadData"
+      :selectable="false"
+    >
+      <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserNode
+          :node="treeNode"
+          :timestamp="nodeTimestamps.get(treeNode.key as string)"
+          @reload="reloadNode(treeNode)"
+        />
+      </template>
+      <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserNode
+          :node="treeNode"
+          :timestamp="nodeTimestamps.get(treeNode.key as string)"
+          :class="{
+            draggable: interactionMode === 'drag-drop',
+            // NOTE: the selected class is styled by the Tree component
+            selected:
+              interactionMode === 'table-selection' &&
+              isTableNodeSelected(treeNode.origin as TableNode),
+          }"
+          :draggable="interactionMode === 'drag-drop'"
+          @click.stop="onTableNodeClick(treeNode, $event)"
+          @dragstart="onNodeDragStart(treeNode, $event)"
+          @reload="reloadNode(treeNode)"
+        />
+      </template>
+      <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserNode
+          :node="treeNode"
+          :class="{ draggable: interactionMode === 'drag-drop' }"
+          :draggable="interactionMode === 'drag-drop'"
+          @click.stop
+          @dblclick="
+            interactionMode === 'drag-drop'
+              ? onNodeDoubleClickForInsert(treeNode)
+              : null
+          "
+          @dragstart="onNodeDragStart(treeNode, $event)"
+        />
+      </template>
+      <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserErrorNode
+          :error-message="treeNode.name"
+          @retry="retryLoadChildren(treeNode.parentKey)"
+        />
+      </template>
+      <template #empty-node="{ treeNode }: { treeNode: BaseTreeNode }">
+        <DBBrowserEmptyNode :label="treeNode.name" />
+      </template>
+    </Tree>
+  </div>
+  <div v-else class="loading-skeleton-container">
+    <SkeletonItem height="16px" variant="rounded-sm" />
+    <SkeletonItem height="16px" variant="rounded-sm" />
+    <SkeletonItem height="16px" variant="rounded-sm" />
   </div>
 </template>
 
 <style scoped lang="postcss">
 @import url("@knime/styles/css/mixins.css");
-
-.top-and-bottom-flex-layout {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
 
 /* Full tree */
 .db-browser {

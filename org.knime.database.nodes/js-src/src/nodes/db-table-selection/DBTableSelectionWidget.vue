@@ -43,6 +43,8 @@ const onTableSelected = (selection: DBTableSelection) => {
   props.changeValue(newData);
   close();
 };
+
+const selectedTable = ref<DBTableSelection | null>(null);
 </script>
 
 <template>
@@ -81,21 +83,21 @@ const onTableSelected = (selection: DBTableSelection) => {
       </template>
       <template #default>
         <DBBrowserTree
+          v-model:selected-table="selectedTable"
           class="db-browser-tree"
           :backend="rpcService"
           :allow-views="control.uischema.options?.allowViews"
           interaction-mode="table-selection"
           @table-selection-confirmed="onTableSelected"
-        >
-          <template #button="{ selectedTable }">
-            <CancelAndApplyButtons
-              :apply-item="selectedTable ?? null"
-              apply-text="Choose table"
-              @cancel="close"
-              @apply="onTableSelected"
-            />
-          </template>
-        </DBBrowserTree>
+        />
+      </template>
+      <template #bottom-content>
+        <CancelAndApplyButtons
+          :apply-item="selectedTable"
+          apply-text="Choose table"
+          @cancel="close"
+          @apply="onTableSelected"
+        />
       </template>
     </SettingsSubPanel>
   </div>
@@ -110,8 +112,6 @@ const onTableSelected = (selection: DBTableSelection) => {
 
 .db-browser-tree {
   margin-top: var(--space-16);
-  /* to compensate the padding of the Form wrapper inside the SettingsSubPanel we should get rid of at some point */
-  margin-bottom: calc(var(--space-8) * -1);
 }
 
 .expand-button {

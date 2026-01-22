@@ -28,8 +28,9 @@ const emit = defineEmits<{
 <style scoped lang="postcss">
 .flex-row {
   display: flex;
-  justify-content: space-between;
   flex-direction: row;
   gap: var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-16);
 }
 </style>

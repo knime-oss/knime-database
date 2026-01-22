@@ -389,6 +389,8 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
     private Table toTable(final DBColumnContainer container) throws DBMetadataBrowserException {
         return new Table( //
             container.getName(), //
+            container.getSchemaName(), //
+            container.getCatalogName(), //
             toTableType(container), //
             getInsertionText(container) //
         );

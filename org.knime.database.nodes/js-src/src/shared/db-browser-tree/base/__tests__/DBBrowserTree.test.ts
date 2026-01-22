@@ -22,8 +22,20 @@ const RELOAD_TIMESTAMP = NO_RELOAD_TIMESTAMP + 1000 * 60; // +1 min
 const DEFAULT_CATALOGS = ["catalog1", "catalog2"];
 const DEFAULT_SCHEMAS = ["schema1", "schema2"];
 const DEFAULT_TABLES: Table[] = [
-  { name: "table1", type: "TABLE", insertionText: "table1" },
-  { name: "view1", type: "VIEW", insertionText: "view1" },
+  {
+    name: "table1",
+    type: "TABLE",
+    insertionText: "table1",
+    containingSchema: "",
+    containingCatalog: "",
+  },
+  {
+    name: "view1",
+    type: "VIEW",
+    insertionText: "view1",
+    containingSchema: "",
+    containingCatalog: "",
+  },
 ];
 const DEFAULT_COLUMNS: Column[] = [
   {
@@ -297,19 +309,35 @@ describe("DBBrowserTree", () => {
   describe("data transformation logic", () => {
     it("should separate tables and views into correct folder structures", async () => {
       const mixedTables = [
-        { name: "users", type: "TABLE" as const, insertionText: "users" },
-        { name: "orders", type: "TABLE" as const, insertionText: "orders" },
+        {
+          name: "users",
+          type: "TABLE" as const,
+          insertionText: "users",
+          containingSchema: "",
+          containingCatalog: "",
+        },
+        {
+          name: "orders",
+          type: "TABLE" as const,
+          insertionText: "orders",
+          containingSchema: "",
+          containingCatalog: "",
+        },
         {
           name: "user_summary",
           type: "VIEW" as const,
           insertionText: "user_summary",
+          containingSchema: "",
+          containingCatalog: "",
         },
         {
           name: "sales_view",
           type: "VIEW" as const,
           insertionText: "sales_view",
+          containingSchema: "",
+          containingCatalog: "",
         },
-      ];
+      ] satisfies Table[];
 
       const backend = setupBackend({
         catalogs: null,
@@ -346,8 +374,14 @@ describe("DBBrowserTree", () => {
 
     it("should only create folders that have content", async () => {
       const tablesOnly = [
-        { name: "users", type: "TABLE" as const, insertionText: "users" },
-      ];
+        {
+          name: "users",
+          type: "TABLE" as const,
+          insertionText: "users",
+          containingSchema: "",
+          containingCatalog: "",
+        },
+      ] satisfies Table[];
 
       const backend = setupBackend({
         catalogs: null,

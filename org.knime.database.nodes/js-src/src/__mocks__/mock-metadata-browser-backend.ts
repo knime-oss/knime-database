@@ -30,14 +30,50 @@ const mockSchemas = [
 
 const mockTables: Record<string, Table[]> = {
   public: [
-    { name: "users", type: "TABLE", insertionText: '"users"' },
-    { name: "orders", type: "TABLE", insertionText: '"orders"' },
-    { name: "error_table", type: "TABLE", insertionText: '"error_table"' },
-    { name: "user_view", type: "VIEW", insertionText: '"user_view"' },
+    {
+      name: "users",
+      type: "TABLE",
+      insertionText: '"users"',
+      containingSchema: "",
+      containingCatalog: "",
+    },
+    {
+      name: "orders",
+      type: "TABLE",
+      insertionText: '"orders"',
+      containingSchema: "",
+      containingCatalog: "",
+    },
+    {
+      name: "error_table",
+      type: "TABLE",
+      insertionText: '"error_table"',
+      containingSchema: "",
+      containingCatalog: "",
+    },
+    {
+      name: "user_view",
+      type: "VIEW",
+      insertionText: '"user_view"',
+      containingSchema: "",
+      containingCatalog: "",
+    },
   ],
   sales: [
-    { name: "customers", type: "TABLE", insertionText: "sales.customers" },
-    { name: "products", type: "TABLE", insertionText: "sales.products" },
+    {
+      name: "customers",
+      type: "TABLE",
+      insertionText: "sales.customers",
+      containingSchema: "sales",
+      containingCatalog: "",
+    },
+    {
+      name: "products",
+      type: "TABLE",
+      insertionText: "sales.products",
+      containingSchema: "sales",
+      containingCatalog: "",
+    },
   ],
   empty_schema: [],
   slow_schema: [
@@ -45,6 +81,8 @@ const mockTables: Record<string, Table[]> = {
       name: "slow_table",
       type: "TABLE",
       insertionText: "slow_schema.slow_table",
+      containingSchema: "slow_schema",
+      containingCatalog: "",
     },
   ],
 };

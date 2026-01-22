@@ -28,6 +28,10 @@ export interface Column extends Insertable {
 export interface Table extends Insertable {
   /** The name of the table or view. */
   name: string;
+  /** The name of the schema the table is contained in or "" if none */
+  containingSchema: string;
+  /** The name of the catalog the table is contained in or "" if none */
+  containingCatalog: string;
   /** Whether this is a table or a view. */
   type: "TABLE" | "VIEW";
 }

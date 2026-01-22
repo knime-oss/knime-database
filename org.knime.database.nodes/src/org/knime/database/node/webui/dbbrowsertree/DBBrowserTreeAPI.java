@@ -150,10 +150,12 @@ public interface DBBrowserTreeAPI {
      * Representation of a database table.
      *
      * @param name name of the table
+     * @param containingSchema the name of the schema the table is contained in or "" if none
+     * @param containingCatalog the name of the catalog the table is contained in or "" if none
      * @param type type of the table
      * @param insertionText text to be used for inserting the table in a query editor
      */
-    record Table(String name, TableType type, String insertionText) {
+    record Table(String name, String containingSchema, String containingCatalog, TableType type, String insertionText) {
     }
 
     /**

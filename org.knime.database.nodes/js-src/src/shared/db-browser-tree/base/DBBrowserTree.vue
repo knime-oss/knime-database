@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  type Component,
-  computed,
-  markRaw,
-  onMounted,
-  reactive,
-  ref,
-} from "vue";
+import { type Component, markRaw, onMounted, reactive, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
 import DBSchemaIcon from "@knime/styles/img/icons/db-schema.svg";
@@ -42,8 +35,17 @@ type SchemaNode = DBTreeNodeOptions & {
 
 type TableNode = DBTreeNodeOptions & {
   insertionText: string;
+  /** The name of the catalog node or null */
   catalogName: string | null;
+  /**
+   * The name of parent schema node.
+   * Note that this might be different from source.schemaName if the DB has no real schemas.
+   */
   schemaName: string;
+  /**
+   * The original table object as received from the backend.
+   */
+  source: Table;
 };
 
 type ColumnNode = DBTreeNodeOptions & {
@@ -199,6 +201,7 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
         (table: Table): TableNode => ({
           catalogName: catalog,
           schemaName: schema,
+          source: table,
           nodeKey: getTableNodeKey(catalog, schema, table.name),
           name: table.name,
           icon,
@@ -442,8 +445,8 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
     // We do not use the timer because selection should also happen for a double-click
     const tableOptions = node.origin as TableNode;
     selectedTable.value = {
-      catalogName: tableOptions.catalogName,
-      schemaName: tableOptions.schemaName,
+      catalogName: tableOptions.source.containingCatalog,
+      schemaName: tableOptions.source.containingSchema,
       tableName: node.name,
     };
 
@@ -454,16 +457,13 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
   }
 };
 
-/** The key of the currently selected table node */
-const selectedTableKey = computed(() =>
-  selectedTable.value
-    ? getTableNodeKey(
-        selectedTable.value.catalogName,
-        selectedTable.value.schemaName,
-        selectedTable.value.tableName,
-      )
-    : undefined,
-);
+const isTableNodeSelected = (node: TableNode) => {
+  return (
+    selectedTable.value?.tableName === node.source.name &&
+    selectedTable.value?.schemaName === node.source.containingSchema &&
+    selectedTable.value?.catalogName === node.source.containingCatalog
+  );
+};
 </script>
 
 <template>
@@ -493,7 +493,10 @@ const selectedTableKey = computed(() =>
           :timestamp="nodeTimestamps.get(treeNode.key as string)"
           :class="{
             draggable: interactionMode === 'drag-drop',
-            selected: treeNode.key === selectedTableKey,
+            // NOTE: the selected class is styled by the Tree component
+            selected:
+              interactionMode === 'table-selection' &&
+              isTableNodeSelected(treeNode.origin as TableNode),
           }"
           :draggable="interactionMode === 'drag-drop'"
           @click.stop="onTableNodeClick(treeNode, $event)"

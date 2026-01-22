@@ -64,10 +64,11 @@
       "type" : "Control",
       "scope" : "#/properties/model/properties/tableSelection",
       "options" : {
-        "format" : "dbTableChooser",
+        "widgetResource" : "org.knime.database.node.webui.dbtableselection.DBTableSelectionWidgetExtension.js",
+        "rpcServiceName" : "orgknimedatabasenodewebuidbtableselectionDBTableSelectionWidgetExtension",
+        "dbConnectionError" : "",
         "catalogsSupported" : false,
-        "validateSchema" : true,
-        "validateTable" : false
+        "format" : "custom"
       }
     }, {
       "type" : "Control",

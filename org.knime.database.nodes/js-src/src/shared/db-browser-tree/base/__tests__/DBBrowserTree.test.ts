@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick } from "vue";
+import { describe, expect, it, vi } from "vitest";
 import { VueWrapper, flushPromises, mount } from "@vue/test-utils";
 
 import {
@@ -14,7 +13,6 @@ import DBBrowserErrorNode from "../DBBrowserErrorNode.vue";
 import DBBrowserNode from "../DBBrowserNode.vue";
 import DBBrowserTree from "../DBBrowserTree.vue";
 import type { Column, DBBrowserTreeAPI, Table } from "../backend";
-import { loadingState, supportsCatalogs, treeNodes } from "../store";
 
 const NO_RELOAD_TIMESTAMP = new Date(2000, 0, 1).getTime();
 const RELOAD_TIMESTAMP = NO_RELOAD_TIMESTAMP + 1000 * 60; // +1 min
@@ -53,12 +51,6 @@ const DEFAULT_COLUMNS: Column[] = [
 ];
 
 describe("DBBrowserTree", () => {
-  beforeEach(() => {
-    // Reset store state - let component set supportsCatalogs itself
-    treeNodes.value = [];
-    loadingState.value = "not loaded";
-  });
-
   const successResult = <T>(data: T, forceReload: boolean = false) =>
     Promise.resolve({
       data,
@@ -152,10 +144,10 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Component should detect no catalogs and set supportsCatalogs=false
-      expect(supportsCatalogs.value).toBe(false);
+      expect(wrapper.vm.supportsCatalogs).toBe(false);
 
       // Level 0: Schema → getTables (no catalogs)
-      const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const schemaNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const schemaCallback = vi.fn();
       await loadData(schemaNode, schemaCallback);
       expect(backend.getTables).toHaveBeenCalledWith(
@@ -194,10 +186,10 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Component should detect catalogs and set supportsCatalogs=true
-      expect(supportsCatalogs.value).toBe(true);
+      expect(wrapper.vm.supportsCatalogs).toBe(true);
 
       // Level 0: Catalog → getSchemas
-      const catalogNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const catalogNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const catalogCallback = vi.fn();
       await loadData(catalogNode, catalogCallback);
       expect(backend.getSchemas).toHaveBeenCalledWith(catalogNode.name, false);
@@ -263,46 +255,28 @@ describe("DBBrowserTree", () => {
     it("should initialize with catalog support when getCatalogs returns array", async () => {
       const backend = setupBackend({ catalogs: ["prod_db", "test_db"] });
 
-      await doMount(backend);
+      const { wrapper } = await doMount(backend);
 
       // Component should detect catalogs and configure accordingly
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
-      expect(supportsCatalogs.value).toBe(true);
-      expect(treeNodes.value).toHaveLength(2);
-      expect(treeNodes.value[0].name).toBe("prod_db");
-      expect(treeNodes.value[1].name).toBe("test_db");
+      expect(wrapper.vm.supportsCatalogs).toBe(true);
+      expect(wrapper.vm.treeNodes).toHaveLength(2);
+      expect(wrapper.vm.treeNodes[0].name).toBe("prod_db");
+      expect(wrapper.vm.treeNodes[1].name).toBe("test_db");
     });
 
     it("should initialize without catalog support when getCatalogs returns null", async () => {
       const backend = setupBackend({ catalogs: null });
 
-      await doMount(backend);
+      const { wrapper } = await doMount(backend);
 
       // Component should detect no catalogs and load schemas directly
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
       expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
-      expect(supportsCatalogs.value).toBe(false);
-      expect(treeNodes.value).toHaveLength(2);
-      expect(treeNodes.value[0].name).toBe("schema1");
-      expect(treeNodes.value[1].name).toBe("schema2");
-    });
-
-    it("should only load once and respect existing loadingState", async () => {
-      const backend = setupBackend({});
-
-      // Set loading state to already loaded
-      loadingState.value = "loaded";
-      treeNodes.value = [
-        { nodeKey: "existing", name: "existing", hasChildren: true },
-      ] as TreeNodeOptions[];
-
-      mount(DBBrowserTree, { props: { backend } });
-      await nextTick();
-
-      // Should not call backend methods since already loaded
-      expect(backend.getCatalogs).not.toHaveBeenCalled();
-      expect(treeNodes.value).toHaveLength(1);
-      expect(treeNodes.value[0].name).toBe("existing");
+      expect(wrapper.vm.supportsCatalogs).toBe(false);
+      expect(wrapper.vm.treeNodes).toHaveLength(2);
+      expect(wrapper.vm.treeNodes[0].name).toBe("schema1");
+      expect(wrapper.vm.treeNodes[1].name).toBe("schema2");
     });
   });
 
@@ -348,7 +322,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Load tables for a schema
-      const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const schemaNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const callback = vi.fn();
       await loadData(schemaNode, callback);
 
@@ -391,7 +365,7 @@ describe("DBBrowserTree", () => {
       const { wrapper } = await doMount(backend);
       const loadData = getLoadDataFunction(wrapper);
 
-      const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const schemaNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const callback = vi.fn();
       await loadData(schemaNode, callback);
 
@@ -409,7 +383,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Load down to column level to check insertionText preservation
-      const catalogNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const catalogNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const schemaCallback = vi.fn();
       await loadData(catalogNode, schemaCallback);
 
@@ -448,15 +422,15 @@ describe("DBBrowserTree", () => {
         schemas: [],
       });
 
-      await doMount(backend);
+      const { wrapper } = await doMount(backend);
 
       // Should load successfully and show empty placeholder node
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
       expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
-      expect(supportsCatalogs.value).toBe(false);
+      expect(wrapper.vm.supportsCatalogs).toBe(false);
 
-      expect(treeNodes.value.length).toBe(1);
-      expect(treeNodes.value[0]).toMatchObject({
+      expect(wrapper.vm.treeNodes.length).toBe(1);
+      expect(wrapper.vm.treeNodes[0]).toMatchObject({
         name: "No schemas",
         customSlot: "empty-node",
       });
@@ -472,7 +446,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Try to load tables for a schema
-      const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const schemaNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const callback = vi.fn();
       await loadData(schemaNode, callback);
 
@@ -496,7 +470,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Load to table level first
-      const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const schemaNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const tableCallback = vi.fn();
       await loadData(schemaNode, tableCallback);
 
@@ -532,13 +506,13 @@ describe("DBBrowserTree", () => {
         catalogs: [],
       });
 
-      await doMount(backend);
+      const { wrapper } = await doMount(backend);
 
       // Should treat empty catalog array same as null - no catalog support
       expect(backend.getCatalogs).toHaveBeenCalledOnce();
       expect(backend.getSchemas).toHaveBeenCalledWith(null, false);
-      expect(supportsCatalogs.value).toBe(false);
-      expect(treeNodes.value).toHaveLength(2); // Should load schemas directly
+      expect(wrapper.vm.supportsCatalogs).toBe(false);
+      expect(wrapper.vm.treeNodes).toHaveLength(2); // Should load schemas directly
     });
   });
 
@@ -549,7 +523,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Check schema node key format without catalog
-      const schemaNode = treeNodes.value[0];
+      const schemaNode = wrapper.vm.treeNodes[0];
       expect(schemaNode.nodeKey).toBe("_schema1");
 
       // Check table node key format
@@ -569,7 +543,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Check catalog node key format
-      const catalogNode = treeNodes.value[0];
+      const catalogNode = wrapper.vm.treeNodes[0];
       expect(catalogNode.nodeKey).toBe("catalog1");
 
       // Check schema node key format with catalog
@@ -600,7 +574,7 @@ describe("DBBrowserTree", () => {
       const loadData = getLoadDataFunction(wrapper);
 
       // Load to column level
-      const schemaNode = baseTreeNodeFromOptions(treeNodes.value[0], []);
+      const schemaNode = baseTreeNodeFromOptions(wrapper.vm.treeNodes[0], []);
       const tableCallback = vi.fn();
       await loadData(schemaNode, tableCallback);
 
@@ -633,14 +607,14 @@ describe("DBBrowserTree", () => {
         schemas: specialSchemas,
       });
 
-      await doMount(backend);
+      const { wrapper } = await doMount(backend);
 
       // Should generate keys correctly even with special characters
-      expect(treeNodes.value).toHaveLength(4);
-      expect(treeNodes.value[0].nodeKey).toBe("_schema-with-dashes");
-      expect(treeNodes.value[1].nodeKey).toBe("_schema_with_underscores");
-      expect(treeNodes.value[2].nodeKey).toBe("_schema.with.dots");
-      expect(treeNodes.value[3].nodeKey).toBe("_schema with spaces");
+      expect(wrapper.vm.treeNodes).toHaveLength(4);
+      expect(wrapper.vm.treeNodes[0].nodeKey).toBe("_schema-with-dashes");
+      expect(wrapper.vm.treeNodes[1].nodeKey).toBe("_schema_with_underscores");
+      expect(wrapper.vm.treeNodes[2].nodeKey).toBe("_schema.with.dots");
+      expect(wrapper.vm.treeNodes[3].nodeKey).toBe("_schema with spaces");
     });
   });
 

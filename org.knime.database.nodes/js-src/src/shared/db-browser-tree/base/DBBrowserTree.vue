@@ -12,6 +12,7 @@ import {
   type LoadDataFunc,
   type NodeKey,
   Tree,
+  type TreeNodeOptions,
 } from "@knime/virtual-tree";
 
 import DBBrowserEmptyNode from "./DBBrowserEmptyNode.vue";
@@ -19,7 +20,6 @@ import DBBrowserErrorNode from "./DBBrowserErrorNode.vue";
 import DBBrowserNode, { type DBTreeNodeOptions } from "./DBBrowserNode.vue";
 import ReloadButton from "./ReloadButton.vue";
 import type { DBBrowserTreeAPI, ErrorResult, Result, Table } from "./backend";
-import { loadingState, supportsCatalogs, treeNodes } from "./store";
 
 // Time to wait before firing single-click event on table nodes
 // to distinguish from double-click
@@ -80,6 +80,14 @@ const emit = defineEmits<{
   ): void;
   (e: "table-selection-confirmed", args: DBTableSelection): void;
 }>();
+
+// Tree state
+const treeNodes = ref<TreeNodeOptions[]>([]);
+const loadingState = ref<"loading" | "loaded">("loading");
+const supportsCatalogs = ref<boolean>(false);
+
+// Expose some internal state for testing purposes
+defineExpose({ treeNodes, loadingState, supportsCatalogs });
 
 const treeRef = ref<InstanceType<typeof Tree>>();
 
@@ -335,12 +343,8 @@ const loadRootNodes = async () => {
   loadingState.value = "loaded";
 };
 
-onMounted(() => {
-  if (loadingState.value === "not loaded") {
-    loadRootNodes();
-  }
-  // else: already loaded or loading - do nothing
-});
+// Load the root nodes when the component is mounted
+onMounted(() => loadRootNodes());
 
 // ================================== RELOADING CHILDREN ==================================
 

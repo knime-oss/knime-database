@@ -86,7 +86,7 @@ const selectedTable = ref<DBTableSelection | undefined>();
           v-model:selected-table="selectedTable"
           class="db-browser-tree"
           :backend="rpcService"
-          :allow-views="control.uischema.options?.allowViews"
+          :allow-views="control.uischema.options?.allowViews ?? false"
           interaction-mode="table-selection"
           @table-selection-confirmed="onTableSelected"
         />

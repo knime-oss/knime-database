@@ -2,7 +2,11 @@
 import { computed, inject, ref } from "vue";
 
 import { Button, InlineMessage } from "@knime/components";
-import { SettingsSubPanel, type VueControlProps } from "@knime/jsonforms";
+import {
+  FieldControl,
+  SettingsSubPanel,
+  type VueControlProps,
+} from "@knime/jsonforms";
 import SelectTableIcon from "@knime/styles/img/icons/browse-db-table.svg";
 
 import {
@@ -11,7 +15,6 @@ import {
 } from "@/shared/db-browser-tree/base";
 
 import CancelAndApplyButtons from "./CancelAndApplyButtons.vue";
-import FieldControl from "./FieldControl.vue";
 import type { DBTableSelection } from "./types";
 
 const props = defineProps<VueControlProps<DBTableSelection>>();

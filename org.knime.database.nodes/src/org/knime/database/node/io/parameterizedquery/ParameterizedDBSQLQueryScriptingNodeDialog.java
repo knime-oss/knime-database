@@ -50,6 +50,7 @@ package org.knime.database.node.io.parameterizedquery;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService.DefaultSQLEditorCodeSuggestionPromptProvider;
 
 /**
  * WebUI Scripting node dialog for the Parameterized DB SQL Query Reader node.
@@ -60,6 +61,7 @@ class ParameterizedDBSQLQueryScriptingNodeDialog extends SQLEditorNodeDialog<SQL
 
     protected ParameterizedDBSQLQueryScriptingNodeDialog() {
         super("db-parameterized-query-reader", "sql_statement", ParameterizedDBSQLQueryScriptingNodeParameters.class,
-            new SQLEditorScriptingService());
+            new SQLEditorScriptingService(
+                new DefaultSQLEditorCodeSuggestionPromptProvider(new ParameterizedDBSQLQueryNodeFactory())));
     }
 }

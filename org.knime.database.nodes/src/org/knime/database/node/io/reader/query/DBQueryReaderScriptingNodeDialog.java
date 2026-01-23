@@ -50,6 +50,7 @@ package org.knime.database.node.io.reader.query;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService.DefaultSQLEditorCodeSuggestionPromptProvider;
 
 /**
  * WebUI Scripting node dialog for the DB Query Reader node.
@@ -60,7 +61,7 @@ class DBQueryReaderScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScri
 
     protected DBQueryReaderScriptingNodeDialog() {
         super("db-query-reader", "sql_statement", DBQueryReaderScriptingNodeParameters.class,
-            new SQLEditorScriptingService());
+            new SQLEditorScriptingService(
+                new DefaultSQLEditorCodeSuggestionPromptProvider(new DBQueryReaderNodeFactory())));
     }
-
 }

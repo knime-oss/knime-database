@@ -50,6 +50,7 @@ package org.knime.database.node.io.looping;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService.DefaultSQLEditorCodeSuggestionPromptProvider;
 
 /**
  * WebUI Scripting node dialog for the DB Looping node.
@@ -59,7 +60,11 @@ import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 class DBLoopingScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScriptingService> {
 
     protected DBLoopingScriptingNodeDialog() {
-        super("db-looper", "sql_statement", DBLoopingScriptingNodeParameters.class, new SQLEditorScriptingService());
+        super("db-looper", //
+            "sql_statement", //
+            DBLoopingScriptingNodeParameters.class, //
+            new SQLEditorScriptingService(
+                new DefaultSQLEditorCodeSuggestionPromptProvider(new DBLoopingNodeFactory())));
     }
 
 }

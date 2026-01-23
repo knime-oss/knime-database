@@ -50,6 +50,7 @@ package org.knime.database.node.manipulation.executor;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService.DefaultSQLEditorCodeSuggestionPromptProvider;
 
 /**
  * WebUI Scripting node dialog for the DB SQL Executor node.
@@ -58,6 +59,10 @@ import org.knime.database.node.webui.sql.SQLEditorScriptingService;
  */
 class DBExecutorScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScriptingService> {
     protected DBExecutorScriptingNodeDialog() {
-        super("db-sql-executor", "statement", DBExecutorScriptingNodeParameters.class, new SQLEditorScriptingService());
+        super("db-sql-executor", //
+            "statement", //
+            DBExecutorScriptingNodeParameters.class, //
+            new SQLEditorScriptingService(
+                new DefaultSQLEditorCodeSuggestionPromptProvider(new DBExecutorNodeFactory())));
     }
 }

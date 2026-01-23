@@ -50,6 +50,7 @@ package org.knime.database.node.io.parameterizedmanipulator;
 
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
+import org.knime.database.node.webui.sql.SQLEditorScriptingService.DefaultSQLEditorCodeSuggestionPromptProvider;
 
 /**
  * WebUI Scripting node dialog for the Parameterized DB Row Manipulator node.
@@ -59,9 +60,11 @@ import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 class ParameterizedDBManipulatorScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScriptingService> {
 
     protected ParameterizedDBManipulatorScriptingNodeDialog() {
-        // NOTE: This is the actual spelling of the config key used
-        super("db-row-manipulator", "sqlStatemt", ParameterizedDBManipulatorScriptingNodeParameters.class,
-            new SQLEditorScriptingService());
+        super("db-row-manipulator", //
+            "sqlStatemt", // NOTE: This is the actual spelling of the config key used
+            ParameterizedDBManipulatorScriptingNodeParameters.class, //
+            new SQLEditorScriptingService(
+                new DefaultSQLEditorCodeSuggestionPromptProvider(new ParameterizedDBManipulatorNodeFactory())));
     }
 
 }

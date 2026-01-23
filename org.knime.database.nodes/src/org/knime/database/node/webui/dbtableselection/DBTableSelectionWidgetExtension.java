@@ -80,7 +80,7 @@ import org.osgi.framework.FrameworkUtil;
 public final class DBTableSelectionWidgetExtension implements DefaultNodeDialogWidget {
 
     @Override
-    public boolean isAppliccable(final TreeNode<WidgetGroup> node) {
+    public boolean isApplicable(final TreeNode<WidgetGroup> node) {
         return node.getRawClass().equals(DBTableSelection.class);
     }
 

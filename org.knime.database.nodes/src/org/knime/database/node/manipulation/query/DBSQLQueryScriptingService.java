@@ -52,7 +52,6 @@ import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
@@ -67,14 +66,12 @@ import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.webui.sql.DBFlowVariableProvider;
+import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * {@link ScriptingService} implementation for the DB Query node.
@@ -162,24 +159,6 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
         }
 
         /**
-         * Get the external to KNIME type mapping configuration.
-         *
-         * @param dbPort the connected input DBPortObject
-         * @return the external to KNIME type mapping configuration
-         * @throws IllegalStateException if the type mapping configuration is invalid (this should be prevented by
-         *             disabling the preview evaluation in this case)
-         */
-        private DataTypeMappingConfiguration<SQLType> getExternalToKnimeMapping(final DBPortObject dbPort) {
-            try {
-                return dbPort.getExternalToKnimeTypeMapping().resolve(
-                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPort.getDBSession().getDBType()),
-                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-            } catch (InvalidSettingsException e) {
-                throw new IllegalStateException("The type mapping configuration is invalid.", e);
-            }
-        }
-
-        /**
          * Runs the preview query and updates the status. This method handles all execution logic including setup and
          * cleanup of the execution monitor.
          *
@@ -201,7 +180,7 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
 
             // Execute the query
             var fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
-            var externalToKnime = getExternalToKnimeMapping(dbPort);
+            var externalToKnime = SQLEditorDialogUtils.getExternalToKnimeMapping(dbPort);
             var reader = session.getAgent(DBReader.class);
             try {
                 var resultTable = reader.read(execMonitor, fsf, DBPreviewTable::reader, limitQuery, externalToKnime);

@@ -61,7 +61,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
@@ -69,10 +68,10 @@ import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.datatype.mapping.ExternalDataColumnSpec;
 import org.knime.datatype.mapping.ExternalDataTableSpec;
 
@@ -120,25 +119,7 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
      * @param dbPort the connected input DBPortObject
      */
     public DBBrowserTreeService(final DBPortObject dbPort) {
-        this(dbPort.getDBSession(), () -> getExternalToKnimeMapping(dbPort));
-    }
-
-    /**
-     * Get the external to KNIME type mapping configuration.
-     *
-     * @param dbPort the connected input DBPortObject
-     * @return the external to KNIME type mapping configuration
-     * @throws IllegalStateException if the type mapping configuration is invalid (this should be prevented by disabling
-     *             the preview evaluation in this case)
-     */
-    public static DataTypeMappingConfiguration<SQLType> getExternalToKnimeMapping(final DBPortObject dbPort) {
-        try {
-            return dbPort.getExternalToKnimeTypeMapping().resolve(
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPort.getDBSession().getDBType()),
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        } catch (InvalidSettingsException e) {
-            throw new IllegalStateException("The type mapping configuration is invalid.", e);
-        }
+        this(dbPort.getDBSession(), () -> SQLEditorDialogUtils.getExternalToKnimeMapping(dbPort));
     }
 
     private DataTypeMappingConfiguration<SQLType> getExternalToKnimeTypeMapping() {

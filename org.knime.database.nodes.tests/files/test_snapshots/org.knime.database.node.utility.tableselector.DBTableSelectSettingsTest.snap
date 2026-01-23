@@ -131,7 +131,6 @@
         "widgetResource" : "org.knime.database.node.webui.dbtableselection.DBTableSelectionWidgetExtension.js",
         "rpcServiceName" : "orgknimedatabasenodewebuidbtableselectionDBTableSelectionWidgetExtension",
         "allowViews" : true,
-        "dbConnectionError" : "",
         "catalogsSupported" : false,
         "format" : "custom"
       }
@@ -224,7 +223,11 @@
             "type" : "object",
             "properties" : {
               "catalogName" : { },
-              "schemaName" : { },
+              "schemaName" : {
+                "deprecatedConfigKeys" : [ {
+                  "deprecated" : [ ]
+                } ]
+              },
               "tableName" : { }
             },
             "deprecatedConfigKeys" : [ {

@@ -76,7 +76,8 @@ final class DBTableSelectionWidgetUtil {
         if (session.isPresent()) {
             return Optional.empty();
         }
-        return Optional.of("No database session. Consider reexecuting successor nodes.");
+        return Optional.of("Currently, there exists no open database session. "
+            + "To proceed, connect a database to the input port, or re-execute any upstream connector nodes.");
     }
 
     static Optional<DBSession> getDBSession(final NodeParametersInput parametersInput) {

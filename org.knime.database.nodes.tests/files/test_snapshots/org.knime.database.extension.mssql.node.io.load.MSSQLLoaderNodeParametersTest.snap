@@ -123,7 +123,7 @@
       "options" : {
         "widgetResource" : "org.knime.database.node.webui.dbtableselection.DBTableSelectionWidgetExtension.js",
         "rpcServiceName" : "orgknimedatabasenodewebuidbtableselectionDBTableSelectionWidgetExtension",
-        "dbConnectionError" : "No database session. Consider reexecuting successor nodes.",
+        "dbConnectionError" : "Currently, there exists no open database session. To proceed, connect a database to the input port, or re-execute any upstream connector nodes.",
         "format" : "custom"
       }
     }, {

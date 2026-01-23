@@ -8,7 +8,7 @@
     "dev:knime": "vite",
     "dev:browser": "vite --mode development.browser",
     "dev:DBTableSelectionWidget": "vite build -c vite.dbtableselection.config.ts --minify=false --watch",
-    "build": "run-p type-check build:SQLEditor build:DBTableSelectionWidget",
+    "build": "run-s type-check build:SQLEditor build:DBTableSelectionWidget",
     "build:SQLEditor": "vite build",
     "build:DBTableSelectionWidget": "vite -c vite.dbtableselection.config.ts build",
     "type-check": "vue-tsc --noEmit -p tsconfig.vitest.json --composite false",

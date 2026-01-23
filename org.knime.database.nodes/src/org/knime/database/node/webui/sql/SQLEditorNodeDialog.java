@@ -79,7 +79,8 @@ import org.knime.node.parameters.NodeParameters;
  * <li>Extends the {@link AbstractDefaultScriptingNodeDialog} with SQL-specific settings for the initial data.</li>
  * <li>Uses a custom {@link NodeSettingsService} that copies type mapping settings from previous settings to the new
  * ones.</li>
- * <li>Does <em>not</em> provide preview execution or the database metadata browser.</li>
+ * <li>Provides the database metadata browser backend service.</li>
+ * <li>Does <em>not</em> provide preview execution.</li>
  * </ul>
  *
  * @param <T> type of the {@link ScriptingService}

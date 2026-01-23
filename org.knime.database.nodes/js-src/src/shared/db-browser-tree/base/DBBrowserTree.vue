@@ -9,6 +9,7 @@ import DBIcon from "@knime/styles/img/icons/db.svg";
 import FolderIcon from "@knime/styles/img/icons/folder.svg";
 import {
   type BaseTreeNode,
+  type KeydownEvent,
   type LoadDataFunc,
   type NodeKey,
   Tree,
@@ -471,6 +472,22 @@ const onTableNodeClick = (node: BaseTreeNode, event: MouseEvent) => {
   }
 };
 
+/** Select a table using the keyboard */
+const onTreeNodeKeydown = ({ event, node }: KeydownEvent) => {
+  if (
+    interactionMode === "table-selection" &&
+    (event.key === "Enter" || event.key === " ") &&
+    "source" in node.origin
+  ) {
+    const tableSource = (node.origin as TableNode).source;
+    selectedTable.value = {
+      catalogName: tableSource.containingCatalog,
+      schemaName: tableSource.containingSchema,
+      tableName: node.name,
+    };
+  }
+};
+
 const isTableNodeSelected = (node: TableNode) => {
   return (
     selectedTable.value?.tableName === node.source.name &&
@@ -493,6 +510,7 @@ const isTableNodeSelected = (node: TableNode) => {
       :source="treeNodes"
       :load-data="loadData"
       :selectable="false"
+      @keydown="onTreeNodeKeydown"
     >
       <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
         <DBBrowserNode

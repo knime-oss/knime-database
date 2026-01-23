@@ -73,6 +73,10 @@ const {
 // Table selection state
 export type DBTableSelection = {
   catalogName: string | null;
+  /**
+   * The name of the containing schema. Might be different from the name of the parent
+   * node if the DB has no real schemas.
+   */
   schemaName: string;
   tableName: string;
 };

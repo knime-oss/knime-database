@@ -2,7 +2,7 @@
 import { Button } from "@knime/components";
 
 const { applyItem, applyText = "Apply" } = defineProps<{
-  applyItem: Item | null;
+  applyItem: Item | undefined;
   applyText?: string;
 }>();
 

@@ -84,7 +84,6 @@ const emit = defineEmits<{
     args: { errorMessage: string; errorDetail: string | null },
   ): void;
   (e: "table-selection-confirmed", args: DBTableSelection): void;
-  (e: "update:selectedTable", args: DBTableSelection | null): void;
 }>();
 
 // Tree state

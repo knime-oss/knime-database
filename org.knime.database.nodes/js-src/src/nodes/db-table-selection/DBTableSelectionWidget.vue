@@ -44,7 +44,7 @@ const onTableSelected = (selection: DBTableSelection) => {
   close();
 };
 
-const selectedTable = ref<DBTableSelection | null>(null);
+const selectedTable = ref<DBTableSelection | undefined>();
 </script>
 
 <template>

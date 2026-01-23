@@ -2,6 +2,7 @@ package-lock.json
 coverage
 test-results
 dist
+dist-widget
 .vscode
 CHANGELOG.md
 target

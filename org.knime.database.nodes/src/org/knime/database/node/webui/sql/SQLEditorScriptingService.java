@@ -75,8 +75,8 @@ public class SQLEditorScriptingService extends ScriptingService {
          * @param currentCode the current SQL statement shown in the editor
          * @param inputModels the models describing the available input tables and columns for this node
          * @return a {@link CodeGenerationRequest} that encapsulates the constructed LLM prompt and related metadata,
-         *         which will be used by the scripting framework to request and apply an SQL code suggestion in the
-         *         SQL Editor node
+         *         which will be used by the scripting framework to request and apply an SQL code suggestion in the SQL
+         *         Editor node
          */
         CodeGenerationRequest getCodeSuggestionRequest(final String userPrompt, final String currentCode,
             final InputOutputModel[] inputModels);
@@ -139,13 +139,16 @@ public class SQLEditorScriptingService extends ScriptingService {
             // Build a description of available placeholders and input tables
             StringBuilder placeholderInfo = new StringBuilder();
             placeholderInfo.append("AVAILABLE PLACEHOLDERS:\n");
-            placeholderInfo.append("1. '#table#' - References the incoming DB Data table/query (will be replaced during execution)\n");
+            placeholderInfo.append(
+                "1. '#table#' - References the incoming DB Data table/query (will be replaced during execution)\n");
             placeholderInfo.append("2. '$columnName$' - References a column from the KNIME input table\n");
             placeholderInfo.append("   - For looping nodes: replaced with a list of values (e.g., for IN clauses)\n");
             placeholderInfo.append("   - For row manipulation: replaced with individual row values\n");
-            placeholderInfo.append("3. '$${variableName}$$' - References a flow variable value\n");
+            placeholderInfo
+                .append("3. '$${TvariableName}$$' - References a flow variable value, where T is a type prefix\n");
+            placeholderInfo.append("   - The type prefix T can be I for integers, D for doubles or S for strings\n");
             placeholderInfo.append("   - Use for parameterization of queries with dynamic values\n");
-            placeholderInfo.append("   - Example: SELECT * FROM table WHERE id = $${myId}$$\n\n");
+            placeholderInfo.append("   - Example: SELECT * FROM table WHERE id = $${ImyId}$$\n\n");
 
             // Add database columns from DB Data port (only the first table because DB nodes have at max one DB table input port)
             if (dbDataModels.length > 0 && dbDataModels[0].length > 0) {
@@ -171,41 +174,58 @@ public class SQLEditorScriptingService extends ScriptingService {
             if (flowVariables.length > 0) {
                 placeholderInfo.append("FLOW VARIABLES:\n");
                 for (var flowVar : flowVariables) {
+                    var typePrefix = getFlowVariableTypePrefix(flowVar.type());
                     placeholderInfo.append("- ").append(flowVar.name()).append(" (").append(flowVar.type())
-                        .append(") → use as $${").append(flowVar.name()).append("}$$\n");
+                        .append(") → use as $${").append(typePrefix).append(flowVar.name()).append("}$$\n");
                 }
                 placeholderInfo.append("\n");
             }
 
-            String prompt = """
-                    Generate SQL code for the %s node based on the user's request.
+            String prompt =
+                """
+                        Generate SQL code for the %s node based on the user's request.
 
-                    %s
+                        %s
 
-                    Node Purpose:
-                    %s
+                        Node Purpose:
+                        %s
 
-                    GUIDELINES:
-                    - Choose the appropriate SQL statement type (SELECT, INSERT, UPDATE, DELETE) based on the node's purpose
-                    - Use '#table#' when creating sub-queries from incoming DB Data
-                    - Use '$columnName$' placeholders when working with KNIME input table columns
-                    - For looping/parameterized queries: use WHERE clauses with IN or equality conditions
-                    - For row manipulation: use INSERT/UPDATE/DELETE with column placeholders
-                    - Write clean, efficient SQL that matches the node's intended use case
+                        GUIDELINES:
+                        - Choose the appropriate SQL statement type (SELECT, INSERT, UPDATE, DELETE) based on the node's purpose
+                        - Use '#table#' when creating sub-queries from incoming DB Data
+                        - Use '$columnName$' placeholders when working with KNIME input table columns
+                        - For looping/parameterized queries: use WHERE clauses with IN or equality conditions
+                        - For row manipulation: use INSERT/UPDATE/DELETE with column placeholders
+                        - Write clean, efficient SQL that matches the node's intended use case
 
-                    User Request:
-                    %s
+                        User Request:
+                        %s
 
-                    RESPONSE FORMAT:
-                    - Return ONLY the SQL query as plain text
-                    - Do NOT wrap it in ```sql``` code blocks
-                    - Do NOT include explanations or comments
-                    - Use appropriate placeholders based on the node type and user request
-                    """.formatted(nodeName, placeholderInfo.toString(),
-                nodeDescription.getXMLDescription(), userPrompt);
+                        RESPONSE FORMAT:
+                        - Return ONLY the SQL query as plain text
+                        - Do NOT wrap it in ```sql``` code blocks
+                        - Do NOT include explanations or comments
+                        - Use appropriate placeholders based on the node type and user request
+                        """
+                    .formatted(nodeName, placeholderInfo.toString(), nodeDescription.getXMLDescription(), userPrompt);
 
             return new CodeGenerationRequest(//
                 "/prompt", new PromptRequestBody(prompt, nodeName));
+        }
+
+        /**
+         * Maps a flow variable type identifier to its type prefix character used in SQL placeholders.
+         *
+         * @param typeId the flow variable type identifier (e.g., "INTEGER", "DOUBLE", "STRING")
+         * @return the type prefix character ('I', 'D', or 'S'), or empty string if type is not supported
+         */
+        private static String getFlowVariableTypePrefix(final String typeId) {
+            return switch (typeId.toUpperCase()) {
+                case "INTEGER" -> "I";
+                case "DOUBLE" -> "D";
+                case "STRING" -> "S";
+                default -> throw new IllegalArgumentException("Invalid type encountered");
+            };
         }
     }
 }

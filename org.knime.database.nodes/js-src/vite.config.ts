@@ -25,6 +25,8 @@ export default defineConfig({
   base: "./",
   build: {
     target: "esnext",
+    minify: "esbuild",
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
         // Disable preload for our specific modules

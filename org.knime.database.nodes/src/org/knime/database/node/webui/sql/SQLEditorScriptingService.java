@@ -64,7 +64,7 @@ import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 public class SQLEditorScriptingService extends ScriptingService {
 
     /**
-     * Interface for a provider of a code suggestion prompt for the SQL Editor
+     * Interface for a provider of a code suggestion prompt for the SQL Editor.
      */
     public interface CodeSuggestionPromptProvider {
         /**
@@ -78,15 +78,15 @@ public class SQLEditorScriptingService extends ScriptingService {
          *         which will be used by the scripting framework to request and apply an SQL code suggestion in the SQL
          *         Editor node
          */
-        CodeGenerationRequest getCodeSuggestionRequest(final String userPrompt, final String currentCode,
-            final InputOutputModel[] inputModels);
+        CodeGenerationRequest getCodeSuggestionRequest(String userPrompt, String currentCode,
+            InputOutputModel[] inputModels);
     }
 
     private final CodeSuggestionPromptProvider m_codeSuggestionPromptProvider;
 
     /**
      * Constructor for the SQL editor scripting service that defines how to get a code suggestion for the respective
-     * node
+     * node.
      *
      * @param codeSuggestionPromptProvider The prompt provider for the node that starts the scripting service
      */
@@ -109,7 +109,7 @@ public class SQLEditorScriptingService extends ScriptingService {
     }
 
     /**
-     * Default implementation of a {@link CodeSuggestionPromptProvider} for SQL nodes
+     * Default implementation of a {@link CodeSuggestionPromptProvider} for SQL nodes.
      */
     public static class DefaultSQLEditorCodeSuggestionPromptProvider implements CodeSuggestionPromptProvider {
 
@@ -117,7 +117,7 @@ public class SQLEditorScriptingService extends ScriptingService {
 
         /**
          * Construct a {@link DefaultSQLEditorCodeSuggestionPromptProvider} with a node factory from which the node
-         * description is fetched
+         * description is fetched.
          *
          * @param nodeFactory The node factory to fetch the node description from
          */
@@ -139,8 +139,8 @@ public class SQLEditorScriptingService extends ScriptingService {
             // Build a description of available placeholders and input tables
             StringBuilder placeholderInfo = new StringBuilder();
             placeholderInfo.append("AVAILABLE PLACEHOLDERS:\n");
-            placeholderInfo.append(
-                "1. '#table#' - References the incoming DB Data table/query (will be replaced during execution)\n");
+            placeholderInfo.append("1. '#table#' - References the incoming DB Data table/query "
+                + "(will be replaced during execution)\n");
             placeholderInfo.append("2. '$columnName$' - References a column from the KNIME input table\n");
             placeholderInfo.append("   - For looping nodes: replaced with a list of values (e.g., for IN clauses)\n");
             placeholderInfo.append("   - For row manipulation: replaced with individual row values\n");
@@ -150,7 +150,8 @@ public class SQLEditorScriptingService extends ScriptingService {
             placeholderInfo.append("   - Use for parameterization of queries with dynamic values\n");
             placeholderInfo.append("   - Example: SELECT * FROM table WHERE id = $${ImyId}$$\n\n");
 
-            // Add database columns from DB Data port (only the first table because DB nodes have at max one DB table input port)
+            // Add database columns from DB Data port (only the first table because DB nodes have at max one DB table
+            // input port)
             if (dbDataModels.length > 0 && dbDataModels[0].length > 0) {
                 placeholderInfo.append("DATABASE COLUMNS (from DB Data port):\n");
                 placeholderInfo.append("The '#table#' placeholder provides access to these columns:\n");
@@ -165,7 +166,7 @@ public class SQLEditorScriptingService extends ScriptingService {
                 placeholderInfo.append("KNIME INPUT TABLE COLUMNS:\n");
                 for (var column : inputTables[0]) {
                     placeholderInfo.append("- ").append(column.name()).append(" (").append(column.type())
-                        .append(") → use as $").append(column.name()).append("$\n");
+                        .append(") -> use as $").append(column.name()).append("$\n");
                 }
                 placeholderInfo.append("\n");
             }
@@ -176,38 +177,38 @@ public class SQLEditorScriptingService extends ScriptingService {
                 for (var flowVar : flowVariables) {
                     var typePrefix = getFlowVariableTypePrefix(flowVar.type());
                     placeholderInfo.append("- ").append(flowVar.name()).append(" (").append(flowVar.type())
-                        .append(") → use as $${").append(typePrefix).append(flowVar.name()).append("}$$\n");
+                        .append(") -> use as $${").append(typePrefix).append(flowVar.name()).append("}$$\n");
                 }
                 placeholderInfo.append("\n");
             }
 
-            String prompt =
-                """
-                        Generate SQL code for the %s node based on the user's request.
+            String prompt = """
+                    Generate SQL code for the %s node based on the user's request.
 
-                        %s
+                    %s
 
-                        Node Purpose:
-                        %s
+                    Node Purpose:
+                    %s
 
-                        GUIDELINES:
-                        - Choose the appropriate SQL statement type (SELECT, INSERT, UPDATE, DELETE) based on the node's purpose
-                        - Use '#table#' when creating sub-queries from incoming DB Data
-                        - Use '$columnName$' placeholders when working with KNIME input table columns
-                        - For looping/parameterized queries: use WHERE clauses with IN or equality conditions
-                        - For row manipulation: use INSERT/UPDATE/DELETE with column placeholders
-                        - Write clean, efficient SQL that matches the node's intended use case
+                    GUIDELINES:
+                    - Choose the appropriate SQL statement type (SELECT, INSERT, UPDATE, DELETE) based on the node's \
+                    purpose
+                    - Use '#table#' when creating sub-queries from incoming DB Data
+                    - Use '$columnName$' placeholders when working with KNIME input table columns
+                    - For looping/parameterized queries: use WHERE clauses with IN or equality conditions
+                    - For row manipulation: use INSERT/UPDATE/DELETE with column placeholders
+                    - Write clean, efficient SQL that matches the node's intended use case
 
-                        User Request:
-                        %s
+                    User Request:
+                    %s
 
-                        RESPONSE FORMAT:
-                        - Return ONLY the SQL query as plain text
-                        - Do NOT wrap it in ```sql``` code blocks
-                        - Do NOT include explanations or comments
-                        - Use appropriate placeholders based on the node type and user request
-                        """
-                    .formatted(nodeName, placeholderInfo.toString(), nodeDescription.getXMLDescription(), userPrompt);
+                    RESPONSE FORMAT:
+                    - Return ONLY the SQL query as plain text
+                    - Do NOT wrap it in ```sql``` code blocks
+                    - Do NOT include explanations or comments
+                    - Use appropriate placeholders based on the node type and user request
+                    """.formatted(nodeName, placeholderInfo.toString(), nodeDescription.getXMLDescription(),
+                userPrompt);
 
             return new CodeGenerationRequest(//
                 "/prompt", new PromptRequestBody(prompt, nodeName));

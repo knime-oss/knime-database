@@ -229,7 +229,10 @@
         <changelist>-SNAPSHOT</changelist>
         <feature-branch-extension.branchListProperty>git.branch</feature-branch-extension.branchListProperty>
         <feature-branch-extension.appendArtifactoryProperties>false</feature-branch-extension.appendArtifactoryProperties>
+
         <knime.sonar-env>Sonarcloud</knime.sonar-env>
+        <sonar.exclusions>org.knime.database.tests/docker/**/*,org.knime.database.nodes.tests/files/**/*</sonar.exclusions>
+        <sonar.coverage.exclusions>org.knime.database.tests/**/*,org.knime.database.nodes.tests/**/*</sonar.coverage.exclusions>
 
         <parent.project.basedir>${project.basedir}</parent.project.basedir>
 

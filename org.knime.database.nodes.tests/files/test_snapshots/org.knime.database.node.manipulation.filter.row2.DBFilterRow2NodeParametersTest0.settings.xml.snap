@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <entry key="matchCriteria" type="xstring" value="AND"/>
+    <config key="predicates">
+        <config key="0">
+            <entry key="column" type="xstring" value="A"/>
+            <config key="columnType">
+                <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
+                <entry key="is_null" type="xboolean" value="false"/>
+            </config>
+            <entry key="operator" type="xstring" value="EQ"/>
+            <config key="parameters">
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters"/>
+                <entry key="value" type="xstring" value="fooVal"/>
+            </config>
+        </config>
+        <config key="1">
+            <entry key="column" type="xstring" value="E"/>
+            <config key="columnType">
+                <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
+                <entry key="is_null" type="xboolean" value="false"/>
+            </config>
+            <entry key="operator" type="xstring" value="IS_NOT_NULL"/>
+            <config key="parameters">
+                <entry key="@class" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+        <config key="2">
+            <entry key="column" type="xstring" value="B"/>
+            <config key="columnType">
+                <entry key="cell_class" type="xstring" value="org.knime.core.data.def.IntCell"/>
+                <entry key="is_null" type="xboolean" value="false"/>
+            </config>
+            <entry key="operator" type="xstring" value="BETWEEN"/>
+            <config key="parameters">
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters"/>
+                <entry key="lowerBound" type="xint" value="-1"/>
+                <entry key="upperBound" type="xint" value="1"/>
+            </config>
+        </config>
+        <config key="3">
+            <entry key="column" type="xstring" value="C"/>
+            <config key="columnType">
+                <entry key="cell_class" type="xstring" value="org.knime.core.data.def.DoubleCell"/>
+                <entry key="is_null" type="xboolean" value="false"/>
+            </config>
+            <entry key="operator" type="xstring" value="GTE"/>
+            <config key="parameters">
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters"/>
+                <entry key="value" type="xdouble" value="1.42"/>
+            </config>
+        </config>
+        <config key="4">
+            <entry key="column" type="xstring" value="F"/>
+            <config key="columnType">
+                <entry key="cell_class" type="xstring" value="org.knime.core.data.time.localdate.LocalDateCell"/>
+                <entry key="is_null" type="xboolean" value="false"/>
+            </config>
+            <entry key="operator" type="xstring" value="BETWEEN"/>
+            <config key="parameters">
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters"/>
+                <entry key="lowerBound" type="xstring" value="2026-03-11"/>
+                <entry key="upperBound" type="xstring" value="2026-03-12"/>
+            </config>
+        </config>
+        <config key="5">
+            <entry key="column" type="xstring" value="G"/>
+            <config key="columnType">
+                <entry key="cell_class" type="xstring" value="org.knime.core.data.time.localdatetime.LocalDateTimeCell"/>
+                <entry key="is_null" type="xboolean" value="false"/>
+            </config>
+            <entry key="operator" type="xstring" value="LTE"/>
+            <config key="parameters">
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters"/>
+                <entry key="value" type="xstring" value="2026-03-11T15:00:19.660641"/>
+            </config>
+        </config>
+    </config>
+</config>

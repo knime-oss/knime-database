@@ -40,4 +40,10 @@
       </DBTypeMappingService>
    </extension>
 
+
+   <!-- Row filter WebUI parameter overrides -->
+   <extension point="org.knime.database.nodes.RowFilterParameters">
+      <RowFilterParameters initializer="org.knime.database.extension.db2.agent.rowfilter.Db2RowFilterParametersInitializer"/>
+   </extension>
+
 </plugin>

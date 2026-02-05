@@ -570,4 +570,9 @@
       <RowFilter initializer="org.knime.database.extension.msaccess.agent.rowfilter.MSAccessRowFilterInitializer"/>
       <RowFilter initializer="org.knime.database.extension.sqlite.agent.rowfilter.SQLiteRowFilterInitializer"/>
    </extension>
+
+   <!-- Row filter WebUI parameter overrides -->
+   <extension point="org.knime.database.nodes.RowFilterParameters">
+      <RowFilterParameters initializer="org.knime.database.extension.mssql.agent.rowfilter.MSSQLServerRowFilterParametersInitializer"/>
+   </extension>
 </plugin>

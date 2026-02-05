@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Schema file written by PDE -->
+<schema targetNamespace="org.knime.database.nodes" xmlns="http://www.w3.org/2001/XMLSchema">
+<annotation>
+      <appinfo>
+         <meta.schema plugin="org.knime.database.nodes" id="RowFilterParameters" name="RowFilterParameters"/>
+      </appinfo>
+      <documentation>
+         This extension point enables plug-ins to register WebUI parameter class overrides for the DB Row Filter node.
+Dialect extensions use this to substitute the default parameter class (and therefore widget) for a specific
+operator and column type combination, e.g. to map a boolean column to integer SQL literals on databases that
+use a BIT type instead of a native BOOLEAN type.
+      </documentation>
+   </annotation>
+
+   <element name="extension">
+      <annotation>
+         <appinfo>
+            <meta.element />
+         </appinfo>
+      </annotation>
+      <complexType>
+         <sequence>
+            <element ref="RowFilterParameters" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
+         <attribute name="point" type="string" use="required">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="id" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <element name="RowFilterParameters">
+      <complexType>
+         <attribute name="initializer" type="string" use="required">
+            <annotation>
+               <documentation>
+                  A Runnable implementation that registers per-dialect WebUI parameter class overrides by calling
+                  DBFilterOperatorRegistry.getInstance(DBType).addParameterClassOverride(String, DataType, Class).
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn=":java.lang.Runnable"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="since"/>
+      </appinfo>
+      <documentation>
+         KNIME 5.12.0
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="examples"/>
+      </appinfo>
+      <documentation>
+         &lt;pre&gt;
+   &lt;extension point=&quot;org.knime.database.nodes.RowFilterParameters&quot;&gt;
+       &lt;RowFilterParameters initializer=&quot;org.knime.database.extension.mydb.node.rowfilter.MyRowFilterParametersInitializer&quot;/&gt;
+   &lt;/extension&gt;
+&lt;/pre&gt;
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="apiinfo"/>
+      </appinfo>
+      <documentation>
+         See &lt;code&gt;org.knime.database.node.manipulation.filter.row2.DBFilterOperatorRegistry&lt;/code&gt;
+for the registration API and
+&lt;code&gt;org.knime.database.node.manipulation.filter.row2.parameters.DBFilterValueParameters&lt;/code&gt;
+for the parameter class interface.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="implementation"/>
+      </appinfo>
+      <documentation>
+         Dialect extension modules register their parameter class overrides via this extension point. See the
+analogous &lt;code&gt;org.knime.database.RowFilter&lt;/code&gt; extension point for SQL-level operator function
+overrides.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
+
+</schema>

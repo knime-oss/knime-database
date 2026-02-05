@@ -212,8 +212,13 @@
       </node>
       <node
             category-path="/db/query"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.manipulation.filter.row.DBFilterRowNodeFactory">
+       </node>
+       <node
+            category-path="/db/query"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeFactory">
        </node>
        <node 
              category-path="/db/utility"
@@ -387,6 +392,7 @@
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
    <extension-point id="LoaderNode2" name="LoaderNode2" schema="schema/LoaderNode2.exsd"/>
+   <extension-point id="RowFilterParameters" name="RowFilterParameters" schema="schema/RowFilterParameters.exsd"/>
    <extension point="org.knime.database.DataTableSpecExtractor">
       <DataTableSpecExtractor extractor="org.knime.database.port.DBDataPortObjectSpecExtractor"/>
    </extension>

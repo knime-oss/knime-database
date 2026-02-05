@@ -1,0 +1,595 @@
+{
+  "data" : {
+    "model" : {
+      "matchCriteria" : "AND",
+      "predicates" : [ {
+        "column" : "A",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "EQ",
+        "parameters" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "value" : "fooVal"
+        }
+      }, {
+        "column" : "E",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "IS_NOT_NULL"
+      }, {
+        "column" : "B",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "BETWEEN",
+        "parameters" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters",
+          "lowerBound" : -1,
+          "upperBound" : 1
+        }
+      }, {
+        "column" : "C",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "GTE",
+        "parameters" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters",
+          "value" : 1.42
+        }
+      }, {
+        "column" : "F",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdate.LocalDateCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "BETWEEN",
+        "parameters" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters",
+          "lowerBound" : "2026-03-11",
+          "upperBound" : "2026-03-12"
+        }
+      }, {
+        "column" : "G",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdatetime.LocalDateTimeCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "LTE",
+        "parameters" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters",
+          "value" : "2026-03-11T15:00:19.660641"
+        }
+      } ]
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "matchCriteria" : {
+            "oneOf" : [ {
+              "const" : "AND",
+              "title" : "All criteria"
+            }, {
+              "const" : "OR",
+              "title" : "Any criterion"
+            } ],
+            "title" : "Match row if matched by",
+            "description" : "Match the row if all or any criteria match:\n<ul>\n    <li><b>All criteria</b>: a row is matched if <i>all</i> of the criteria match\n    (intersection of matches)</li>\n    <li><b>Any criterion</b>: a row is matched if <i>at least one</i> of the\n    criteria matches (union of matches)</li>\n</ul>\n",
+            "default" : "AND"
+          },
+          "noInputSpecMessage" : {
+            "type" : "object"
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "column" : {
+                  "type" : "string",
+                  "title" : "Filter column",
+                  "description" : "The column on which to apply the filter.\n",
+                  "default" : "test_col"
+                },
+                "columnType" : {
+                  "type" : "string",
+                  "default" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}"
+                },
+                "operator" : {
+                  "type" : "string",
+                  "title" : "Operator",
+                  "description" : "Select the filter operator to apply.",
+                  "default" : "EQ"
+                },
+                "parameters" : {
+                  "type" : "object",
+                  "default" : {
+                    "value" : ""
+                  }
+                },
+                "typeMismatchDismissed" : {
+                  "type" : "boolean",
+                  "default" : false
+                },
+                "typeMismatchMessage" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "title" : "Filter criteria",
+            "description" : "The list of criteria that should be filtered on.",
+            "default" : [ {
+              "column" : "test_col",
+              "typeMismatchDismissed" : false,
+              "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+              "operator" : "EQ",
+              "parameters" : {
+                "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+                "value" : ""
+              }
+            } ]
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "id" : "#/properties/model/properties/noInputSpecMessage",
+      "options" : {
+        "format" : "textMessage"
+      },
+      "providedOptions" : [ "message" ]
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/matchCriteria",
+      "options" : {
+        "format" : "valueSwitch"
+      },
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/predicates",
+          "schema" : {
+            "minItems" : 2
+          }
+        }
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/predicates",
+      "options" : {
+        "detail" : [ {
+          "type" : "Control",
+          "id" : "#/properties/typeMismatchMessage",
+          "options" : {
+            "format" : "textMessage"
+          },
+          "providedOptions" : [ "message" ],
+          "rule" : {
+            "effect" : "HIDE",
+            "condition" : {
+              "scope" : "#/properties/typeMismatchDismissed",
+              "schema" : {
+                "const" : true
+              }
+            }
+          }
+        }, {
+          "type" : "HorizontalLayout",
+          "elements" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/column",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/operator",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          } ]
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/parameters",
+          "options" : {
+            "format" : "dynamicInput"
+          },
+          "providedOptions" : [ "dynamicSettings" ]
+        } ],
+        "addButtonText" : "Add filter criterion",
+        "arrayElementTitle" : "Criterion",
+        "showSortButtons" : true
+      },
+      "providedOptions" : [ "elementDefaultValue" ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "noInputSpecMessage" : { },
+          "matchCriteria" : { },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "typeMismatchMessage" : { },
+                "column" : { },
+                "typeMismatchDismissed" : {
+                  "configPaths" : [ ]
+                },
+                "columnType" : {
+                  "configPaths" : [ [ "columnType", "cell_class" ] ]
+                },
+                "operator" : { },
+                "parameters" : {
+                  "type" : "object",
+                  "properties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/predicates/items/properties/column",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/predicates/items/properties/operator",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ {
+        "id" : "EQ",
+        "text" : "="
+      }, {
+        "id" : "NEQ",
+        "text" : "!="
+      }, {
+        "id" : "LIKE",
+        "text" : "LIKE"
+      }, {
+        "id" : "NOT_LIKE",
+        "text" : "NOT LIKE"
+      }, {
+        "id" : "IS_NOT_NULL",
+        "text" : "IS NOT NULL"
+      }, {
+        "id" : "IS_NULL",
+        "text" : "IS NULL"
+      } ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ {
+        "id" : "EQ",
+        "text" : "="
+      }, {
+        "id" : "NEQ",
+        "text" : "!="
+      }, {
+        "id" : "LIKE",
+        "text" : "LIKE"
+      }, {
+        "id" : "NOT_LIKE",
+        "text" : "NOT LIKE"
+      }, {
+        "id" : "IS_NOT_NULL",
+        "text" : "IS NOT NULL"
+      }, {
+        "id" : "IS_NULL",
+        "text" : "IS NULL"
+      } ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ {
+        "id" : "EQ",
+        "text" : "="
+      }, {
+        "id" : "NEQ",
+        "text" : "!="
+      }, {
+        "id" : "IS_NOT_NULL",
+        "text" : "IS NOT NULL"
+      }, {
+        "id" : "IS_NULL",
+        "text" : "IS NULL"
+      }, {
+        "id" : "GT",
+        "text" : ">"
+      }, {
+        "id" : "GTE",
+        "text" : ">="
+      }, {
+        "id" : "LT",
+        "text" : "<"
+      }, {
+        "id" : "LTE",
+        "text" : "<="
+      }, {
+        "id" : "BETWEEN",
+        "text" : "BETWEEN"
+      } ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ {
+        "id" : "EQ",
+        "text" : "="
+      }, {
+        "id" : "NEQ",
+        "text" : "!="
+      }, {
+        "id" : "IS_NOT_NULL",
+        "text" : "IS NOT NULL"
+      }, {
+        "id" : "IS_NULL",
+        "text" : "IS NULL"
+      }, {
+        "id" : "GT",
+        "text" : ">"
+      }, {
+        "id" : "GTE",
+        "text" : ">="
+      }, {
+        "id" : "LT",
+        "text" : "<"
+      }, {
+        "id" : "LTE",
+        "text" : "<="
+      }, {
+        "id" : "BETWEEN",
+        "text" : "BETWEEN"
+      } ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ {
+        "id" : "EQ",
+        "text" : "="
+      }, {
+        "id" : "NEQ",
+        "text" : "!="
+      }, {
+        "id" : "IS_NOT_NULL",
+        "text" : "IS NOT NULL"
+      }, {
+        "id" : "IS_NULL",
+        "text" : "IS NULL"
+      }, {
+        "id" : "GT",
+        "text" : ">"
+      }, {
+        "id" : "GTE",
+        "text" : ">="
+      }, {
+        "id" : "LT",
+        "text" : "<"
+      }, {
+        "id" : "LTE",
+        "text" : "<="
+      }, {
+        "id" : "BETWEEN",
+        "text" : "BETWEEN"
+      } ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ {
+        "id" : "EQ",
+        "text" : "="
+      }, {
+        "id" : "NEQ",
+        "text" : "!="
+      }, {
+        "id" : "IS_NOT_NULL",
+        "text" : "IS NOT NULL"
+      }, {
+        "id" : "IS_NULL",
+        "text" : "IS NULL"
+      }, {
+        "id" : "GT",
+        "text" : ">"
+      }, {
+        "id" : "GTE",
+        "text" : ">="
+      }, {
+        "id" : "LT",
+        "text" : "<"
+      }, {
+        "id" : "LTE",
+        "text" : "<="
+      }, {
+        "id" : "BETWEEN",
+        "text" : "BETWEEN"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/predicates/items/properties/parameters",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : {
+        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+        "value" : "fooVal"
+      }
+    }, {
+      "indices" : [ 1 ],
+      "value" : null
+    }, {
+      "indices" : [ 2 ],
+      "value" : {
+        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters",
+        "lowerBound" : -1,
+        "upperBound" : 1
+      }
+    }, {
+      "indices" : [ 3 ],
+      "value" : {
+        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters",
+        "value" : 1.42
+      }
+    }, {
+      "indices" : [ 4 ],
+      "value" : {
+        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters",
+        "lowerBound" : "2026-03-11",
+        "upperBound" : "2026-03-12"
+      }
+    }, {
+      "indices" : [ 5 ],
+      "value" : {
+        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters",
+        "value" : "2026-03-11T15:00:19.660641"
+      }
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/predicates/items/properties/parameters",
+    "providedOptionName" : "dynamicSettings",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : {
+        "data" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "value" : "fooVal"
+        },
+        "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"title\":\"Value\",\"description\":\"The string value to compare to.\",\"default\":\"\"}}}",
+        "uiSchema" : "{\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/value\"}]}",
+        "persist" : "{\"type\":\"object\",\"properties\":{\"value\":{}}}",
+        "updates" : "{}",
+        "settingsId" : null
+      }
+    }, {
+      "indices" : [ 1 ],
+      "value" : null
+    }, {
+      "indices" : [ 2 ],
+      "value" : {
+        "data" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters",
+          "lowerBound" : -1,
+          "upperBound" : 1
+        },
+        "schema" : "{\"type\":\"object\",\"properties\":{\"lowerBound\":{\"type\":\"integer\",\"format\":\"int32\",\"title\":\"Lower bound\",\"description\":\"The lower bound of the range (inclusive).\",\"default\":0},\"upperBound\":{\"type\":\"integer\",\"format\":\"int32\",\"title\":\"Upper bound\",\"description\":\"The upper bound of the range (inclusive).\",\"default\":0}}}",
+        "uiSchema" : "{\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/lowerBound\",\"options\":{\"validation\":{\"max\":{\"errorMessage\":\"The value must not exceed 2147483647.\",\"parameters\":{\"isExclusive\":false,\"max\":2.147483647E9}},\"min\":{\"errorMessage\":\"The value must be at least -2147483648.\",\"parameters\":{\"isExclusive\":false,\"min\":-2.147483648E9}}}}},{\"type\":\"Control\",\"scope\":\"#/properties/upperBound\",\"options\":{\"validation\":{\"max\":{\"errorMessage\":\"The value must not exceed 2147483647.\",\"parameters\":{\"isExclusive\":false,\"max\":2.147483647E9}},\"min\":{\"errorMessage\":\"The value must be at least -2147483648.\",\"parameters\":{\"isExclusive\":false,\"min\":-2.147483648E9}}}}}]}",
+        "persist" : "{\"type\":\"object\",\"properties\":{\"lowerBound\":{},\"upperBound\":{}}}",
+        "updates" : "{}",
+        "settingsId" : null
+      }
+    }, {
+      "indices" : [ 3 ],
+      "value" : {
+        "data" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters",
+          "value" : 1.42
+        },
+        "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"format\":\"double\",\"title\":\"Value\",\"description\":\"The numeric value to compare to.\",\"default\":0.0}}}",
+        "uiSchema" : "{\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/value\"}]}",
+        "persist" : "{\"type\":\"object\",\"properties\":{\"value\":{}}}",
+        "updates" : "{}",
+        "settingsId" : null
+      }
+    }, {
+      "indices" : [ 4 ],
+      "value" : {
+        "data" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters",
+          "lowerBound" : "2026-03-11",
+          "upperBound" : "2026-03-12"
+        },
+        "schema" : "{\"type\":\"object\",\"properties\":{\"lowerBound\":{\"type\":\"string\",\"format\":\"date\",\"title\":\"Lower bound\",\"description\":\"The lower bound of the range (inclusive).\",\"default\":\"2025-01-01\"},\"upperBound\":{\"type\":\"string\",\"format\":\"date\",\"title\":\"Upper bound\",\"description\":\"The upper bound of the range (inclusive).\",\"default\":\"2025-01-01\"}}}",
+        "uiSchema" : "{\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/lowerBound\",\"options\":{\"format\":\"localDate\"}},{\"type\":\"Control\",\"scope\":\"#/properties/upperBound\",\"options\":{\"format\":\"localDate\"}}]}",
+        "persist" : "{\"type\":\"object\",\"properties\":{\"lowerBound\":{},\"upperBound\":{}}}",
+        "updates" : "{}",
+        "settingsId" : null
+      }
+    }, {
+      "indices" : [ 5 ],
+      "value" : {
+        "data" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters",
+          "value" : "2026-03-11T15:00:19.660641"
+        },
+        "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"format\":\"date-time\",\"title\":\"Value\",\"description\":\"The date-time value to compare to.\",\"default\":\"2025-01-01T00:00:00\"}}}",
+        "uiSchema" : "{\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/value\",\"options\":{\"showMilliseconds\":true,\"format\":\"dateTime\"}}]}",
+        "persist" : "{\"type\":\"object\",\"properties\":{\"value\":{}}}",
+        "updates" : "{}",
+        "settingsId" : null
+      }
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/predicates",
+    "providedOptionName" : "elementDefaultValue",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "column" : "test_col",
+        "typeMismatchDismissed" : false,
+        "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "operator" : "EQ",
+        "parameters" : {
+          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "value" : ""
+        }
+      }
+    } ]
+  }, {
+    "id" : "#/properties/model/properties/predicates/items/properties/typeMismatchMessage",
+    "providedOptionName" : "message",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : null
+    }, {
+      "indices" : [ 1 ],
+      "value" : null
+    }, {
+      "indices" : [ 2 ],
+      "value" : null
+    }, {
+      "indices" : [ 3 ],
+      "value" : null
+    }, {
+      "indices" : [ 4 ],
+      "value" : null
+    }, {
+      "indices" : [ 5 ],
+      "value" : null
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "after-apply-dialog"
+    },
+    "dependencies" : [ ]
+  }, {
+    "trigger" : {
+      "id" : "after-open-dialog"
+    },
+    "triggerInitially" : true,
+    "dependencies" : [ ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/predicates/items/properties/column"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/column", "#/properties/model/properties/predicates/items/properties/columnType", "#/properties/model/properties/predicates/items/properties/operator", "#/properties/model/properties/predicates/items/properties/parameters" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/predicates/items/properties/operator"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/column", "#/properties/model/properties/predicates/items/properties/columnType", "#/properties/model/properties/predicates/items/properties/operator", "#/properties/model/properties/predicates/items/properties/parameters" ]
+  } ]
+}

@@ -9,3 +9,4 @@
 **/.polyglot.feature.xml
 **/CHANGELOG.md
 **/*.snap.debug
+.claude/settings.local.json

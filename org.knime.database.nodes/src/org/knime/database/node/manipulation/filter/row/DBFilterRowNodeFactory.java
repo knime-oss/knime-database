@@ -49,34 +49,43 @@ package org.knime.database.node.manipulation.filter.row;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeFactory;
 
 /**
  * Factory class for the database row filter node.
  *
  * @author Mor Kalla
+ * @deprecated Replaced by {@link DBFilterRow2NodeFactory}
  */
+@Deprecated(since = "5.12", forRemoval = false)
+@SuppressWarnings("java:S1133")
 public final class DBFilterRowNodeFactory extends NodeFactory<DBFilterRowNodeModel> {
 
+    @Deprecated
     @Override
     public DBFilterRowNodeModel createNodeModel() {
         return new DBFilterRowNodeModel();
     }
 
+    @Deprecated
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
+    @Deprecated
     @Override
     public NodeView<DBFilterRowNodeModel> createNodeView(final int viewIndex, final DBFilterRowNodeModel nodeModel) {
         return null;
     }
 
+    @Deprecated
     @Override
     public boolean hasDialog() {
         return true;
     }
 
+    @Deprecated
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBFilterRowNodeDialog();

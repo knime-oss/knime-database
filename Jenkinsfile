@@ -107,7 +107,7 @@ try {
   stage('Sonarqube analysis') {
     env.lastStage = env.STAGE_NAME
     configs = workflowTests.ALL_CONFIGURATIONS.collect() + ['mysql.5', 'mysql.8', 'postgres', 'in-memory-dbs']
-    workflowTests.runSonar(configs)
+    workflowTests.runSonar(stashes: configs, withOutNode: false)
   }
 } catch (ex) {
   currentBuild.result = 'FAILURE'

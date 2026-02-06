@@ -60,8 +60,8 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
-import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;

@@ -46,7 +46,7 @@
  * History
  *   14 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.function.aggregation.impl.functions.parameter;
+package org.knime.database.function.aggregation.parameters;
 
 import java.util.Objects;
 
@@ -59,44 +59,45 @@ import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
 
 /**
- * Parameters class for aggregation functions that have a string parameter.
+ * Parameters class for aggregation functions that have a number parameter.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.10
  */
 @SuppressWarnings("restriction") // webui
-public final class StringParameterDBFunctionParameters implements AggregationOperatorParameters {
+public final class NumberParameterDBFunctionParameters implements AggregationOperatorParameters {
 
-    @Persist(configKey = StringParameterSettings.STRING_PARAM)
-    @WidgetReference(StringParameterRef.class)
-    String m_stringParameter;
+    @Persist(configKey = "numberParameter")
+    @WidgetReference(NumberParameterRef.class)
+    double m_numberParameter;
 
     /**
      * Default constructor for frameworks.
      */
-    public StringParameterDBFunctionParameters() {
+    public NumberParameterDBFunctionParameters() {
         // framework (de-)serialization
     }
 
     /**
      * Constructor with default value.
      *
-     * @param defaultValue the default string value
+     * @param defaultValue the default number value
      */
-    public StringParameterDBFunctionParameters(final String defaultValue) {
-        m_stringParameter = defaultValue;
+    public NumberParameterDBFunctionParameters(final double defaultValue) {
+        m_numberParameter = defaultValue;
     }
 
     /**
-     * Reference to be used for modifying the string parameter widget.
+     * Reference to be used for modifying the number parameter widget with the {@link NumberParameterModifier}.
      */
-    public interface StringParameterRef extends Reference {
+    public interface NumberParameterRef extends Reference {
     }
 
     /**
-     * Use this modifier to set the title and description of the string parameter widget.
+     * Use this modifier to set the title and description of the number parameter widget referenced by
+     * {@link NumberParameterRef}.
      */
-    public static class StringParameterModifier implements Modifier {
+    public static class NumberParameterModifier implements Modifier {
 
         String m_title;
 
@@ -104,17 +105,18 @@ public final class StringParameterDBFunctionParameters implements AggregationOpe
 
         /**
          * Constructor.
+         *
          * @param title non-{@code null} widget title
          * @param description non-{@code null} widget description
          */
-        public StringParameterModifier(final String title, final String description) {
+        public NumberParameterModifier(final String title, final String description) {
             m_title = Objects.requireNonNull(title);
             m_description = Objects.requireNonNull(description);
         }
 
         @Override
         public void modify(final WidgetGroupModifier group) {
-            group.find(StringParameterRef.class) //
+            group.find(NumberParameterRef.class) //
                 .addAnnotation(Widget.class) //
                 .withProperty("title", m_title) //
                 .withProperty("description", m_description) //

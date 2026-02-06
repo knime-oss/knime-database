@@ -46,7 +46,7 @@
  * History
  *   13 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.function.aggregation.impl.functions.column;
+package org.knime.database.function.aggregation.parameters;
 
 import java.util.List;
 import java.util.Objects;
@@ -59,7 +59,6 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Refere
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.util.InputColumnsProvider;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
@@ -85,10 +84,9 @@ import org.knime.node.parameters.widget.choices.TypedStringChoice;
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.10
  */
-@SuppressWarnings("restriction") // webui
 public final class ColumnDBFunctionParameters implements AggregationOperatorParameters {
 
-    @Persist(configKey = ColumnFuntionSettings.CFG_OPTION)
+    @Persist(configKey = "columnName")
     @WidgetReference(ColumnNameRef.class)
     @ChoicesProvider(InputColumnsProvider.class) // all by default, but modifiable via Modifier below
     @ValueReference(ColumnNameValueRef.class)

@@ -53,17 +53,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.function.FailableSupplier;
-import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
-import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor.DBManualAggregator;
-import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor.DBManualAggregatorElementSave;
-import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor.DBManualAggregatorSaveElement;
-import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor.ManualAggregatorLoadCtx;
 
 /**
  * Persistor for legacy manual aggregators array in the GroupBy node.
@@ -72,11 +67,8 @@ import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArra
  */
 @SuppressWarnings("restriction")
 public final class ManualAggregatorsArrayPersistor extends
-    AggregationFunctionArrayPersistor< //
-    DBManualAggregator, //
-    DBManualAggregatorSaveElement, //
-    ManualAggregatorLoadCtx, //
-    DBManualAggregatorElementSave> {
+    AggregationFunctionArrayPersistor<ManualAggregatorsArrayPersistor.LoadedDBManualAggregator,
+        ManualAggregatorsArrayPersistor.SaveDBManualAggregator> {
 
     private static final String CFG_AGGREGATORS = "manualAggregationFunctions";
 
@@ -84,22 +76,20 @@ public final class ManualAggregatorsArrayPersistor extends
 
     private static final String CFG_COLUMN_TYPE = "columnType";
 
-    private DBManualAggregator[] m_aggregators;
-
     /* ===== Persistors for element fields to be used in parameters class ===== */
 
     static final class ColumnNamePersistor
-        implements ElementFieldPersistor<String, ManualAggregatorLoadCtx, DBManualAggregatorElementSave> {
+        implements ElementFieldPersistor<String, LoadedDBManualAggregator, SaveDBManualAggregator> {
 
         @Override
-        public String load(final NodeSettingsRO nodeSettings, final ManualAggregatorLoadCtx loadContext)
+        public String load(final NodeSettingsRO nodeSettings, final LoadedDBManualAggregator loaded)
             throws InvalidSettingsException {
-            return loadContext.getElement().columnName();
+            return loaded.columnName();
         }
 
         @Override
-        public void save(final String name, final DBManualAggregatorElementSave saveDTO) {
-            saveDTO.m_element.m_columnName = name;
+        public void save(final String name, final SaveDBManualAggregator toSave) {
+            toSave.setColumnName(name);
         }
 
         @Override
@@ -109,17 +99,17 @@ public final class ManualAggregatorsArrayPersistor extends
     }
 
     static final class ColumnTypePersistor implements
-        ElementFieldPersistor<DataType, ManualAggregatorLoadCtx, DBManualAggregatorElementSave> {
+        ElementFieldPersistor<DataType, LoadedDBManualAggregator, SaveDBManualAggregator> {
 
         @Override
         public DataType load(final NodeSettingsRO nodeSettings,
-            final ManualAggregatorLoadCtx loadContext) throws InvalidSettingsException {
-            return loadContext.getElement().columnType();
+            final LoadedDBManualAggregator loaded) throws InvalidSettingsException {
+            return loaded.columnType();
         }
 
         @Override
-        public void save(final DataType type, final DBManualAggregatorElementSave saveDTO) {
-            saveDTO.m_element.m_columnType = type;
+        public void save(final DataType type, final SaveDBManualAggregator toSave) {
+            toSave.setColumnType(type);
         }
 
         @Override
@@ -129,11 +119,7 @@ public final class ManualAggregatorsArrayPersistor extends
     }
 
     static final class AggregationMethodPersistor extends
-        AbstractAggregationMethodPersistor< //
-        DBManualAggregator, //
-        DBManualAggregatorSaveElement, //
-        ManualAggregatorLoadCtx, //
-        DBManualAggregatorElementSave> {
+        AbstractAggregationMethodPersistor<LoadedDBManualAggregator, SaveDBManualAggregator> {
 
         @Override
         String getConfigPathPrefix() {
@@ -142,16 +128,10 @@ public final class ManualAggregatorsArrayPersistor extends
     }
 
     static final class OperatorParametersPersistor extends
-        AbstractOperatorParametersPersistor< //
-        DBManualAggregator, //
-        DBManualAggregatorSaveElement, //
-        ManualAggregatorLoadCtx, //
-        DBManualAggregatorElementSave> {
-
-        static final String CFG_FUNCTION_SETTINGS = "functionSettings";
+        AbstractOperatorParametersPersistor<LoadedDBManualAggregator, SaveDBManualAggregator> {
     }
 
-    /* ===== Overridden methods ===== */
+    /* ===== Custom methods for manual aggregators ===== */
 
     @Override
     protected String getSettingsKey() {
@@ -159,147 +139,82 @@ public final class ManualAggregatorsArrayPersistor extends
     }
 
     @Override
-    public int getArrayLength(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
-        m_aggregators = loadAggregators(nodeSettings).toArray(DBManualAggregator[]::new);
-        return m_aggregators.length;
+    public SaveDBManualAggregator createElementSaveDTO(final int index) {
+        return new SaveDBManualAggregator();
     }
 
     @Override
-    protected DBManualAggregator createElement(final NodeSettingsRO elementSettings, final String functionId,
-        final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
+    protected LoadedDBManualAggregator createLoadedElement(final int index, final NodeSettingsRO elementSettings,
+        final String functionId, final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
         final var columnName = elementSettings.getString(CFG_COLUMN_NAME);
         final var columnType = elementSettings.getDataType(CFG_COLUMN_TYPE);
-        return new DBManualAggregator(functionId, columnName, columnType, optionalSettings);
+        return new LoadedDBManualAggregator(index, functionId, columnName, columnType, optionalSettings);
     }
 
     @Override
-    public ManualAggregatorLoadCtx createElementLoadContext(final int index) {
-        CheckUtils.checkState(m_aggregators != null, "Expected that array length was queried before.");
-        return new ManualAggregatorLoadCtx(m_aggregators, index);
+    void saveElementSpecificSettings(final NodeSettingsWO settings, final SaveDBManualAggregator elem) {
+        settings.addString(CFG_COLUMN_NAME, elem.getColumnName());
+        settings.addDataType(CFG_COLUMN_TYPE, elem.getColumnType());
     }
 
-    @Override
-    public DBManualAggregatorElementSave createElementSaveDTO(final int index) {
-        return new DBManualAggregatorElementSave(index);
-    }
-
-    @Override
-    void saveElementSettings(final NodeSettingsWO settings, final DBManualAggregatorSaveElement elem) {
-        settings.addString(CFG_COLUMN_NAME, elem.m_columnName);
-        settings.addDataType(CFG_COLUMN_TYPE, elem.m_columnType);
-    }
-
-    /* ===== Contexts for element loading and saving ===== */
-
-    /**
-     * Load context for a manual aggregator element
-     */
-    static class ManualAggregatorLoadCtx
-        implements AggregationFunctionArrayPersistor.IndexedElement<DBManualAggregator> {
-
-        private final DBManualAggregator[] m_aggregators;
-
-        private final int m_index;
-
-        ManualAggregatorLoadCtx(final DBManualAggregator[] aggregators, final int index) {
-            m_aggregators = CheckUtils.checkNotNull(aggregators);
-            CheckUtils.check(index < m_aggregators.length, IllegalArgumentException::new,
-                () -> "Index %d of array element out of bounds: %d".formatted(index, m_aggregators.length));
-            m_index = index;
-        }
-
-        @Override
-        public int getIndex() {
-            return m_index;
-        }
-
-        @Override
-        public DBManualAggregator getElement() {
-            return m_aggregators[m_index];
-        }
-
-    }
+    /* ===== Elements for saving and loading to/from array widgets ===== */
 
     /**
      * Save context for a manual aggregator element.
      */
-    static final class DBManualAggregatorSaveElement
-        implements AggregationFunctionArrayPersistor.AggregationSaveElement {
+    static final class SaveDBManualAggregator extends AggregationFunctionArrayPersistor.AggregationSaveElement {
 
         private String m_columnName;
 
         private DataType m_columnType;
 
-        private String m_functionId;
-
-        private AggregationOperatorParameters m_optionalParameters;
-
-        @Override
-        public String getFunctionId() {
-            return m_functionId;
+        String getColumnName() {
+            CheckUtils.checkState(m_columnName != null, "Column name was expected to be set before.");
+            return m_columnName;
         }
 
-        @Override
-        public void setFunctionId(final String functionId) {
-            m_functionId = CheckUtils.checkNotNull(functionId);
+        void setColumnName(final String columnName) {
+            m_columnName = CheckUtils.checkNotNull(columnName);
         }
 
-        @Override
-        public AggregationOperatorParameters getOptionalParameters() {
-            return m_optionalParameters;
+        DataType getColumnType() {
+            CheckUtils.checkState(m_columnType != null, "Column type was expected to be set before.");
+            return m_columnType;
         }
 
-        @Override
-        public void setOptionalParameters(final AggregationOperatorParameters param) {
-            m_optionalParameters = param;
+        void setColumnType(final DataType columnType) {
+            m_columnType = CheckUtils.checkNotNull(columnType);
         }
     }
 
-    /* ===== Context elements for load and save ===== */
+    static final class LoadedDBManualAggregator extends AggregationFunctionArrayPersistor.AggregationLoadElement {
 
-    record DBManualAggregator(String functionId, String columnName, DataType columnType,
-        NodeSettingsRO optFunctionSettings) implements AggregationFunctionArrayPersistor.AggregationLoadElement {
+        private final String m_columnName;
 
-        @Override
-        public String getFunctionId() {
-            return functionId;
+        private final DataType m_columnType;
+
+        LoadedDBManualAggregator(final int index, final String functionId, final String columnName,
+            final DataType columnType, final NodeSettingsRO optFunctionSettings) {
+            super(index, functionId, optFunctionSettings);
+            m_columnName = CheckUtils.checkNotNull(columnName, "Column name is expected to be non-null.");
+            m_columnType = CheckUtils.checkNotNull(columnType, "Column type is expected to be non-null.");
         }
 
-        @Override
-        public NodeSettingsRO getOptionalSettings() {
-            return optFunctionSettings;
-        }
-    }
-
-    static final class DBManualAggregatorElementSave
-        implements AggregationFunctionArrayPersistor.IndexedElement<DBManualAggregatorSaveElement> {
-
-        private final int m_index;
-
-        private final DBManualAggregatorSaveElement m_element;
-
-        DBManualAggregatorElementSave(final int index) {
-            m_index = index;
-            m_element = new DBManualAggregatorSaveElement();
+        String columnName() {
+            return m_columnName;
         }
 
-        @Override
-        public int getIndex() {
-            return m_index;
+        DataType columnType() {
+            return m_columnType;
         }
-
-        @Override
-        public DBManualAggregatorSaveElement getElement() {
-            return m_element;
-        }
-
     }
 
     /* ===== Validation ===== */
 
     /**
      * Config key for a feature flag to validate that columns chosen for manual aggregation are not group-by columns.
-     * This was made possible with the introduction of {@link DBGroupByNodeParameters} with 5.10
+     * This scenario was made possible with the introduction of the DB GroupBy webui dialog, but is not possible
+     * via the Swing dialog.
      */
     public static final String CFG_VALIDATE_AGGREGATION_COLUMNS = "validateAggregationColumns";
 
@@ -316,7 +231,8 @@ public final class ManualAggregatorsArrayPersistor extends
         if (settings.getBoolean(CFG_VALIDATE_AGGREGATION_COLUMNS, false)) {
             final var groupByCols = groupByColsSupplier.get();
             final var aggregators = new ManualAggregatorsArrayPersistor().loadAggregators(settings);
-            final var aggrCols = aggregators.stream().map(agg -> agg.columnName()).collect(Collectors.toSet());
+            final var aggrCols = aggregators.stream().map(LoadedDBManualAggregator::columnName)
+                .collect(Collectors.toSet());
             for (final var groupByCol : groupByCols) {
                 if (aggrCols.contains(groupByCol)) {
                     throw new InvalidSettingsException(String.format("Column \"%s\" is selected both as"

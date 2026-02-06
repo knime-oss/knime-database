@@ -44,16 +44,71 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   20 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   15 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.node.manipulation.groupby.common;
+package org.knime.database.function.aggregation.parameters;
 
-import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
-import org.knime.node.parameters.updates.ParameterReference;
+import java.util.Objects;
+
+import org.knime.base.data.aggregation.AggregationOperatorParameters;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Reference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
+import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.persistence.Persist;
 
 /**
- * Reference to the group by columns parameter.
+ * Parameters class for aggregation functions that have a boolean parameter. If you need more parameters,
+ * derive from this class and override your {@link DBAggregationFunction#getParametersClass()} to return your
+ * overriding class.
+ *
+ * The boolean parameter can be modified via the {@link BooleanModifier} to set title and description.
+ *
+ * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
+ * @since 5.10
  */
 @SuppressWarnings("restriction") // webui
-public final class GroupByColumnsRef implements ParameterReference<LegacyStringFilter> {
+public final class BooleanDBFunctionParameters implements AggregationOperatorParameters {
+
+    @Persist(configKey = "booleanOption")
+    @WidgetReference(BooleanRef.class)
+    boolean m_value;
+
+    /**
+     * Reference to be used for modifying the boolean widget, e.g. to set title and description.
+     */
+    public interface BooleanRef extends Reference {
+    }
+
+    /**
+     * Modifier to set title and description of the boolean widget.
+     */
+    public static class BooleanModifier implements Modifier {
+
+        private final String m_title;
+
+        private final String m_description;
+
+        /**
+         * Constructor.
+         *
+         * @param title non-{@code null} widget title
+         * @param description non-{@code null} widget description
+         */
+        public BooleanModifier(final String title, final String description) {
+            m_title = Objects.requireNonNull(title);
+            m_description = Objects.requireNonNull(description);
+        }
+
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            group.find(BooleanRef.class) //
+                .addAnnotation(Widget.class) //
+                .withProperty("title", m_title) //
+                .withProperty("description", m_description) //
+                .modify();
+        }
+    }
 }

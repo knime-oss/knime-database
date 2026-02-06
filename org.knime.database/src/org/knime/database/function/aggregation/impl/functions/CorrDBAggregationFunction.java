@@ -46,10 +46,7 @@
 
 package org.knime.database.function.aggregation.impl.functions;
 
-import java.util.List;
-
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
@@ -60,10 +57,8 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters.DefaultColumnNameProvider;
-import org.knime.database.util.InputColumnsProvider;
-import org.knime.node.parameters.NodeParametersInput;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.NumericColumnsProvider.NumericColumnsDefault;
 
 /**
  *
@@ -92,19 +87,6 @@ public final class CorrDBAggregationFunction extends AbstractColumnDBAggregation
      */
     private CorrDBAggregationFunction() {
         super("Second column: ", null, DoubleValue.class);
-    }
-
-    private static final class NumericColumnsProvider extends InputColumnsProvider {
-        @Override
-        public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
-            return InputColumnsProvider.compatibleWith(DoubleValue.class, 0).columnChoices(context);
-        }
-    }
-
-    private static final class NumericColumnsDefault extends DefaultColumnNameProvider {
-        NumericColumnsDefault() {
-            super(NumericColumnsProvider.class);
-        }
     }
 
     @SuppressWarnings("restriction") // webui

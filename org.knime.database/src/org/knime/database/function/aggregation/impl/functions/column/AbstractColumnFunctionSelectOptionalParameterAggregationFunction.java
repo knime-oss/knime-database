@@ -56,10 +56,11 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
-import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterDBFunctionParameters;
 import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterSettings;
 import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterSettingsPanel;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.StringParameterDBFunctionParameters;
 
 /**
  *

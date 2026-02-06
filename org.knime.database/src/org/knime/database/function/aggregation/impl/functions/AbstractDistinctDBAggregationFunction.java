@@ -49,6 +49,7 @@ package org.knime.database.function.aggregation.impl.functions;
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.function.aggregation.impl.functions.booleanoption.AbstractBooleanDBAggregationFunction;
+import org.knime.database.function.aggregation.parameters.IsDistinctDBFunctionParameters;
 
 /**
  * Abstract class that provides a dialog where the user can select if distinct should be used in the function.

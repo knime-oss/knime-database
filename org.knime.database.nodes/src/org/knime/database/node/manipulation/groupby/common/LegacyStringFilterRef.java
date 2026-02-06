@@ -44,39 +44,18 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 Dec 2025 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   6 Feb 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-
 package org.knime.database.node.manipulation.groupby.common;
 
-import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.node.parameters.persistence.NodeParametersPersistor;
+import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
+import org.knime.node.parameters.updates.ParameterReference;
 
 /**
- * Legacy persistor for column name policy in GroupBy node.
+ * Reference that can be used to for a parameter of type {@link LegacyStringFilter}.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-final class ColumnNamePolicyPersistor implements NodeParametersPersistor<ColumnNamePolicy> {
+public final class LegacyStringFilterRef implements ParameterReference<LegacyStringFilter> {
 
-    static final String CFG_COLUMN_NAME_POLICY = "columnNamePolicy";
-
-    @Override
-    public ColumnNamePolicy load(final NodeSettingsRO settings) throws InvalidSettingsException {
-        return ColumnNamePolicy
-            .getPolicy4Label(settings.getString(CFG_COLUMN_NAME_POLICY, ColumnNamePolicy.getDefault().getLabel()));
-    }
-
-    @Override
-    public void save(final ColumnNamePolicy obj, final NodeSettingsWO settings) {
-        settings.addString(CFG_COLUMN_NAME_POLICY, obj.getLabel());
-    }
-
-    @Override
-    public String[][] getConfigPaths() {
-        return new String[][]{new String[]{CFG_COLUMN_NAME_POLICY}};
-    }
 }

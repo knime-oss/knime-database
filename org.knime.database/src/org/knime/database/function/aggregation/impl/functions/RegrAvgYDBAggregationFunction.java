@@ -57,7 +57,8 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.NumericColumnsProvider.NumericColumnsDefault;
 
 /**
  * Aggregation function.
@@ -95,7 +96,8 @@ public class RegrAvgYDBAggregationFunction extends AbstractColumnDBAggregationFu
         @Override
         public void modify(final WidgetGroupModifier group) {
             new ColumnDBFunctionParameters.ColumnNameModifier("X column",
-                "Specify the X column for the regression average Y calculation").modify(group);
+                "Specify the X column for the regression average Y calculation",
+                new NumericColumnsDefault()).modify(group);
         }
     }
 

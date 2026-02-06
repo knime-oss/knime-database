@@ -51,6 +51,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
+import org.knime.database.function.aggregation.parameters.IsDistinctDBFunctionParameters;
 
 /**
  *

@@ -50,33 +50,30 @@ package org.knime.database.node.manipulation.groupby.common;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.base.data.aggregation.FallbackAggregationOperatorParameters;
+import org.knime.base.data.aggregation.parameters.FallbackAggregationOperatorParameters;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ArrayPersistor;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
 import org.knime.database.node.manipulation.groupby.common.AggregationFunctionArrayPersistor.AggregationLoadElement;
 import org.knime.database.node.manipulation.groupby.common.AggregationFunctionArrayPersistor.AggregationSaveElement;
-import org.knime.database.node.manipulation.groupby.common.AggregationFunctionArrayPersistor.IndexedElement;
 
 /**
  * An array persistor for aggregation functions that are saved in node settings under enumerated {@code f_<index>} keys.
  *
+ * @param <L> type of array element to load
+ * @param <S> type of array element to save
+ *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction") // webui
-abstract class AggregationFunctionArrayPersistor< //
-    E extends AggregationLoadElement, //
-    P extends AggregationSaveElement, //
-    L extends IndexedElement<E>, //
-    S extends IndexedElement<P>>
+abstract class AggregationFunctionArrayPersistor<L extends AggregationLoadElement, S extends AggregationSaveElement>
     implements ArrayPersistor<L, S> {
 
     private static final String F_ARRAY_INDEX = "f_${array_index}";
@@ -85,7 +82,9 @@ abstract class AggregationFunctionArrayPersistor< //
 
     private static final String CFG_FUNCTION_SETTINGS = "functionSettings";
 
-    protected abstract E createElement(NodeSettingsRO elementSettings, String functionId,
+    private List<L> m_loadedAggregators;
+
+    protected abstract L createLoadedElement(int index, NodeSettingsRO elementSettings, String functionId,
         NodeSettingsRO optionalSettings) throws InvalidSettingsException;
 
     /**
@@ -102,7 +101,7 @@ abstract class AggregationFunctionArrayPersistor< //
      *
      * @throws InvalidSettingsException if the settings do not contain valid aggregator definitions
      */
-    public final List<E> loadAggregators(final NodeSettingsRO nodeSettings)
+    public final List<L> loadAggregators(final NodeSettingsRO nodeSettings)
         throws InvalidSettingsException {
         if (!nodeSettings.containsKey(getSettingsKey())) {
             return Collections.emptyList();
@@ -110,40 +109,55 @@ abstract class AggregationFunctionArrayPersistor< //
         final var root = nodeSettings.getNodeSettings(getSettingsKey());
         // see DBDataTypeAggregationFunctionRow#loadFunctions
         final var settingsKeys = root.keySet();
-        final var aggregators = new ArrayList<E>();
+        final var aggregators = new ArrayList<L>();
+        var i = 0;
         for (final var key : settingsKeys) {
             final var cfg = root.getNodeSettings(key);
             final var functionId = cfg.getString(CFG_AGG_FUNCTION);
             final var optFunctionSettings = cfg.containsKey(CFG_FUNCTION_SETTINGS);
             final var functionSettings = optFunctionSettings ? cfg.getNodeSettings(CFG_FUNCTION_SETTINGS) : null;
-            aggregators.add(createElement(cfg, functionId, functionSettings));
+            aggregators.add(createLoadedElement(i, cfg, functionId, functionSettings));
+            i++;
         }
         return Collections.unmodifiableList(aggregators);
     }
 
     @Override
+    public int getArrayLength(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
+        m_loadedAggregators = loadAggregators(nodeSettings);
+        return m_loadedAggregators.size();
+    }
+
+    @Override
+    public L createElementLoadContext(final int index) {
+        CheckUtils.checkState(m_loadedAggregators != null, "Expected that array length was queried before.");
+        return m_loadedAggregators.get(index);
+    }
+
+    @Override
     public void save(final List<S> savedElements, final NodeSettingsWO nodeSettings) {
-        final var sortedElements = savedElements.stream() //
-            .sorted(Comparator.comparingInt(ie -> ie.getIndex())) //
-            .map(IndexedElement::getElement) //
-            .toList();
         final var root = nodeSettings.addNodeSettings(getSettingsKey());
         var i = 0;
-        for (final var elem : sortedElements) {
+        for (final S elem : savedElements) {
             final var settings = root.addNodeSettings("f_" + i);
             saveElement(settings, elem);
             i++;
         }
     }
 
-    abstract void saveElementSettings(NodeSettingsWO settings, P elem);
+    /**
+     * Save element specific settings to the given element settings.
+     *
+     * @param elementSettings element settings to save directly into
+     * @param elem the element to save
+     */
+    abstract void saveElementSpecificSettings(NodeSettingsWO elementSettings, S elem);
 
-    void saveElement(final NodeSettingsWO settings, final P elem) {
-
+    void saveElement(final NodeSettingsWO elementSettings, final S elem) {
         final var function = elem.getFunctionId();
-        settings.addString(CFG_AGG_FUNCTION, function);
+        elementSettings.addString(CFG_AGG_FUNCTION, function);
 
-        saveElementSettings(settings, elem);
+        saveElementSpecificSettings(elementSettings, elem);
 
         // optional function settings
         final var params = elem.getOptionalParameters();
@@ -158,68 +172,63 @@ abstract class AggregationFunctionArrayPersistor< //
                 NodeParametersUtil.saveSettings(params.getClass(), params, settingsToSaveInto);
                 functionSettings = settingsToSaveInto;
             }
-            settings.addNodeSettings(functionSettings);
+            elementSettings.addNodeSettings(functionSettings);
         }
-    }
-
-    abstract static class AbstractOperatorParametersPersistor<//
-            E extends AggregationLoadElement, //
-            P extends AggregationSaveElement, //
-            L extends IndexedElement<E>, //
-            S extends IndexedElement<P>>
-        implements ElementFieldPersistor< //
-                AggregationOperatorParameters, L, S> {
-
-        @Override
-        public AggregationOperatorParameters load(final NodeSettingsRO nodeSettings,
-            final L loadContext) throws InvalidSettingsException {
-            final var aggr = loadContext.getElement();
-            final var optSettings = aggr.getOptionalSettings();
-            if (optSettings == null) {
-                return null;
-            }
-            // We don't have access to the DB session during deserialization, so here we use the legacy fallback.
-            return new FallbackAggregationOperatorParameters(CFG_FUNCTION_SETTINGS, optSettings);
-        }
-
-        @Override
-        public String[][] getConfigPaths() {
-            // Not possible to specify arbitrary nested keys dynamically
-            return new String[0][];
-        }
-
-        @Override
-        public void save(final AggregationOperatorParameters param, final S saveDTO) {
-            saveDTO.getElement().setOptionalParameters(param);
-        }
-
     }
 
     abstract static class AbstractAggregationMethodPersistor<//
             E extends AggregationLoadElement, //
-            P extends AggregationSaveElement, //
-            L extends IndexedElement<E>, //
-            S extends IndexedElement<P>>
+            P extends AggregationSaveElement>
         implements ElementFieldPersistor< //
-                String, L, S> {
+                String, E, P> {
 
         abstract String getConfigPathPrefix();
 
         @Override
-        public String load(final NodeSettingsRO nodeSettings, final L loadContext)
+        public String load(final NodeSettingsRO nodeSettings, final E loadContext)
             throws InvalidSettingsException {
-            return loadContext.getElement().getFunctionId();
+            return loadContext.getFunctionId();
         }
 
         @Override
-        public final void save(final String param, final S saveDTO) {
-            saveDTO.getElement().setFunctionId(param);
+        public final void save(final String param, final P saveDTO) {
+            saveDTO.setFunctionId(param);
         }
 
         @Override
         public final String[][] getConfigPaths() {
             return new String[][]{getAggregationFunctionConfigPath(getConfigPathPrefix())};
         }
+    }
+
+    abstract static class AbstractOperatorParametersPersistor<//
+            E extends AggregationLoadElement, //
+            P extends AggregationSaveElement>
+        implements ElementFieldPersistor< //
+                AggregationOperatorParameters, E, P> {
+
+        @Override
+        public AggregationOperatorParameters load(final NodeSettingsRO nodeSettings,
+            final E loadContext) throws InvalidSettingsException {
+            final var optSettings = loadContext.getOptionalSettings();
+            if (optSettings == null) {
+                return null;
+            }
+            // we don't have access to the DB session during deserialization, so here we use the legacy fallback.
+            return new FallbackAggregationOperatorParameters(CFG_FUNCTION_SETTINGS, optSettings);
+        }
+
+        @Override
+        public String[][] getConfigPaths() {
+            // not possible to specify arbitrary nested keys dynamically
+            return new String[0][];
+        }
+
+        @Override
+        public void save(final AggregationOperatorParameters param, final P saveDTO) {
+            saveDTO.setOptionalParameters(param);
+        }
+
     }
 
     /**
@@ -244,31 +253,115 @@ abstract class AggregationFunctionArrayPersistor< //
         return new String[]{prefix, F_ARRAY_INDEX, CFG_AGG_FUNCTION};
     }
 
-    interface IndexedElement<T> {
-        int getIndex();
-        T getElement();
-    }
+    /**
+     * Load element with fields that all three types of aggregation function categories share.
+     */
+    static class AggregationLoadElement {
 
-    interface AggregationLoadElement {
-        String getFunctionId();
+        private final int m_index;
 
-        // node settings for loading, since we don't yet know the parameters class
-        NodeSettingsRO getOptionalSettings();
+        private final String m_functionId;
+
+        private final NodeSettingsRO m_optFunctionSettings;
+
+        /**
+         * Constructor with common fields.
+         *
+         * @param index index in the array
+         * @param functionId aggregation function ID
+         * @param optFunctionSettings optional function settings (may be {@code null})
+         */
+        protected AggregationLoadElement(final int index, final String functionId,
+            final NodeSettingsRO optFunctionSettings) {
+            CheckUtils.checkArgument(index >= 0, "Index is expected to be non-negative.");
+            m_index = index;
+            m_functionId = CheckUtils.checkNotNull(functionId, "Function ID is expected to be non-null.");
+            m_optFunctionSettings = optFunctionSettings;
+        }
+
+        /**
+         * Index in the array.
+         *
+         * @return index
+         */
+        public final int getIndex() {
+            return m_index;
+        }
+
+        /**
+         * Aggregation function ID.
+         *
+         * @return function ID
+         */
+        public final String getFunctionId() {
+            return m_functionId;
+        }
+
+        /**
+         * Raw settings for loading since we don't know the concrete parameters class yet.
+         *
+         * @return raw node settings, or {@code null} if no optional settings are present
+         */
+        public final NodeSettingsRO getOptionalSettings() {
+            if (m_optFunctionSettings == null) {
+                return null;
+            }
+            final var settingsForSave = new NodeSettings(CFG_FUNCTION_SETTINGS);
+            m_optFunctionSettings.copyTo(settingsForSave);
+            return settingsForSave;
+        }
     }
 
     /**
-     * Methods that all three types of aggregation function categories (manual, pattern, data type) share.
+     * Save element with fields that all three types of aggregation function categories (manual, pattern, data type)
+     * share.
      */
-    interface AggregationSaveElement {
-        String getFunctionId();
+    static class AggregationSaveElement {
 
-        void setFunctionId(String functionId);
+        private String m_functionId;
 
-        // parameters class for saving...
-        AggregationOperatorParameters getOptionalParameters();
+        private AggregationOperatorParameters m_optionalParameters;
 
-        void setOptionalParameters(AggregationOperatorParameters param);
+        protected AggregationSaveElement() {
+            // not supposed to be instantiated directly
+        }
+
+        /**
+         * Gets the aggregation function ID.
+         *
+         * @return function ID
+         */
+        public final String getFunctionId() {
+            CheckUtils.checkState(m_functionId != null, "Function ID was expected to be set before.");
+            return m_functionId;
+        }
+
+        /**
+         * Sets the aggregation function ID.
+         *
+         * @param functionId function ID
+         */
+        public final void setFunctionId(final String functionId) {
+            m_functionId = CheckUtils.checkNotNull(functionId);
+        }
+
+        /**
+         * Gets the optional parameters for this aggregation function.
+         *
+         * @return optional parameters, or {@code null} if none
+         */
+        public final AggregationOperatorParameters getOptionalParameters() {
+            return m_optionalParameters;
+        }
+
+        /**
+         * Sets the optional parameters for this aggregation function.
+         *
+         * @param param optional parameters (may be {@code null})
+         */
+        public final void setOptionalParameters(final AggregationOperatorParameters param) {
+            m_optionalParameters = param;
+        }
     }
-
 
 }

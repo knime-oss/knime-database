@@ -58,6 +58,8 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.function.aggregation.parameters.NumberParameterDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
 
 /**
  * Abstract class that allows the user to enter a number parameter and select a function.

@@ -44,9 +44,9 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   13 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   14 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.function.aggregation.impl.functions.parameter;
+package org.knime.database.function.aggregation.parameters;
 
 import java.util.Objects;
 
@@ -57,83 +57,69 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
-import org.knime.node.parameters.widget.choices.ChoicesProvider;
-import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
- * Parameters class to select a parameter (although most of the classes associated with this concept contain the
- * word "Function" instead of "Parameter").
+ * Parameters class for aggregation functions that have a string parameter.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.10
  */
 @SuppressWarnings("restriction") // webui
-public final class ParameterSelectionDBFunctionParameters implements AggregationOperatorParameters {
+public final class StringParameterDBFunctionParameters implements AggregationOperatorParameters {
 
-    @Persist(configKey = SelectFunctionSettings.PARAM_OPTION)
-    @WidgetReference(ParameterRef.class)
-    String m_parameter;
+    @Persist(configKey = "stringParameter")
+    @WidgetReference(StringParameterRef.class)
+    String m_stringParameter;
 
     /**
      * Default constructor for frameworks.
      */
-    public ParameterSelectionDBFunctionParameters() {
+    public StringParameterDBFunctionParameters() {
         // framework (de-)serialization
     }
 
     /**
      * Constructor with default value.
      *
-     * @param defaultParameter the default parameter value
+     * @param defaultValue the default string value
      */
-    public ParameterSelectionDBFunctionParameters(final String defaultParameter) {
-        m_parameter = defaultParameter;
+    public StringParameterDBFunctionParameters(final String defaultValue) {
+        m_stringParameter = defaultValue;
     }
 
     /**
-     * Reference to be used for modifying the parameter selection widget.
+     * Reference to be used for modifying the string parameter widget with {@link StringParameterModifier}.
      */
-    public interface ParameterRef extends Reference {
+    public interface StringParameterRef extends Reference {
     }
 
     /**
-     * Use this modifier to set the title, description and choices of the parameter selection widget.
+     * Use this modifier to set the title and description of the string parameter widget
+     * using the {@link StringParameterRef}.
      */
-    public static class ParameterModifier implements Modifier {
+    public static class StringParameterModifier implements Modifier {
 
         String m_title;
 
         String m_description;
 
-        Class<? extends StringChoicesProvider> m_choices;
-
         /**
          * Constructor.
-         *
          * @param title non-{@code null} widget title
          * @param description non-{@code null} widget description
-         * @param choices choices for widget
          */
-        public ParameterModifier(final String title, final String description,
-            final Class<? extends StringChoicesProvider> choices) {
+        public StringParameterModifier(final String title, final String description) {
             m_title = Objects.requireNonNull(title);
             m_description = Objects.requireNonNull(description);
-            m_choices = choices;
         }
 
         @Override
         public void modify(final WidgetGroupModifier group) {
-            group.find(ParameterRef.class) //
+            group.find(StringParameterRef.class) //
                 .addAnnotation(Widget.class) //
                 .withProperty("title", m_title) //
                 .withProperty("description", m_description) //
                 .modify();
-            if (m_choices != null) {
-                group.find(ParameterRef.class) //
-                    .addAnnotation(ChoicesProvider.class) //
-                    .withProperty("value", m_choices) //
-                    .modify();
-            }
         }
     }
 }

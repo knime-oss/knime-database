@@ -57,7 +57,8 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.NumericColumnsProvider.NumericColumnsDefault;
 
 /**
  * This class adds support for the <CODE>MAX_BY</CODE> aggregation function.
@@ -95,7 +96,8 @@ public final class MaxByDBAggregationFunction extends AbstractColumnDBAggregatio
         @Override
         public void modify(final WidgetGroupModifier group) {
             new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
-                "Specify the second column to find the maximum value by").modify(group);
+                "Specify the second column to find the maximum value by",
+                new NumericColumnsDefault()).modify(group);
         }
     }
 

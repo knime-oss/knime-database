@@ -56,6 +56,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.parameters.NumberParameterDBFunctionParameters;
 
 /**
  * Abstract class that allows the user to enter a numeric parameter.

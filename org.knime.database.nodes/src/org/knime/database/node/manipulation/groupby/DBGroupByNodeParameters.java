@@ -49,16 +49,16 @@
 
 package org.knime.database.node.manipulation.groupby;
 
-import java.util.Optional;
-
+import org.knime.base.node.preproc.groupby.common.ColumnNamePolicyParameters;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.database.node.manipulation.groupby.common.ColumnNamePolicyParameters;
 import org.knime.database.node.manipulation.groupby.common.DataTypeAggregationParameters;
-import org.knime.database.node.manipulation.groupby.common.GroupByColumnsRef;
+import org.knime.database.node.manipulation.groupby.common.LegacyStringFilterRef;
+import org.knime.database.node.manipulation.groupby.common.ManualAggregationParameters;
+import org.knime.database.node.manipulation.groupby.common.PatternAggregationParameters;
 import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
@@ -78,12 +78,11 @@ import org.knime.node.parameters.widget.choices.TypedStringChoice;
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
 @LoadDefaultsForAbsentFields
-@SuppressWarnings("restriction") // internal API use
 final class DBGroupByNodeParameters implements NodeParameters {
 
     @Persist(configKey = DBGroupByConfig.CFG_GROUP_BY_COLUMNS)
     @Modification(GroupByColumnsModification.class)
-    @ValueReference(GroupByColumnsRef.class)
+    @ValueReference(LegacyStringFilterRef.class)
     LegacyStringFilter m_groupByColumns = new LegacyStringFilter(new String[0], new String[0]);
 
     static final class ExclListProvider extends ColumnBasedExclListProvider {
@@ -118,37 +117,36 @@ final class DBGroupByNodeParameters implements NodeParameters {
 
     @Widget(title = "Add COUNT(*) column", description = """
             If enabled, an additional column containing the count of rows per group
-            (i.e., count(*)) will be added to the output table.
+            (i.e., <tt>COUNT(*)</tt>) will be added to the output table.
             """)
     @Persistor(CountStarPersistor.class)
-    Optional<String> m_countStarColName = Optional.of("COUNT(*)");
+    String m_countStarColName = "COUNT(*)";
 
-    private static final class CountStarPersistor implements NodeParametersPersistor<Optional<String>> {
+    private static final class CountStarPersistor implements NodeParametersPersistor<String> {
 
         private static final String CFG_ADD_COUNT_STAR = "addCountStar";
 
         private static final String CFG_COUNT_STAR_COL_NAME = "countStarColName";
 
         @Override
-        public Optional<String> load(final NodeSettingsRO settings) throws InvalidSettingsException {
+        public String load(final NodeSettingsRO settings) throws InvalidSettingsException {
             final var isAddCountStar = settings.getBoolean(CFG_ADD_COUNT_STAR);
             if (!isAddCountStar) {
-                return Optional.empty();
+                return null;
             }
-            final var colName = settings.getString(CFG_COUNT_STAR_COL_NAME);
-            return Optional.of(colName);
+            return settings.getString(CFG_COUNT_STAR_COL_NAME);
         }
 
         @Override
-        public void save(final Optional<String> param, final NodeSettingsWO settings) {
-            param.ifPresentOrElse(colName -> {
+        public void save(final String colName, final NodeSettingsWO settings) {
+            if (colName != null) {
                 settings.addBoolean(CFG_ADD_COUNT_STAR, true);
                 settings.addString(CFG_COUNT_STAR_COL_NAME, colName);
-            }, () -> {
+            } else {
                 settings.addBoolean(CFG_ADD_COUNT_STAR, false);
-                // the model expects this key to be present
+                // the node model expects this key to be present
                 settings.addString(CFG_COUNT_STAR_COL_NAME, null);
-            });
+            }
         }
 
         @Override

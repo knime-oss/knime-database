@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database" id="DataTableSpecExtractor" name="DataTableSpecExtractor"/>
       </appinfo>
       <documentation>
-         [Enter description of this extension point.]
+         This extension point can be used to provide DataTableSpec extractors for PortObjectSpecs.
       </documentation>
    </annotation>
 
@@ -64,36 +64,12 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         [Enter the first release in which this extension point appears.]
+         5.11
       </documentation>
    </annotation>
 
-   <annotation>
-      <appinfo>
-         <meta.section type="examples"/>
-      </appinfo>
-      <documentation>
-         [Enter extension point usage example here.]
-      </documentation>
-   </annotation>
 
-   <annotation>
-      <appinfo>
-         <meta.section type="apiinfo"/>
-      </appinfo>
-      <documentation>
-         [Enter API information here.]
-      </documentation>
-   </annotation>
 
-   <annotation>
-      <appinfo>
-         <meta.section type="implementation"/>
-      </appinfo>
-      <documentation>
-         [Enter information about supplied implementation of this extension point.]
-      </documentation>
-   </annotation>
 
 
 </schema>

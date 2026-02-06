@@ -44,37 +44,10 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   23 Dec 2025 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   6 Feb 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.function.aggregation.impl.functions;
-
-import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
-import org.knime.database.function.aggregation.impl.functions.booleanoption.BooleanDBFunctionParameters;
+package org.knime.database.function.aggregation.parameters;
 
 /**
- * Parameters class for aggregation functions that have a single boolean parameter determining whether
- * "distinct" is enabled or not.
- *
- * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * This package contains (webui) parameters classes for modern dialogs.
  */
-@SuppressWarnings("restriction") // webui
-@Modification(IsDistinctDBFunctionParameters.DistinctModification.class)
-public final class IsDistinctDBFunctionParameters implements AggregationOperatorParameters {
-
-    static final class DistinctModification implements Modifier {
-        @Override
-        public void modify(final WidgetGroupModifier group) {
-            new BooleanDBFunctionParameters.BooleanModifier("Distinct",
-                "Whether to aggregate only distinct values or not.").modify(group);
-        }
-    }
-
-    @PersistEmbedded
-    BooleanDBFunctionParameters m_isDistinct = new BooleanDBFunctionParameters();
-
-}

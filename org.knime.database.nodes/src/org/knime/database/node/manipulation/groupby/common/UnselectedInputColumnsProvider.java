@@ -44,55 +44,41 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   16 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   17 Dec 2025 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.node.manipulation.groupby;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.PersistArray;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.database.node.manipulation.groupby.common.ManualAggregatorElement;
-import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor;
-import org.knime.database.node.manipulation.groupby.common.NonGroupColumnsProvider;
-import org.knime.database.node.manipulation.groupby.common.Sections;
-import org.knime.node.parameters.NodeParameters;
-import org.knime.node.parameters.Widget;
-import org.knime.node.parameters.array.ArrayWidget;
-import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
-import org.knime.node.parameters.persistence.Persist;
+package org.knime.database.node.manipulation.groupby.common;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import org.knime.core.data.DataColumnSpec;
+import org.knime.database.function.aggregation.parameters.InputColumnsProvider;
+import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
+import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
 
 /**
- * Parameters for applying aggregation functions to manually chosen columns.
+ * Choices provider for all input columns except the selected ones, identified via {@link LegacyStringFilterRef}.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction") // webui
-@LoadDefaultsForAbsentFields
-final class ManualAggregationParameters implements NodeParameters {
+public final class UnselectedInputColumnsProvider implements ColumnChoicesProvider {
 
-    @Layout(Sections.ManualAggregation.class)
-    @Widget(title = "Aggregation", description = """
-            Select individual columns and the aggregation method to apply to each.
-            """)
-    @Modification(ManualAggregatorElementModification.class)
-    @ArrayWidget(addButtonText = "Add manual", //
-        elementDefaultValueProvider = DefaultManualAggregatorElementProvider.class)
-    @PersistArray(ManualAggregatorsArrayPersistor.class)
-    ManualAggregatorElement[] m_manualAggregators = new ManualAggregatorElement[0];
+    private Supplier<LegacyStringFilter> m_groupByColumnsSupplier;
 
-    @Persist(configKey = ManualAggregatorsArrayPersistor.CFG_VALIDATE_AGGREGATION_COLUMNS)
-    boolean m_validateAggregationColumns = true;
-
-    static final class ManualAggregatorElementModification extends ManualAggregatorElement.SelectedColumnModifier {
-        ManualAggregatorElementModification() {
-            super(NonGroupColumnsProvider.class);
-        }
+    @Override
+    public void init(final StateProviderInitializer initializer) {
+        ColumnChoicesProvider.super.init(initializer);
+        m_groupByColumnsSupplier = initializer.computeFromValueSupplier(LegacyStringFilterRef.class);
     }
 
-    static final class DefaultManualAggregatorElementProvider
-        extends ManualAggregatorElement.DefaultManualAggregatorElementProvider {
-        DefaultManualAggregatorElementProvider() {
-            super(NonGroupColumnsProvider.class);
-        }
+    @Override
+    public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
+        final var inclSet =
+            Arrays.stream(m_groupByColumnsSupplier.get().m_twinList.m_inclList).collect(Collectors.toSet());
+        return InputColumnsProvider.allAt(0).except(col -> inclSet.contains(col.getName())).columnChoices(context);
     }
 }

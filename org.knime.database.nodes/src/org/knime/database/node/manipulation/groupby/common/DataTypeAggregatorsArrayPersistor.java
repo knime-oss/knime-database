@@ -49,49 +49,41 @@
 
 package org.knime.database.node.manipulation.groupby.common;
 
-import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
-import org.knime.database.node.manipulation.groupby.common.DataTypeAggregatorsArrayPersistor.DBDataTypeAggregator;
-import org.knime.database.node.manipulation.groupby.common.DataTypeAggregatorsArrayPersistor.DBDataTypeAggregatorElement;
-import org.knime.database.node.manipulation.groupby.common.DataTypeAggregatorsArrayPersistor.DataTypeAggregatorElementSave;
-import org.knime.database.node.manipulation.groupby.common.DataTypeAggregatorsArrayPersistor.DataTypeAggregatorLoadCtx;
 
 /**
  * Persistor for legacy data type aggregators array in the GroupBy, Pivot, and Column Aggregator nodes.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class DataTypeAggregatorsArrayPersistor extends
-    AggregationFunctionArrayPersistor<DBDataTypeAggregator, DBDataTypeAggregatorElement, DataTypeAggregatorLoadCtx, //
-            DataTypeAggregatorElementSave> {
+    AggregationFunctionArrayPersistor<
+        DataTypeAggregatorsArrayPersistor.LoadedDBDataTypeAggregator,
+        DataTypeAggregatorsArrayPersistor.SaveDBDataTypeAggregator> {
 
     private static final String CFG_DATA_TYPE_AGGREGATORS = "typeAggregationFunctions";
 
     private static final String CFG_DATA_TYPE = "dataType";
 
-    private DBDataTypeAggregator[] m_aggregators;
-
     /* ===== Persistors for element fields to be used in parameters class ===== */
 
     static final class DataTypePersistor
-        implements ElementFieldPersistor<DataType, DataTypeAggregatorLoadCtx, DataTypeAggregatorElementSave> {
+        implements ElementFieldPersistor<DataType, LoadedDBDataTypeAggregator, SaveDBDataTypeAggregator> {
 
         @Override
-        public DataType load(final NodeSettingsRO nodeSettings, final DataTypeAggregatorLoadCtx loadContext)
+        public DataType load(final NodeSettingsRO nodeSettings, final LoadedDBDataTypeAggregator loaded)
             throws InvalidSettingsException {
-            return loadContext.getElement().dataType();
+            return loaded.dataType();
         }
 
         @Override
-        public void save(final DataType param, final DataTypeAggregatorElementSave saveDTO) {
-            saveDTO.m_element.m_dataType = param;
+        public void save(final DataType param, final SaveDBDataTypeAggregator toSave) {
+            toSave.setDataType(param);
         }
 
         @Override
@@ -101,8 +93,7 @@ final class DataTypeAggregatorsArrayPersistor extends
     }
 
     static final class AggregationMethodPersistor
-        extends AbstractAggregationMethodPersistor<DBDataTypeAggregator, DBDataTypeAggregatorElement, //
-                DataTypeAggregatorLoadCtx, DataTypeAggregatorElementSave> {
+        extends AbstractAggregationMethodPersistor<LoadedDBDataTypeAggregator, SaveDBDataTypeAggregator> {
 
         @Override
         String getConfigPathPrefix() {
@@ -111,10 +102,7 @@ final class DataTypeAggregatorsArrayPersistor extends
     }
 
     static final class OperatorParametersPersistor
-        extends AbstractOperatorParametersPersistor<DBDataTypeAggregator, DBDataTypeAggregatorElement, //
-                DataTypeAggregatorLoadCtx, DataTypeAggregatorElementSave> {
-
-        static final String CFG_FUNCTION_SETTINGS = "functionSettings";
+        extends AbstractOperatorParametersPersistor<LoadedDBDataTypeAggregator, SaveDBDataTypeAggregator> {
     }
 
     /* ===== Overridden methods ===== */
@@ -125,141 +113,55 @@ final class DataTypeAggregatorsArrayPersistor extends
     }
 
     @Override
-    public int getArrayLength(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
-        m_aggregators = loadAggregators(nodeSettings).toArray(DBDataTypeAggregator[]::new);
-        return m_aggregators.length;
-    }
-
-    @Override
-    protected DBDataTypeAggregator createElement(final NodeSettingsRO elementSettings, final String functionId,
-        final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
+    protected LoadedDBDataTypeAggregator createLoadedElement(final int index, final NodeSettingsRO elementSettings,
+        final String functionId, final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
         // we do not have the DB session available here, so we cannot validate the function's existence at this point
         final var dataType = elementSettings.getDataType(CFG_DATA_TYPE);
-        return new DBDataTypeAggregator(functionId, dataType, optionalSettings);
+        return new LoadedDBDataTypeAggregator(index, functionId, dataType, optionalSettings);
     }
 
     @Override
-    public DataTypeAggregatorLoadCtx createElementLoadContext(final int index) {
-        CheckUtils.checkState(m_aggregators != null, "Expected that array length was queried before.");
-        return new DataTypeAggregatorLoadCtx(m_aggregators, index);
+    public SaveDBDataTypeAggregator createElementSaveDTO(final int index) {
+        return new SaveDBDataTypeAggregator();
     }
 
     @Override
-    public DataTypeAggregatorElementSave createElementSaveDTO(final int index) {
-        return new DataTypeAggregatorElementSave(index);
+    void saveElementSpecificSettings(final NodeSettingsWO settings, final SaveDBDataTypeAggregator elem) {
+        settings.addDataType(CFG_DATA_TYPE, elem.getDataType());
     }
 
-    @Override
-    void saveElementSettings(final NodeSettingsWO settings, final DBDataTypeAggregatorElement elem) {
-        settings.addDataType(CFG_DATA_TYPE, elem.m_dataType);
-    }
-
-    /* ===== Contexts for element loading and saving ===== */
-
-    /**
-     * Load context for a data type aggregator element
-     */
-    static class DataTypeAggregatorLoadCtx
-        implements AggregationFunctionArrayPersistor.IndexedElement<DBDataTypeAggregator> {
-
-        private final DBDataTypeAggregator[] m_aggregators;
-
-        private final int m_index;
-
-        DataTypeAggregatorLoadCtx(final DBDataTypeAggregator[] aggregators, final int index) {
-            m_aggregators = CheckUtils.checkNotNull(aggregators);
-            CheckUtils.check(index < m_aggregators.length, IllegalArgumentException::new,
-                () -> "Index %d of array element out of bounds: %d".formatted(index, m_aggregators.length));
-            m_index = index;
-        }
-
-        @Override
-        public int getIndex() {
-            return m_index;
-        }
-
-        @Override
-        public DBDataTypeAggregator getElement() {
-            return m_aggregators[m_index];
-        }
-
-    }
+    /* ===== Elements for saving and loading to/from array widgets ===== */
 
     /**
      * Save context for a data type aggregator element.
      */
-    static final class DBDataTypeAggregatorElement implements AggregationFunctionArrayPersistor.AggregationSaveElement {
-
-        private String m_functionId;
+    static final class SaveDBDataTypeAggregator extends AggregationFunctionArrayPersistor.AggregationSaveElement {
 
         private DataType m_dataType;
 
-        private AggregationOperatorParameters m_optionalParameters;
-
-        @Override
-        public String getFunctionId() {
-            return m_functionId;
+        DataType getDataType() {
+            CheckUtils.checkState(m_dataType != null, "Data type was expected to be set before.");
+            return m_dataType;
         }
 
-        @Override
-        public void setFunctionId(final String functionId) {
-            m_functionId = functionId;
-        }
-
-        @Override
-        public AggregationOperatorParameters getOptionalParameters() {
-            return m_optionalParameters;
-        }
-
-        @Override
-        public void setOptionalParameters(final AggregationOperatorParameters param) {
-            m_optionalParameters = param;
+        void setDataType(final DataType dataType) {
+            m_dataType = CheckUtils.checkNotNull(dataType);
         }
     }
 
-    /* ===== Context elements for load and save ===== */
+    static final class LoadedDBDataTypeAggregator extends AggregationFunctionArrayPersistor.AggregationLoadElement {
 
-    record DBDataTypeAggregator(String functionId, DataType dataType, NodeSettingsRO optFunctionSettings)
-        implements AggregationFunctionArrayPersistor.AggregationLoadElement {
+        private final DataType m_dataType;
 
-        @Override
-        public String getFunctionId() {
-            return functionId;
+        LoadedDBDataTypeAggregator(final int index, final String functionId, final DataType dataType,
+            final NodeSettingsRO optFunctionSettings) {
+            super(index, functionId, optFunctionSettings);
+            m_dataType = CheckUtils.checkNotNull(dataType, "Data type is expected to be non-null.");
         }
 
-        @Override
-        public NodeSettingsRO getOptionalSettings() {
-            if (optFunctionSettings == null) {
-                return null;
-            }
-            final var settingsForSave = new NodeSettings(OperatorParametersPersistor.CFG_FUNCTION_SETTINGS);
-            optFunctionSettings.copyTo(settingsForSave);
-            return settingsForSave;
+        DataType dataType() {
+            return m_dataType;
         }
-    }
-
-    static final class DataTypeAggregatorElementSave
-        implements AggregationFunctionArrayPersistor.IndexedElement<DBDataTypeAggregatorElement> {
-
-        private final int m_index;
-
-        private final DBDataTypeAggregatorElement m_element;
-
-        DataTypeAggregatorElementSave(final int index) {
-            m_index = index;
-            m_element = new DBDataTypeAggregatorElement();
-        }
-
-        @Override
-        public int getIndex() {
-            return m_index;
-        }
-
-        @Override
-        public DBDataTypeAggregatorElement getElement() {
-            return m_element;
-        }
-
     }
 
 }

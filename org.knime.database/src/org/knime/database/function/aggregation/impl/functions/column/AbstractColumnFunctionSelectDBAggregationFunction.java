@@ -56,9 +56,10 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
 import org.knime.database.function.aggregation.impl.functions.parameter.SelectFunctionSettings;
 import org.knime.database.function.aggregation.impl.functions.parameter.SelectFunctionSettingsPanel;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
 
 /**
  * Abstract class on top of the {@link AbstractColumnDBAggregationFunction} class. Allowing to set a parameter after

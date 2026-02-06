@@ -46,58 +46,52 @@
  * History
  *   16 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.node.manipulation.groupby;
+package org.knime.database.node.manipulation.groupby.common;
 
+import org.knime.base.node.preproc.groupby.Sections.Aggregation;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.PersistArray;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.database.node.manipulation.groupby.common.PatternAggregatorElement;
-import org.knime.database.node.manipulation.groupby.common.PatternAggregatorsArrayPersistor;
-import org.knime.database.node.manipulation.groupby.common.Sections;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.node.parameters.NodeParameters;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
-import org.knime.node.parameters.updates.StateProvider;
+import org.knime.node.parameters.persistence.Persist;
 
 /**
- * Parameters for applying aggregation functions to columns based on a column name pattern.
+ * Parameters for applying aggregation functions to manually chosen columns.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 @LoadDefaultsForAbsentFields
-final class PatternAggregationParameters implements NodeParameters {
+public final class ManualAggregationParameters implements NodeParameters {
 
-    @Layout(Sections.PatternAggregation.class)
-    @Widget(title = "Pattern Based Aggregation", description = """
-            <p>The search pattern can either be a string with wildcards or a
-            <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/regex/Pattern.html#sum">
-            regular expression</a>.</p>
-
-            Supported wildcards are <code>*</code> (matches any number of characters) and <code>?</code>
-            (matches one character) e.g. <code>KNI*</code>
-            would match all strings that start with "KNI" such as "KNIME" whereas <code>KNI?</code> would match only
-            strings that start with "KNI" followed by a fourth character.
+    @Layout(Aggregation.class)
+    @Widget(title = "Aggregation", description = """
+            Select one or more column(s) for aggregation from the available
+            columns list. Change the aggregation method in the Aggregation
+            column of the table. You can add the same column multiple
+            times.
             """)
-    @ArrayWidget(addButtonText = "Add pattern",
-        elementDefaultValueProvider = DefaultPatternAggregatorElementProvider.class)
-    @PersistArray(PatternAggregatorsArrayPersistor.class)
-    PatternAggregatorElement[] m_patternAggregators = new PatternAggregatorElement[0];
+    @Modification(ManualAggregatorElementModification.class)
+    @ArrayWidget(addButtonText = "Add manual", //
+        elementDefaultValueProvider = DefaultManualAggregatorElementProvider.class)
+    @PersistArray(ManualAggregatorsArrayPersistor.class)
+    ManualAggregatorElement[] m_manualAggregators = new ManualAggregatorElement[0];
 
-    static final class DefaultPatternAggregatorElementProvider implements StateProvider<PatternAggregatorElement> {
+    @Persist(configKey = ManualAggregatorsArrayPersistor.CFG_VALIDATE_AGGREGATION_COLUMNS)
+    boolean m_validateAggregationColumns = true;
 
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeAfterOpenDialog();
+    static final class ManualAggregatorElementModification extends ManualAggregatorElement.SelectedColumnModifier {
+        ManualAggregatorElementModification() {
+            super(UnselectedInputColumnsProvider.class);
         }
+    }
 
-        @Override
-        public PatternAggregatorElement computeState(final NodeParametersInput parametersInput)
-            throws StateComputationFailureException {
-            return new PatternAggregatorElement(parametersInput);
+    static final class DefaultManualAggregatorElementProvider
+        extends ManualAggregatorElement.DefaultManualAggregatorElementProvider {
+        DefaultManualAggregatorElementProvider() {
+            super(UnselectedInputColumnsProvider.class);
         }
-
     }
 }

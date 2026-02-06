@@ -53,9 +53,9 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import org.knime.base.data.aggregation.AggregationFunctionsUtility;
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.base.data.aggregation.AggregationSpec;
+import org.knime.base.data.aggregation.parameters.AggregationFunctionsUtility;
+import org.knime.base.data.aggregation.parameters.AggregationSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
@@ -113,7 +113,7 @@ final class DBAggregationFunctionsUtility extends AggregationFunctionsUtility<DB
     }
 
     @Override
-    protected Stream<DBAggregationFunction> getCompatibleAggregationFunctions(final DataType type,
+    public Stream<DBAggregationFunction> getCompatibleAggregationFunctions(final DataType type,
         final boolean sorted) {
         return m_functions.getCompatibleFunctions(type, sorted).stream();
     }
@@ -159,7 +159,7 @@ final class DBAggregationFunctionsUtility extends AggregationFunctionsUtility<DB
     }
 
     @Override
-    protected Optional<DBAggregationFunction> getDefaultFunction(final DataType type) {
+    public Optional<DBAggregationFunction> getDefaultFunction(final DataType type) {
         return Optional.ofNullable(m_functions.getDefaultFunction(type));
     }
 }

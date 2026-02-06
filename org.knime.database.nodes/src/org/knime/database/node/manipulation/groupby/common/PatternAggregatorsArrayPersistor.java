@@ -49,27 +49,21 @@
 
 package org.knime.database.node.manipulation.groupby.common;
 
-import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.base.data.aggregation.PatternType;
+import org.knime.base.data.aggregation.parameters.PatternType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
-import org.knime.database.node.manipulation.groupby.common.PatternAggregatorsArrayPersistor.DBPatternAggregator;
-import org.knime.database.node.manipulation.groupby.common.PatternAggregatorsArrayPersistor.DBPatternAggregatorElementSave;
-import org.knime.database.node.manipulation.groupby.common.PatternAggregatorsArrayPersistor.DBPatternAggregatorSaveElement;
-import org.knime.database.node.manipulation.groupby.common.PatternAggregatorsArrayPersistor.PatternAggregatorLoadCtx;
 
 /**
  * Persistor for legacy data type aggregators array in the GroupBy, Pivot, and Column Aggregator nodes.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 public final class PatternAggregatorsArrayPersistor extends
-    AggregationFunctionArrayPersistor<DBPatternAggregator, DBPatternAggregatorSaveElement, PatternAggregatorLoadCtx, //
-            DBPatternAggregatorElementSave> {
+    AggregationFunctionArrayPersistor<PatternAggregatorsArrayPersistor.LoadedDBPatternAggregator,
+        PatternAggregatorsArrayPersistor.SaveDBPatternAggregator> {
 
     private static final String CFG_AGGREGATORS = "patternAggregationFunctions";
 
@@ -77,22 +71,20 @@ public final class PatternAggregatorsArrayPersistor extends
 
     private static final String CFG_IS_REGEX = "isRegularExpression";
 
-    private DBPatternAggregator[] m_aggregators;
-
     /* ===== Persistors for element fields to be used in parameters class ===== */
 
     static final class PatternPersistor
-        implements ElementFieldPersistor<String, PatternAggregatorLoadCtx, DBPatternAggregatorElementSave> {
+        implements ElementFieldPersistor<String, LoadedDBPatternAggregator, SaveDBPatternAggregator> {
 
         @Override
-        public String load(final NodeSettingsRO nodeSettings, final PatternAggregatorLoadCtx loadContext)
+        public String load(final NodeSettingsRO nodeSettings, final LoadedDBPatternAggregator loaded)
             throws InvalidSettingsException {
-            return loadContext.getElement().pattern();
+            return loaded.pattern();
         }
 
         @Override
-        public void save(final String param, final DBPatternAggregatorElementSave saveDTO) {
-            saveDTO.m_element.m_pattern = param;
+        public void save(final String param, final SaveDBPatternAggregator toSave) {
+            toSave.setPattern(param);
         }
 
         @Override
@@ -102,17 +94,17 @@ public final class PatternAggregatorsArrayPersistor extends
     }
 
     static final class PatternTypePersistor
-        implements ElementFieldPersistor<PatternType, PatternAggregatorLoadCtx, DBPatternAggregatorElementSave> {
+        implements ElementFieldPersistor<PatternType, LoadedDBPatternAggregator, SaveDBPatternAggregator> {
 
         @Override
-        public PatternType load(final NodeSettingsRO nodeSettings, final PatternAggregatorLoadCtx loadContext)
+        public PatternType load(final NodeSettingsRO nodeSettings, final LoadedDBPatternAggregator loaded)
             throws InvalidSettingsException {
-            return loadContext.getElement().isRegex ? PatternType.REGEX : PatternType.WILDCARD;
+            return loaded.isRegex() ? PatternType.REGEX : PatternType.WILDCARD;
         }
 
         @Override
-        public void save(final PatternType param, final DBPatternAggregatorElementSave saveDTO) {
-            saveDTO.m_element.m_isRegex = (param == PatternType.REGEX);
+        public void save(final PatternType param, final SaveDBPatternAggregator toSave) {
+            toSave.setIsRegex(param == PatternType.REGEX);
         }
 
         @Override
@@ -122,8 +114,7 @@ public final class PatternAggregatorsArrayPersistor extends
     }
 
     static final class AggregationMethodPersistor
-        extends AbstractAggregationMethodPersistor<DBPatternAggregator, DBPatternAggregatorSaveElement, //
-                PatternAggregatorLoadCtx, DBPatternAggregatorElementSave> {
+        extends AbstractAggregationMethodPersistor<LoadedDBPatternAggregator, SaveDBPatternAggregator> {
 
         @Override
         String getConfigPathPrefix() {
@@ -132,10 +123,7 @@ public final class PatternAggregatorsArrayPersistor extends
     }
 
     static final class OperatorParametersPersistor
-        extends AbstractOperatorParametersPersistor<DBPatternAggregator, DBPatternAggregatorSaveElement, //
-                PatternAggregatorLoadCtx, DBPatternAggregatorElementSave> {
-
-        static final String CFG_FUNCTION_SETTINGS = "functionSettings";
+        extends AbstractOperatorParametersPersistor<LoadedDBPatternAggregator, SaveDBPatternAggregator> {
     }
 
     /* ===== Overridden methods ===== */
@@ -146,141 +134,74 @@ public final class PatternAggregatorsArrayPersistor extends
     }
 
     @Override
-    public int getArrayLength(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
-        m_aggregators = loadAggregators(nodeSettings).toArray(DBPatternAggregator[]::new);
-        return m_aggregators.length;
-    }
-
-    @Override
-    protected DBPatternAggregator createElement(final NodeSettingsRO elementSettings, final String functionId,
-        final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
+    protected LoadedDBPatternAggregator createLoadedElement(final int index, final NodeSettingsRO elementSettings,
+        final String functionId, final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
         // we do not have the DB session available here, so we cannot validate the function's existence
         final var pattern = elementSettings.getString(CFG_PATTERN);
         final var isRegex = elementSettings.getBoolean(CFG_IS_REGEX);
-        return new DBPatternAggregator(functionId, pattern, isRegex, optionalSettings);
+        return new LoadedDBPatternAggregator(index, functionId, pattern, isRegex, optionalSettings);
     }
 
     @Override
-    public PatternAggregatorLoadCtx createElementLoadContext(final int index) {
-        CheckUtils.checkState(m_aggregators != null, "Expected that array length was queried before.");
-        return new PatternAggregatorLoadCtx(m_aggregators, index);
+    public SaveDBPatternAggregator createElementSaveDTO(final int index) {
+        return new SaveDBPatternAggregator();
     }
 
     @Override
-    public DBPatternAggregatorElementSave createElementSaveDTO(final int index) {
-        return new DBPatternAggregatorElementSave(index);
+    void saveElementSpecificSettings(final NodeSettingsWO settings, final SaveDBPatternAggregator elem) {
+        settings.addString(CFG_PATTERN, elem.getPattern());
+        settings.addBoolean(CFG_IS_REGEX, elem.isRegex());
     }
 
-    @Override
-    void saveElementSettings(final NodeSettingsWO settings, final DBPatternAggregatorSaveElement elem) {
-        settings.addString(CFG_PATTERN, elem.m_pattern);
-        settings.addBoolean(CFG_IS_REGEX, elem.m_isRegex);
-    }
-
-    /* ===== Contexts for element loading and saving ===== */
+    /* ===== Elements for saving and loading to/from array widgets ===== */
 
     /**
-     * Load context for a data type aggregator element
+     * Save context for a pattern aggregator element.
      */
-    static class PatternAggregatorLoadCtx
-        implements AggregationFunctionArrayPersistor.IndexedElement<DBPatternAggregator> {
-
-        private final DBPatternAggregator[] m_aggregators;
-
-        private final int m_index;
-
-        PatternAggregatorLoadCtx(final DBPatternAggregator[] aggregators, final int index) {
-            m_aggregators = CheckUtils.checkNotNull(aggregators);
-            CheckUtils.check(index < m_aggregators.length, IllegalArgumentException::new,
-                () -> "Index %d of array element out of bounds: %d".formatted(index, m_aggregators.length));
-            m_index = index;
-        }
-
-        @Override
-        public int getIndex() {
-            return m_index;
-        }
-
-        @Override
-        public DBPatternAggregator getElement() {
-            return m_aggregators[m_index];
-        }
-
-    }
-
-    /**
-     * Save context for a data type aggregator element.
-     */
-    static final class DBPatternAggregatorSaveElement
-        implements AggregationFunctionArrayPersistor.AggregationSaveElement {
-
-        private String m_functionId;
+    static final class SaveDBPatternAggregator extends AggregationFunctionArrayPersistor.AggregationSaveElement {
 
         private String m_pattern;
 
         private boolean m_isRegex;
 
-        private AggregationOperatorParameters m_optionalParameters;
-
-        @Override
-        public String getFunctionId() {
-            return m_functionId;
+        String getPattern() {
+            CheckUtils.checkState(m_pattern != null, "Pattern was expected to be set before.");
+            return m_pattern;
         }
 
-        @Override
-        public void setFunctionId(final String functionId) {
-            m_functionId = functionId;
+        void setPattern(final String pattern) {
+            m_pattern = CheckUtils.checkNotNull(pattern);
         }
 
-        @Override
-        public AggregationOperatorParameters getOptionalParameters() {
-            return m_optionalParameters;
+        boolean isRegex() {
+            return m_isRegex;
         }
 
-        @Override
-        public void setOptionalParameters(final AggregationOperatorParameters param) {
-            m_optionalParameters = param;
+        void setIsRegex(final boolean isRegex) {
+            m_isRegex = isRegex;
         }
     }
 
-    /* ===== Context elements for load and save ===== */
+    static final class LoadedDBPatternAggregator extends AggregationFunctionArrayPersistor.AggregationLoadElement {
 
-    record DBPatternAggregator(String functionId, String pattern, boolean isRegex, NodeSettingsRO optFunctionSettings)
-        implements AggregationFunctionArrayPersistor.AggregationLoadElement {
+        private final String m_pattern;
 
-        @Override
-        public String getFunctionId() {
-            return functionId;
+        private final boolean m_isRegex;
+
+        LoadedDBPatternAggregator(final int index, final String functionId, final String pattern,
+            final boolean isRegex, final NodeSettingsRO optFunctionSettings) {
+            super(index, functionId, optFunctionSettings);
+            m_pattern = CheckUtils.checkNotNull(pattern, "Pattern is expected to be non-null.");
+            m_isRegex = isRegex;
         }
 
-        @Override
-        public NodeSettingsRO getOptionalSettings() {
-            return optFunctionSettings;
-        }
-    }
-
-    static final class DBPatternAggregatorElementSave
-        implements AggregationFunctionArrayPersistor.IndexedElement<DBPatternAggregatorSaveElement> {
-
-        private final int m_index;
-
-        private final DBPatternAggregatorSaveElement m_element;
-
-        DBPatternAggregatorElementSave(final int index) {
-            m_index = index;
-            m_element = new DBPatternAggregatorSaveElement();
+        String pattern() {
+            return m_pattern;
         }
 
-        @Override
-        public int getIndex() {
-            return m_index;
+        boolean isRegex() {
+            return m_isRegex;
         }
-
-        @Override
-        public DBPatternAggregatorSaveElement getElement() {
-            return m_element;
-        }
-
     }
 
 }

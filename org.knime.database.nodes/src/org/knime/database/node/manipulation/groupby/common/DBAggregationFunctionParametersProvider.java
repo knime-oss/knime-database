@@ -50,9 +50,9 @@ package org.knime.database.node.manipulation.groupby.common;
 
 import java.util.Collection;
 
-import org.knime.base.data.aggregation.AggregationFunctionParametersProvider;
-import org.knime.base.data.aggregation.AggregationFunctionsUtility;
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
+import org.knime.base.data.aggregation.parameters.AggregationFunctionParametersProvider;
+import org.knime.base.data.aggregation.parameters.AggregationFunctionsUtility;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.node.parameters.NodeParametersInput;

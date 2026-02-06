@@ -44,82 +44,36 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   14 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   23 Dec 2025 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.function.aggregation.impl.functions.parameter;
-
-import java.util.Objects;
+package org.knime.database.function.aggregation.parameters;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Reference;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
-import org.knime.node.parameters.Widget;
-import org.knime.node.parameters.persistence.Persist;
 
 /**
- * Parameters class for aggregation functions that have a number parameter.
+ * Parameters class for aggregation functions that have a single boolean parameter determining whether
+ * "distinct" is enabled or not.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.10
  */
 @SuppressWarnings("restriction") // webui
-public final class NumberParameterDBFunctionParameters implements AggregationOperatorParameters {
+@Modification(IsDistinctDBFunctionParameters.DistinctModification.class)
+public final class IsDistinctDBFunctionParameters implements AggregationOperatorParameters {
 
-    @Persist(configKey = NumberParameterSettings.NUMBER_PARAM)
-    @WidgetReference(NumberParameterRef.class)
-    double m_numberParameter;
-
-    /**
-     * Default constructor for frameworks.
-     */
-    public NumberParameterDBFunctionParameters() {
-        // framework (de-)serialization
-    }
-
-    /**
-     * Constructor with default value.
-     *
-     * @param defaultValue the default number value
-     */
-    public NumberParameterDBFunctionParameters(final double defaultValue) {
-        m_numberParameter = defaultValue;
-    }
-
-    /**
-     * Reference to be used for modifying the number parameter widget.
-     */
-    public interface NumberParameterRef extends Reference {
-    }
-
-    /**
-     * Use this modifier to set the title and description of the number parameter widget.
-     */
-    public static class NumberParameterModifier implements Modifier {
-
-        String m_title;
-
-        String m_description;
-
-        /**
-         * Constructor.
-         *
-         * @param title non-{@code null} widget title
-         * @param description non-{@code null} widget description
-         */
-        public NumberParameterModifier(final String title, final String description) {
-            m_title = Objects.requireNonNull(title);
-            m_description = Objects.requireNonNull(description);
-        }
-
+    static final class DistinctModification implements Modifier {
         @Override
         public void modify(final WidgetGroupModifier group) {
-            group.find(NumberParameterRef.class) //
-                .addAnnotation(Widget.class) //
-                .withProperty("title", m_title) //
-                .withProperty("description", m_description) //
-                .modify();
+            new BooleanDBFunctionParameters.BooleanModifier("Distinct",
+                "Whether to aggregate only distinct values or not.").modify(group);
         }
     }
+
+    @PersistEmbedded
+    BooleanDBFunctionParameters m_isDistinct = new BooleanDBFunctionParameters();
+
 }

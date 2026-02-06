@@ -44,60 +44,41 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 Dec 2025 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   6 Feb 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
+package org.knime.database.function.aggregation.parameters;
 
-package org.knime.database.node.manipulation.groupby.common;
+import java.util.List;
 
-import org.knime.node.parameters.Advanced;
-import org.knime.node.parameters.layout.After;
-import org.knime.node.parameters.layout.Section;
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DoubleValue;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters.DefaultColumnNameProvider;
+import org.knime.node.parameters.NodeParametersInput;
 
 /**
- * Sections for GroupBy node dialog (+ related nodes, e.g. Pivot).
+ * Provides numeric (DoubleValue-compatible) columns from the first input port.
  *
- * @author Paul Baernreuther
+ * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.10
  */
-public interface Sections {
+@SuppressWarnings("restriction") // webui
+public final class NumericColumnsProvider extends InputColumnsProvider {
 
-    @SuppressWarnings("javadoc")
-    @Section(title = "Aggregation")
-    interface Aggregation {
+    @Override
+    public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
+        return InputColumnsProvider.compatibleWith(DoubleValue.class, 0).columnChoices(context);
     }
 
-    @SuppressWarnings("javadoc")
-    @Section(title = "Manual Aggregation")
-    @After(Sections.Aggregation.class)
-    interface ManualAggregation {
-    }
+    /**
+     * Default value provider for numeric columns that selects the last available numeric column.
+     */
+    public static final class NumericColumnsDefault extends DefaultColumnNameProvider {
 
-    @SuppressWarnings("javadoc")
-    @Section(title = "Pattern Based Aggregation")
-    @After(Sections.ManualAggregation.class)
-    interface PatternAggregation {
-
-    }
-
-    @SuppressWarnings("javadoc")
-    @Section(title = "Type Based Aggregation")
-    @After(Sections.PatternAggregation.class)
-    interface TypeAggregation {
-    }
-
-    @SuppressWarnings("javadoc")
-    @Section(title = "Output")
-    @After(Sections.TypeAggregation.class)
-    interface Output {
-    }
-
-    @SuppressWarnings("javadoc")
-    @Section(title = "Performance", description = """
-            The performance settings allow to optimize memory consumption and configure settings that may
-            negatively affect performance and are therefore disabled by default.
-            """)
-    @After(Sections.Output.class)
-    @Advanced
-    interface Performance {
+        /**
+         * Constructor.
+         */
+        public NumericColumnsDefault() {
+            super(NumericColumnsProvider.class);
+        }
     }
 }

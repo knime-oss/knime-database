@@ -71,6 +71,20 @@ import org.xml.sax.SAXException;
 @SuppressWarnings("restriction") // pending API
 public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> implements NodeDialogFactory {
 
+    private static final String SYSPROP_KEY = "org.knime.database.node.manipulation.groupby.dialog";
+
+    /**
+     * Feature flag for webUI configuration dialogs in local AP.
+     */
+    private static final boolean SYSPROP_WEBUI_DIALOG_AP = "js".equals(System.getProperty(SYSPROP_KEY));
+
+    /**
+     * If we are headless and a dialog is required (i.e. remote workflow editing), we enforce webUI dialogs.
+     */
+    private static final boolean SYSPROP_HEADLESS = Boolean.getBoolean("java.awt.headless");
+
+    private static final boolean HAS_WEBUI_DIALOG = SYSPROP_HEADLESS || SYSPROP_WEBUI_DIALOG_AP;
+
     @Override
     public DBGroupByNodeModel createNodeModel() {
         return new DBGroupByNodeModel();
@@ -91,13 +105,25 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @deprecated
+     */
     @Override
+    @Deprecated(since = "5.11", forRemoval = true)
     public NodeDialogPane createNodeDialogPane() {
-        return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
+        if (HAS_WEBUI_DIALOG) {
+            return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
+        }
+        return new DBGroupByNodeDialog();
     }
 
     @Override
     protected NodeDescription createNodeDescription() throws SAXException, IOException, XmlException {
+        if (!HAS_WEBUI_DIALOG) {
+            return super.createNodeDescription();
+        }
         return DefaultNodeDescriptionUtil.createNodeDescription(
             "DB GroupBy", "db_group.png",
             List.of(PortDescription.fixedPort("DB Data", "DB Data to apply group by.")),
@@ -106,42 +132,34 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
             + "groups.",
             """
             <p>
-            This node allows rows to be grouped by the selected columns from the input DB Data object.
-            Within the dialog, an <i>SQL GROUP BY</i> clause is interactively created by selecting the columns to group
+            The DB GroupBy node allows rows to be grouped by the selected columns from the input DB Data connection.
+            An <i>SQL GROUP BY</i> clause is interactively created by selecting the columns to group
             by and the columns to aggregate.
            </p>
            <p>
            The columns to aggregate can be either defined by selecting the columns directly,
            by name based on a search pattern or based on the data type. Input columns are handled in
-           this order and only considered once e.g. columns that are added directly on the
-           "Manual Aggregation" tab are ignored even if their name matches a search pattern on the
-           "Pattern Based Aggregation" tab or their type matches a defined type on the
-           "Type Based Aggregation" tab. The same holds for columns that are added based on a search pattern.
-           They are ignored even if they match a criterion that has been defined in the "Type Based Aggregation" tab.
+           this order and only considered once e.g. columns that are added directly in the
+           "Manual Aggregation" section are ignored even if their name matches a search pattern in the
+           "Pattern Based Aggregation" section or their type matches a defined type in the
+           "Type Based Aggregation" section. The same holds for columns that are added based on a search pattern.
+           They are ignored even if they match a criterion that has been defined in the "Type Based Aggregation"
+           section.
            </p>
            <p>
-            The "Manual Aggregation" tab allows you to change the aggregation method of more than one
-            column. In order to do so select the columns to change, open the context menu with a right mouse click
-            and select the aggregation method to use.
-           </p>
-           <p>
-            In the "Pattern Based Aggregation" tab you can assign aggregation methods to columns based on a
+            In the "Pattern Based Aggregation" section you can assign aggregation methods to columns based on a
             search pattern. The pattern can be either a string with wildcards or a
             <a href="http://www.java.sun.com/javase/6/docs/api/java/util/regex/Pattern.html#sum">regular expression</a>.
             Columns where the name matches the pattern but where the data type is not compatible with the
             selected aggregation method are ignored. Only columns that have not been selected as group column or
-            that have not been selected as aggregation column on the "Manual Aggregation" tab are considered.
+            that have not been selected as aggregation column in the "Manual Aggregation" section are considered.
            </p>
            <p>
-            The "Type Based Aggregation" tab allows to select an aggregation method for all columns of a certain
+            The "Type Based Aggregation" section allows to select an aggregation method for all columns of a certain
             data type e.g. to compute the mean for all decimal columns (DoubleCell). Only columns that have not
-            been handled by the other tabs e.g. group, column based and pattern based are considered.
+            been handled by the other sections e.g. group, column based and pattern based are considered.
             The data type list to choose from contains basic types e.g String, Double, etc. and all data types
             the current input table contains.
-           </p>
-            <p>
-            A detailed description of the available aggregation methods can be
-            found on the 'Description' tab in the node dialog.
            </p>
             """,
             /*external resources*/List.of(),
@@ -151,6 +169,16 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
             List.of("database", "db"),
             /*since version -> existing node*/null
             );
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 5.11
+     */
+    @Override
+    public boolean hasNodeDialog() {
+        return HAS_WEBUI_DIALOG;
     }
 
     @Override

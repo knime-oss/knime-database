@@ -46,7 +46,7 @@
  * History
  *   Mar 31, 2025 (Marc Bux, KNIME GmbH, Berlin, Germany): created
  */
-package org.knime.database.util;
+package org.knime.database.function.aggregation.parameters;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -54,6 +54,7 @@ import java.util.stream.Stream;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataValue;
+import org.knime.database.util.DataTableSpecExtractorService;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
 import org.knime.node.parameters.widget.choices.util.InputTableIndexHolder;

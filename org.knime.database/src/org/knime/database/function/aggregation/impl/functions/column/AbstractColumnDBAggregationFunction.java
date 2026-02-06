@@ -56,6 +56,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
 
 /**
  * Abstract class that allows the user to select a column from the input table.

@@ -44,43 +44,57 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 Dec 2025 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   16 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-
 package org.knime.database.node.manipulation.groupby.common;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-
-import org.knime.core.data.DataColumnSpec;
-import org.knime.database.util.InputColumnsProvider;
+import org.knime.base.node.preproc.groupby.Sections;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.PersistArray;
+import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
-import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
-import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
+import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
+import org.knime.node.parameters.updates.StateProvider;
 
 /**
- * Choices provider for all DB columns except the group by columns, identified via {@link GroupByColumnsRef}.
+ * Parameters for applying aggregation functions to columns based on a column name pattern.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
  */
-@SuppressWarnings("restriction") // webui
-public final class NonGroupColumnsProvider implements ColumnChoicesProvider {
+@LoadDefaultsForAbsentFields
+public final class PatternAggregationParameters implements NodeParameters {
 
-    private Supplier<LegacyStringFilter> m_groupByColumnsSupplier;
+    @Layout(Sections.PatternAggregation.class)
+    @Widget(title = "Pattern Based Aggregation", description = """
+            <p>The search pattern can either be a string with wildcards or a
+            <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/regex/Pattern.html#sum">
+            regular expression</a>.</p>
 
-    @Override
-    public void init(final StateProviderInitializer initializer) {
-        ColumnChoicesProvider.super.init(initializer);
-        m_groupByColumnsSupplier = initializer.computeFromValueSupplier(GroupByColumnsRef.class);
-    }
+            Supported wildcards are <code>*</code> (matches any number of characters) and <code>?</code>
+            (matches one character) e.g. <code>KNI*</code>
+            would match all strings that start with "KNI" such as "KNIME" whereas <code>KNI?</code> would match only
+            strings that start with "KNI" followed by a fourth character.
+            """)
+    @ArrayWidget(addButtonText = "Add pattern",
+        elementDefaultValueProvider = DefaultPatternAggregatorElementProvider.class)
+    @PersistArray(PatternAggregatorsArrayPersistor.class)
+    PatternAggregatorElement[] m_patternAggregators = new PatternAggregatorElement[0];
 
-    @Override
-    public List<DataColumnSpec> columnChoices(final NodeParametersInput context) {
-        final var inclSet =
-            Arrays.stream(m_groupByColumnsSupplier.get().m_twinList.m_inclList).collect(Collectors.toSet());
-        return InputColumnsProvider.allAt(0).except(col -> inclSet.contains(col.getName())).columnChoices(context);
+    static final class DefaultPatternAggregatorElementProvider implements StateProvider<PatternAggregatorElement> {
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            initializer.computeAfterOpenDialog();
+        }
+
+        @Override
+        public PatternAggregatorElement computeState(final NodeParametersInput parametersInput)
+            throws StateComputationFailureException {
+            return new PatternAggregatorElement(parametersInput);
+        }
+
     }
 }

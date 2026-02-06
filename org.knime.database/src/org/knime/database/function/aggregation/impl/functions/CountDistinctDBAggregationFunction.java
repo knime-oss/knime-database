@@ -52,6 +52,7 @@ import org.knime.core.data.DataValue;
 import org.knime.core.data.def.LongCell;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
+import org.knime.database.function.aggregation.parameters.IsDistinctDBFunctionParameters;
 
 /**
  *

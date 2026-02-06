@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.data.DataType;
-import org.knime.core.data.DataValue;
+import org.knime.core.data.DoubleValue;
 import org.knime.core.data.StringValue;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
@@ -62,9 +62,10 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectOptionalParameterAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
-import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
-import org.knime.database.function.aggregation.impl.functions.parameter.StringParameterDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.NumericColumnsProvider.NumericColumnsDefault;
+import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.StringParameterDBFunctionParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;
@@ -116,7 +117,7 @@ public final class StatsTTestIndepUDBAggregationFunction
      */
     private StatsTTestIndepUDBAggregationFunction() {
         super("Return value: ", DEFAULT, RETURN_VALUES, "High/Upper tail in first column: ", "", "Second column: ",
-            null, DataValue.class);
+            null, DoubleValue.class);
     }
 
     @SuppressWarnings("restriction") // webui
@@ -125,7 +126,8 @@ public final class StatsTTestIndepUDBAggregationFunction
         @Override
         public void modify(final WidgetGroupModifier group) {
             new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
-                "Specify the second column for the independent t-test (unequal variances)").modify(group);
+                "Specify the second column for the independent t-test (unequal variances)",
+                new NumericColumnsDefault()).modify(group);
             new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
                 "Specify the return value for the test.", //
                 ReturnValuesChoicesProvider.class).modify(group);

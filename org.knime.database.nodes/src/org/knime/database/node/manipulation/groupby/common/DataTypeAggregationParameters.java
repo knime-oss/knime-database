@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.manipulation.groupby.common;
 
+import org.knime.base.node.preproc.groupby.Sections;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -71,7 +72,6 @@ import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 /**
  * Parameters for data type based aggregations in GroupBy node.
  */
-@SuppressWarnings("restriction")
 @LoadDefaultsForAbsentFields
 public final class DataTypeAggregationParameters implements NodeParameters {
 
@@ -105,8 +105,6 @@ public final class DataTypeAggregationParameters implements NodeParameters {
 
     /**
      * Legacy persistor for TypeMatch in GroupBy node.
-     *
-     * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
      */
     static final class LegacyTypeMatchPersistor implements NodeParametersPersistor<TypeMatch> {
         private static final String CFG_TYPE_MATCH = "typeMatch";
@@ -120,8 +118,9 @@ public final class DataTypeAggregationParameters implements NodeParameters {
                         return strategy;
                     }
                 }
-                throw new InvalidSettingsException("The selection type matching strategy could not be loaded.");
-
+                throw new InvalidSettingsException(String.format(
+                    "The stored value \"%s\" is not associated with any known type matching strategy.",
+                    persistByte));
             } else {
                 return TypeMatch.SUB_TYPE;
             }

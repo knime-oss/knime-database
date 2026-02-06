@@ -44,9 +44,9 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   15 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
+ *   13 Jan 2026 (Manuel Hotz, KNIME GmbH, Konstanz, Germany): created
  */
-package org.knime.database.function.aggregation.impl.functions.booleanoption;
+package org.knime.database.function.aggregation.parameters;
 
 import java.util.Objects;
 
@@ -55,60 +55,86 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifi
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Reference;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
-import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
+import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 
 /**
- * Parameters class for aggregation functions that have a boolean parameter. If you need more parameters,
- * derive from this class and override your {@link DBAggregationFunction#getParametersClass()} to return your
- * overriding class.
- *
- * The boolean parameter can be modified via the {@link BooleanModifier} to set title and description.
+ * Parameters class to select a parameter (although most of the classes associated with this concept contain the
+ * word "Function" instead of "Parameter").
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.10
  */
 @SuppressWarnings("restriction") // webui
-public final class BooleanDBFunctionParameters implements AggregationOperatorParameters {
+public final class ParameterSelectionDBFunctionParameters implements AggregationOperatorParameters {
 
-    @Persist(configKey = BooleanFuntionSettings.CFG_OPTION)
-    @WidgetReference(BooleanRef.class)
-    boolean m_value;
+    @Persist(configKey = "parameterSelection")
+    @WidgetReference(ParameterRef.class)
+    String m_parameter;
 
     /**
-     * Reference to be used for modifying the boolean widget, e.g. to set title and description.
+     * Default constructor for frameworks.
      */
-    public interface BooleanRef extends Reference {
+    public ParameterSelectionDBFunctionParameters() {
+        // framework (de-)serialization
     }
 
     /**
-     * Modifier to set title and description of the boolean widget.
+     * Constructor with default value.
+     *
+     * @param defaultParameter the default parameter value
      */
-    public static class BooleanModifier implements Modifier {
+    public ParameterSelectionDBFunctionParameters(final String defaultParameter) {
+        m_parameter = defaultParameter;
+    }
 
-        private final String m_title;
+    /**
+     * Reference to be used for modifying the parameter selection widget via {@link ParameterModifier}.
+     */
+    public interface ParameterRef extends Reference {
+    }
 
-        private final String m_description;
+    /**
+     * Use this modifier to set the title, description and choices of the parameter selection widget referenced
+     * by {@link ParameterRef}.
+     */
+    public static class ParameterModifier implements Modifier {
+
+        String m_title;
+
+        String m_description;
+
+        Class<? extends StringChoicesProvider> m_choices;
 
         /**
          * Constructor.
          *
          * @param title non-{@code null} widget title
          * @param description non-{@code null} widget description
+         * @param choices choices for widget
          */
-        public BooleanModifier(final String title, final String description) {
+        public ParameterModifier(final String title, final String description,
+            final Class<? extends StringChoicesProvider> choices) {
             m_title = Objects.requireNonNull(title);
             m_description = Objects.requireNonNull(description);
+            m_choices = choices;
         }
 
         @Override
         public void modify(final WidgetGroupModifier group) {
-            group.find(BooleanRef.class) //
+            group.find(ParameterRef.class) //
                 .addAnnotation(Widget.class) //
                 .withProperty("title", m_title) //
                 .withProperty("description", m_description) //
                 .modify();
+            if (m_choices != null) {
+                group.find(ParameterRef.class) //
+                    .addAnnotation(ChoicesProvider.class) //
+                    .withProperty("value", m_choices) //
+                    .modify();
+            }
         }
     }
 }

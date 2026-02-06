@@ -62,8 +62,9 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.column.ColumnDBFunctionParameters;
-import org.knime.database.function.aggregation.impl.functions.parameter.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
+import org.knime.database.function.aggregation.parameters.NumericColumnsProvider.NumericColumnsDefault;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;
@@ -126,7 +127,8 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
         @Override
         public void modify(final WidgetGroupModifier group) {
             new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
-                "Specify the second column for the one-way ANOVA test").modify(group);
+                "Specify the second column for the one-way ANOVA test",
+                new NumericColumnsDefault()).modify(group);
             new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
                 "Specify the return value for the test.", //
                 ReturnValuesChoicesProvider.class).modify(group);

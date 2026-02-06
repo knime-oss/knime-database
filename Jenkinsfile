@@ -17,7 +17,7 @@ String ecrPrefix = '910065342149.dkr.ecr.eu-west-1.amazonaws.com/'
 
 buildConfigurations = [
   Tycho: {
-    knimetools.defaultTychoBuild('org.knime.update.database')
+    knimetools.defaultTychoBuild('org.knime.update.database', imageName = 'maven && java21 && medium')
   },
   InMemory: {
       inMemoryDbTest()

@@ -61,6 +61,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
@@ -68,8 +69,9 @@ import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -83,29 +85,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariableProvider {
 
-    /**
-     * A node settings key for the output SQL query.
-     */
-    public static final String CFG_SQL_STATEMENT = "sql_statement";
-
-    /**
-     * Default SQL editor's text.
-     */
-    public static final String DEFAULT_SQL_STATEMENT = "";
-
-    private String m_query = DEFAULT_SQL_STATEMENT;
-
-    private final SettingsModelDatabaseDataTypeMapping m_externalToKnime = createExternalToKnimeMappingModel();
-
-    /**
-     * Returns the external to KNIME {@link SettingsModelDatabaseDataTypeMapping}.
-     *
-     * @return the {@link SettingsModelDatabaseDataTypeMapping}
-     */
-    static SettingsModelDatabaseDataTypeMapping createExternalToKnimeMappingModel() {
-        return new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-    }
+    private DBQueryReaderScriptingNodeParameters m_parameters = new DBQueryReaderScriptingNodeParameters();
 
     /**
      * Constructs a {@link DBQueryReaderNodeModel}.
@@ -118,16 +98,20 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        if (StringUtils.isBlank(m_query)) {
+        if (StringUtils.isBlank(m_parameters.m_sql_statement)) {
             throw new InvalidSettingsException("Please enter a SQL statement");
         }
 
         final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
         final DBTypeMappingService<?, ?> mappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
         final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
-                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-                .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                m_parameters.m_inputTypeMapping.m_byNameSettings, //
+                m_parameters.m_inputTypeMapping.m_byTypeSettings //
+            ));
         if (!externalToKnime.isValid()) {
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
         }
@@ -153,14 +137,18 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         };
 
         exec.setMessage("Execute query...");
-        final String query = FlowVariableResolver.parse(m_query, this);
+        final String query = FlowVariableResolver.parse(m_parameters.m_sql_statement, this);
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
         final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                m_parameters.m_inputTypeMapping.m_byNameSettings, //
+                m_parameters.m_inputTypeMapping.m_byTypeSettings //
+            ));
 
         final BufferedDataTable table =
             session.getAgent(DBReader.class).read(exec, FileStoreFactoryCreator.createFileStoreFactoryCreator(exec),
@@ -171,18 +159,18 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        settings.addString(CFG_SQL_STATEMENT, m_query);
-        m_externalToKnime.saveSettingsTo(settings);
+        NodeParametersUtil.saveSettings(DBQueryReaderScriptingNodeParameters.class, m_parameters, settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_externalToKnime.validateSettings(settings);
+        var parameters = NodeParametersUtil.loadSettings(settings, DBQueryReaderScriptingNodeParameters.class);
+        DBInputTypeMappingParameters.validateByNameSettings(parameters.m_inputTypeMapping.m_byNameSettings);
+        DBInputTypeMappingParameters.validateByTypeSettings(parameters.m_inputTypeMapping.m_byTypeSettings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_query = settings.getString(CFG_SQL_STATEMENT);
-        m_externalToKnime.loadSettingsFrom(settings);
+        m_parameters = NodeParametersUtil.loadSettings(settings, DBQueryReaderScriptingNodeParameters.class);
     }
 }

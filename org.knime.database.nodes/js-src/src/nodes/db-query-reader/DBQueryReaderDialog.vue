@@ -11,12 +11,15 @@ export default {};
 </script>
 
 <script setup lang="ts">
+import { ref } from "vue";
+
 import {
   InputOutputPane,
   ScriptingEditor,
   joinSettings,
   useStaticCompletionProvider,
 } from "@knime/scripting-editor";
+import { NodeParametersPanel } from "@knime/scripting-editor/parameters";
 
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
 import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrowser.vue";
@@ -25,8 +28,15 @@ import { getDBInitialData } from "@/shared/db-initial-data";
 const initialData = getDBInitialData();
 const inputOutputItems = [initialData.flowVariables];
 
+const nodeParametersPanel = ref<InstanceType<
+  typeof NodeParametersPanel
+> | null>(null);
+
 const toSettings = (commonSettings: { script: string }) =>
-  joinSettings(commonSettings, undefined);
+  joinSettings(
+    commonSettings,
+    nodeParametersPanel.value?.getDataAndFlowVariableSettings(),
+  );
 
 useStaticCompletionProvider("sql", initialData.staticCompletionItems);
 </script>
@@ -38,7 +48,7 @@ useStaticCompletionProvider("sql", initialData.staticCompletionItems);
       file-name="main.sql"
       :initial-pane-sizes="{
         left: 260,
-        right: 0,
+        right: 360,
         bottom: 300,
       }"
       :to-settings="toSettings"
@@ -58,6 +68,9 @@ useStaticCompletionProvider("sql", initialData.staticCompletionItems);
             <InputOutputPane :input-output-items="inputOutputItems" />
           </template>
         </LeftPaneWithTabs>
+      </template>
+      <template #right-pane>
+        <NodeParametersPanel ref="nodeParametersPanel" />
       </template>
     </ScriptingEditor>
   </main>

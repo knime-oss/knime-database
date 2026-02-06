@@ -48,7 +48,12 @@
  */
 package org.knime.database.node.io.reader.query;
 
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBInputTypeMappingMigration;
 import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.migration.Migration;
 
 /**
  * Configuration parameters for the DB SQL Query Reader node.
@@ -56,6 +61,15 @@ import org.knime.node.parameters.NodeParameters;
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
 class DBQueryReaderScriptingNodeParameters implements NodeParameters {
+
+    @Section(title = "Type Mapping")
+    interface TypeMapping {
+    }
+
     // Needs to be named like this to persist it as "sql_statement"
-    String m_sql_statement = "this could be a SQL script";
+    String m_sql_statement = "";
+
+    @Layout(TypeMapping.class)
+    @Migration(DBInputTypeMappingMigration.class)
+    DBInputTypeMappingParameters m_inputTypeMapping = new DBInputTypeMappingParameters();
 }

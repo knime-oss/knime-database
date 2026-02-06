@@ -100,7 +100,7 @@ public class DBQueryReaderNodeModelTest extends DBNodeModelTest<DBQueryReaderNod
             "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
-        settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
+        settings.addString("sql_statement", "SELECT * FROM PUBLIC.USER_TABLE");
         final PortObjectSpec[] portObjectSpec =
             closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 

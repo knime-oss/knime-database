@@ -98,9 +98,16 @@ public final class RemoteFiles {
      *            cancellation, and accessing context information.
      * @throws Exception if an error occurs.
      */
+    // This hard-cast to the naked class (without generics) solves this Java problem, which is apparently only an
+    // issue in JavaC starting from JavaSE-17. It is not an issue in ECJ. A "hacky" fix to avoid changing the signature.
+    // """
+    // The method write(RemoteFile<capture#1-of ?>, ExecutionContext) in the type RemoteFile<capture#1-of ?>
+    // is not applicable for the arguments (RemoteFile<Connection>, ExecutionContext).
+    // """
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public static void copyLocalFile(final Path localFile, final RemoteFile<?> remoteFile,
         final ExecutionContext executionContext) throws Exception {
-        remoteFile.write(createRemoteFile(localFile.toUri(), null, null), executionContext);
+        remoteFile.write((RemoteFile)createRemoteFile(localFile.toUri(), null, null), executionContext);
     }
 
     private RemoteFiles() {

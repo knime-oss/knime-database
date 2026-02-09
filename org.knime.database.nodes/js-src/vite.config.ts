@@ -11,6 +11,10 @@ import { svgoConfig } from "@knime/styles/config/svgo.config";
 
 import { DB_NODES_CONFIG } from "./src/nodes-config";
 
+const warningPrefixesToSuppress = ["[Vue warn]", "<Suspense>"];
+const suppressWarnings =
+  process.env.CI === "true" || process.env.SUPPRESS_WARNINGS === "true";
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
@@ -74,6 +78,15 @@ export default defineConfig({
         "**/.{eslint,prettier,stylelint}rc.{js,cjs,yml}",
       ],
       reporter: ["html", "text", "lcov"],
+    },
+    // Suppress noisy warnings in CI/pipeline environments
+    //   Automatically enabled when CI=true (set by most CI systems)
+    //   Can also be manually enabled with: SUPPRESS_WARNINGS=true pnpm run test:integration
+    onConsoleLog: (l) => {
+      return !(
+        suppressWarnings &&
+        warningPrefixesToSuppress.some((p) => l.startsWith(p))
+      );
     },
   },
 });

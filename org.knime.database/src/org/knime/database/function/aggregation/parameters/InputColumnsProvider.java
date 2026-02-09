@@ -67,7 +67,7 @@ import org.knime.node.parameters.widget.choices.util.InputTableIndexHolder;
  * any input port that can provide a data table spec -- if one is available.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 public class InputColumnsProvider implements ColumnChoicesProvider, InputTableIndexHolder {
 
@@ -92,7 +92,7 @@ public class InputColumnsProvider implements ColumnChoicesProvider, InputTableIn
      * @param exclusionPredicate predicate to exclude columns
      * @return valid options
      *
-     * @since 5.10
+     * @since 5.11
      */
     public ColumnChoicesProvider except(final Predicate<? super DataColumnSpec> exclusionPredicate) {
         final var outer = this;

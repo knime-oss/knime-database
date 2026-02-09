@@ -59,9 +59,8 @@ import org.knime.node.parameters.NodeParametersInput;
  * Provides numeric (DoubleValue-compatible) columns from the first input port.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
-@SuppressWarnings("restriction") // webui
 public final class NumericColumnsProvider extends InputColumnsProvider {
 
     @Override

@@ -82,7 +82,7 @@ import org.knime.node.parameters.widget.choices.TypedStringChoice;
  * as default. If you don't want any choices, pass a "no choices" provider via the modifier.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 public final class ColumnDBFunctionParameters implements AggregationOperatorParameters {
 

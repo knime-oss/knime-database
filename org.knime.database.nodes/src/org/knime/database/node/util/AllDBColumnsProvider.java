@@ -88,7 +88,7 @@ public class AllDBColumnsProvider implements ColumnChoicesProvider, InputTableIn
      * @param exclusionPredicate predicate to exclude columns
      * @return valid options
      *
-     * @since 5.10
+     * @since 5.11
      */
     public static ColumnChoicesProvider except(final Predicate<? super DataColumnSpec> exclusionPredicate) {
         return new AllDBColumnsProvider() {

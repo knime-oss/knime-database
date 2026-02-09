@@ -59,7 +59,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Widget
  * "distinct" is enabled or not.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 @SuppressWarnings("restriction") // webui
 @Modification(IsDistinctDBFunctionParameters.DistinctModification.class)

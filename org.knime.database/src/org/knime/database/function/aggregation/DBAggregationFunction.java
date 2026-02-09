@@ -96,7 +96,7 @@ public interface DBAggregationFunction extends AggregationFunction {
      * @return the {@link AggregationOperatorParameters} class that holds the optional settings for this function, or
      *         {@code null}, to signal fallback or no parameters
      *
-     * @since 5.10
+     * @since 5.11
      */
     default Class<? extends AggregationOperatorParameters> getParametersClass() {
         NodeLogger.getLogger(getClass())

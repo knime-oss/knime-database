@@ -72,7 +72,7 @@ public interface DBAggregationFunctionRegistry {
      *
      * @return all registered parameter classes
      *
-     * @since 5.10
+     * @since 5.11
      */
     default Collection<Class<? extends AggregationOperatorParameters>> getAllRegisteredParameterClasses() {
         NodeLogger.getLogger(DBAggregationFunctionRegistry.class)

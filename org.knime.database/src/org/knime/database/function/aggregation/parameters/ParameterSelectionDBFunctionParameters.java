@@ -65,7 +65,7 @@ import org.knime.node.parameters.widget.choices.StringChoicesProvider;
  * word "Function" instead of "Parameter").
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 @SuppressWarnings("restriction") // webui
 public final class ParameterSelectionDBFunctionParameters implements AggregationOperatorParameters {

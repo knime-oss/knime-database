@@ -58,7 +58,7 @@ import org.knime.database.util.DataTableSpecExtractor;
  * Extractor to obtain a {@link DataTableSpec} from a {@link DBDataPortObjectSpec}.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 public final class DBDataPortObjectSpecExtractor implements DataTableSpecExtractor {
 

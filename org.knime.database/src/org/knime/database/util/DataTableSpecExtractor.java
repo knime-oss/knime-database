@@ -57,7 +57,7 @@ import org.knime.core.node.port.PortObjectSpec;
  * Extractor for KNIME Table specs from generic {@link PortObjectSpec}s.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 public interface DataTableSpecExtractor {
 

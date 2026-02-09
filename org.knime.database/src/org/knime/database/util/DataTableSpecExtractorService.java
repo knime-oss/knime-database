@@ -64,7 +64,7 @@ import org.knime.core.node.port.PortObjectSpec;
  * {@link DataTableSpecExtractor} implementations.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 public final class DataTableSpecExtractorService {
 

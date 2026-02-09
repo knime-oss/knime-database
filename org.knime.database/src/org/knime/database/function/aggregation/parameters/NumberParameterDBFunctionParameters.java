@@ -62,7 +62,7 @@ import org.knime.node.parameters.persistence.Persist;
  * Parameters class for aggregation functions that have a number parameter.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
+ * @since 5.11
  */
 @SuppressWarnings("restriction") // webui
 public final class NumberParameterDBFunctionParameters implements AggregationOperatorParameters {

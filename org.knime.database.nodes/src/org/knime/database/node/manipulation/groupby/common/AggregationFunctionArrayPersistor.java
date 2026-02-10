@@ -270,12 +270,13 @@ abstract class AggregationFunctionArrayPersistor<L extends AggregationLoadElemen
          * @param index index in the array
          * @param functionId aggregation function ID
          * @param optFunctionSettings optional function settings (may be {@code null})
+         * @throws InvalidSettingsException if any of the required settings is missing or invalid
          */
         protected AggregationLoadElement(final int index, final String functionId,
-            final NodeSettingsRO optFunctionSettings) {
+            final NodeSettingsRO optFunctionSettings) throws InvalidSettingsException {
             CheckUtils.checkArgument(index >= 0, "Index is expected to be non-negative.");
             m_index = index;
-            m_functionId = CheckUtils.checkNotNull(functionId, "Function ID is expected to be non-null.");
+            m_functionId = CheckUtils.checkSettingNotNull(functionId, "The aggregation function is missing.");
             m_optFunctionSettings = optFunctionSettings;
         }
 
@@ -332,7 +333,6 @@ abstract class AggregationFunctionArrayPersistor<L extends AggregationLoadElemen
          * @return function ID
          */
         public final String getFunctionId() {
-            CheckUtils.checkState(m_functionId != null, "Function ID was expected to be set before.");
             return m_functionId;
         }
 
@@ -342,7 +342,7 @@ abstract class AggregationFunctionArrayPersistor<L extends AggregationLoadElemen
          * @param functionId function ID
          */
         public final void setFunctionId(final String functionId) {
-            m_functionId = CheckUtils.checkNotNull(functionId);
+            m_functionId = functionId;
         }
 
         /**

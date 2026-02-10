@@ -94,9 +94,14 @@ public class InputColumnsProvider implements ColumnChoicesProvider, InputTableIn
      *
      * @since 5.11
      */
-    public ColumnChoicesProvider except(final Predicate<? super DataColumnSpec> exclusionPredicate) {
+    public InputColumnsProvider except(final Predicate<? super DataColumnSpec> exclusionPredicate) {
         final var outer = this;
-        return new ColumnChoicesProvider() {
+        return new InputColumnsProvider() {
+
+            @Override
+            public int getInputTableIndex() {
+                return outer.getInputTableIndex();
+            }
 
             @Override
             public void init(final StateProviderInitializer initializer) {
@@ -135,7 +140,7 @@ public class InputColumnsProvider implements ColumnChoicesProvider, InputTableIn
      * @param index the input table index
      * @return valid options
      */
-    public static ColumnChoicesProvider compatibleWith(final Class<? extends DataValue> valueClass, final int index) {
+    public static InputColumnsProvider compatibleWith(final Class<? extends DataValue> valueClass, final int index) {
         return new InputColumnsProvider() {
 
             @Override

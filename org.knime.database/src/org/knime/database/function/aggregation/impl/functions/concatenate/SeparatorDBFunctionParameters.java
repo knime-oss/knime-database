@@ -57,12 +57,28 @@ import org.knime.node.parameters.persistence.Persist;
  * separator is used for concatenation.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * @since 5.10
  */
-public final class SeparatorDBFunctionParameters implements AggregationOperatorParameters {
+public class SeparatorDBFunctionParameters implements AggregationOperatorParameters {
 
     @Widget(title = "Separator", description = "The value separator to use.")
     @Persist(configKey = ConcatDBAggregationFuntionSettings.CFG_SEPARATOR)
-    String m_separator;
+    String m_separator = "";
+
+    /**
+     * Constructor for framework with empty separator.
+     */
+    public SeparatorDBFunctionParameters() {
+        // framework (de-)serialization
+    }
+
+    /**
+     * Constructor with given default value.
+     *
+     * @param defaultSeparator the default separator value
+     */
+    public SeparatorDBFunctionParameters(final String defaultSeparator) {
+        m_separator = defaultSeparator;
+    }
 
 }
+

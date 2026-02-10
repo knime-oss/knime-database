@@ -88,7 +88,7 @@ import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParame
  * ...
  *
  * &#64;Modification(ParametersModification.class)
- * static final class MyParameters extends AggregationOperatorParameters {
+ * static final class MyParameters implements AggregationOperatorParameters {
  *    &#64;PersistEmbedded
  *    ColumnDBFunctionParameters m_columnParam = new ColumnDBFunctionParameters(DEFAULT);
  * }

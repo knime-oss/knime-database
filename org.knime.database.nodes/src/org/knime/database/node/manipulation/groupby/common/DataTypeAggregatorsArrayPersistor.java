@@ -61,7 +61,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.Eleme
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */
-final class DataTypeAggregatorsArrayPersistor extends
+public final class DataTypeAggregatorsArrayPersistor extends
     AggregationFunctionArrayPersistor<
         DataTypeAggregatorsArrayPersistor.LoadedDBDataTypeAggregator,
         DataTypeAggregatorsArrayPersistor.SaveDBDataTypeAggregator> {
@@ -115,7 +115,6 @@ final class DataTypeAggregatorsArrayPersistor extends
     @Override
     protected LoadedDBDataTypeAggregator createLoadedElement(final int index, final NodeSettingsRO elementSettings,
         final String functionId, final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
-        // we do not have the DB session available here, so we cannot validate the function's existence at this point
         final var dataType = elementSettings.getDataType(CFG_DATA_TYPE);
         return new LoadedDBDataTypeAggregator(index, functionId, dataType, optionalSettings);
     }
@@ -154,13 +153,29 @@ final class DataTypeAggregatorsArrayPersistor extends
         private final DataType m_dataType;
 
         LoadedDBDataTypeAggregator(final int index, final String functionId, final DataType dataType,
-            final NodeSettingsRO optFunctionSettings) {
+            final NodeSettingsRO optFunctionSettings) throws InvalidSettingsException {
             super(index, functionId, optFunctionSettings);
-            m_dataType = CheckUtils.checkNotNull(dataType, "Data type is expected to be non-null.");
+            m_dataType = CheckUtils.checkSettingNotNull(dataType, "The data type is missing.");
         }
 
         DataType dataType() {
             return m_dataType;
+        }
+    }
+
+    /* ===== Validation ===== */
+
+    /**
+     * Validates that data type aggregators have valid aggregation functions.
+     *
+     * @param settings node settings
+     * @throws InvalidSettingsException if an aggregation function is missing
+     */
+    public static void validateDataTypeAggregators(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
+        // conditional for backwards-compatibility (old dialog did not even open on missing spec)
+        if (settings.getBoolean(ManualAggregatorsArrayPersistor.CFG_VALIDATE_AGGREGATION_COLUMNS, false)) {
+            new DataTypeAggregatorsArrayPersistor().loadAggregators(settings);
         }
     }
 

@@ -52,7 +52,7 @@ import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
 import org.knime.node.parameters.updates.ParameterReference;
 
 /**
- * Reference that can be used to for a parameter of type {@link LegacyStringFilter}.
+ * Reference that can be used for a parameter of type {@link LegacyStringFilter}.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  */

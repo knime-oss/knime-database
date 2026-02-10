@@ -50,12 +50,20 @@ package org.knime.database.node.manipulation.groupby;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.sql.JDBCType;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
+import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.def.BooleanCell;
@@ -66,11 +74,17 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.SettingsType;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.DBDataObject;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.node.TestConstants;
+import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -164,6 +178,96 @@ class DBGroupByNodeParametersTest extends DefaultNodeSettingsSnapshotTest {
         } catch (IOException | InvalidSettingsException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    @Test
+    void testRoundTripWithDBGroupByConfig() throws Exception {
+        // mock function to avoid using a real provider
+        final var mockFunction = Mockito.mock(DBAggregationFunction.class);
+        final var functionId = "MAX";
+        Mockito.when(mockFunction.getId()).thenReturn(functionId);
+        Mockito.when(mockFunction.hasOptionalSettings()).thenReturn(false);
+
+        // configure similar to DBGroupByNodeDialog
+        final DBGroupByConfig config = new DBGroupByConfig();
+        config.getGroupByCols().setIncludeList(Arrays.asList("b"));
+        config.getColumnNamePolicy().setStringValue(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME.getLabel());
+        config.getAddCountStar().setBooleanValue(true);
+        config.getCountStarColName().setStringValue("MY_COUNT");
+
+        final var colSpec = new DataColumnSpecCreator("a", IntCell.TYPE).createSpec();
+        final var row = new DBColumnAggregationFunctionRow(colSpec, mockFunction);
+        final var manualFunctions = Collections.singletonList(row);
+        final var legacySettings = new NodeSettings("legacy");
+        config.saveSettingsTo(legacySettings);
+        DBColumnAggregationFunctionRow.saveFunctions(legacySettings, DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS,
+            manualFunctions);
+        DBPatternAggregationFunctionRow.saveFunctions(legacySettings, DBGroupByConfig.CFG_PATTERN_AGGREGATION_FUNCTIONS,
+            Collections.emptyList());
+        DBDataTypeAggregationFunctionRow.saveFunctions(legacySettings, DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS,
+            Collections.emptyList());
+
+        // load into model and save again
+        final DBGroupByNodeModel model = new DBGroupByNodeModel();
+        invokeProtectedMethod(model, "loadValidatedSettingsFrom", new Class[]{NodeSettingsRO.class},
+            new Object[]{legacySettings});
+        final NodeSettings modelSavedSettings = new NodeSettings("modelSaved");
+        invokeProtectedMethod(model, "saveSettingsTo", new Class[]{NodeSettingsWO.class},
+            new Object[]{modelSavedSettings});
+
+        // load into parameters and save again
+        final var params = NodeParametersUtil.loadSettings(legacySettings, DBGroupByNodeParameters.class);
+        final var newSettings = new NodeSettings("new");
+        NodeParametersUtil.saveSettings(DBGroupByNodeParameters.class, params, newSettings);
+
+        // new settings should be valid according to model
+        invokeProtectedMethod(model, "validateSettings", new Class[]{NodeSettingsRO.class}, new Object[]{newSettings});
+
+        // assert expected settings contents
+        Assertions.assertArrayEquals(modelSavedSettings.getStringArray(DBGroupByConfig.CFG_GROUP_BY_COLUMNS),
+            newSettings.getStringArray(DBGroupByConfig.CFG_GROUP_BY_COLUMNS),
+            "Expected GroupBy columns to be the same");
+        Assertions.assertEquals(modelSavedSettings.getString(DBGroupByConfig.CFG_COLUMN_NAME_POLICY),
+            newSettings.getString(DBGroupByConfig.CFG_COLUMN_NAME_POLICY),
+            "Expected column name policy to be the same");
+        Assertions.assertEquals(modelSavedSettings.getString("countStarColName"),
+            newSettings.getString("countStarColName"), "Expected COUNT-* column name to be the same");
+
+        final var modelManual = modelSavedSettings.getNodeSettings(DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS);
+        final var newManual = newSettings.getNodeSettings(DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS);
+
+        Assertions.assertTrue(modelManual.containsKey("f_0"),
+            "Expected model settings to contain indexed function keys");
+        Assertions.assertTrue(newManual.containsKey("f_0"), "Expected new settings to contain indexed function keys");
+
+        final var modelF0 = modelManual.getNodeSettings("f_0");
+        final var newF0 = newManual.getNodeSettings("f_0");
+
+        Assertions.assertEquals(modelF0.getString("columnName"), newF0.getString("columnName"),
+            "Expected model and new settings to have the same column name for the first function");
+        Assertions.assertEquals(modelF0.getString("aggregationFunction"), newF0.getString("aggregationFunction"),
+            "Expected model and new settings to have the same aggregation function for the first function");
+    }
+
+    private static void invokeProtectedMethod(final Object instance, final String methodName,
+        final Class<?>[] paramTypes, final Object[] args)
+        throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
+        var clazz = instance.getClass();
+        Method method = null;
+        while (clazz != null) {
+            try {
+                method = clazz.getDeclaredMethod(methodName, paramTypes);
+                break;
+            } catch (NoSuchMethodException e) {
+                clazz = clazz.getSuperclass();
+            }
+        }
+        if (method == null) {
+            throw new NoSuchMethodException(
+                "Method " + methodName + " not found in hierarchy of " + instance.getClass());
+        }
+        method.setAccessible(true);
+        method.invoke(instance, args);
     }
 
 }

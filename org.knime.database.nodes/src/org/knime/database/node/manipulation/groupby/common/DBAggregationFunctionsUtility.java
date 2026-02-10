@@ -94,11 +94,12 @@ final class DBAggregationFunctionsUtility extends AggregationFunctionsUtility<DB
      */
     static Optional<DBAggregationFunctionsUtility> fromPortObjectSpec(final PortObjectSpec spec) {
         return getDBDataPortObjectSpec(spec, true) //
-            .map(dbSpec -> new DBAggregationFunctionsUtility(
-                new DBAggregationFunctionProvider(dbSpec.getDBSession().getAggregationFunctions()),
-                fun -> lookupFunctionById(
-                    new DBAggregationFunctionProvider(dbSpec.getDBSession().getAggregationFunctions())::getFunction,
-                    fun.id()).map(f -> f.getParametersClass())));
+            .map(dbSpec -> {
+                final var fnProvider =
+                    new DBAggregationFunctionProvider(dbSpec.getDBSession().getAggregationFunctions());
+                return new DBAggregationFunctionsUtility(fnProvider,
+                    fun -> lookupFunctionById(fnProvider::getFunction, fun.id()).map(f -> f.getParametersClass()));
+            });
     }
 
     static DBAggregationFunctionsUtility empty() {

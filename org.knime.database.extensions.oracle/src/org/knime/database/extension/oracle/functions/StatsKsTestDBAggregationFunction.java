@@ -118,6 +118,7 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
         @Override
         public void modify(final WidgetGroupModifier group) {
             new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                // all columns like old dialog
                 "Specify the second column for the Kolmogorov-Smirnov test").modify(group);
             new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
                 "Specify the return value for the test.", //

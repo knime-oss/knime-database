@@ -67,9 +67,11 @@ import org.knime.node.parameters.persistence.Persist;
  * The boolean parameter can be modified via the {@link BooleanModifier} to set title and description.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
+ *
+ * @noreference Pending API
+ *
  * @since 5.11
  */
-@SuppressWarnings("restriction") // webui
 public final class BooleanDBFunctionParameters implements AggregationOperatorParameters {
 
     @Persist(configKey = "booleanOption")

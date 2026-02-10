@@ -100,12 +100,12 @@ public interface DBAggregationFunction extends AggregationFunction {
      */
     default Class<? extends AggregationOperatorParameters> getParametersClass() {
         NodeLogger.getLogger(getClass())
-            .coding(String.format("""
+            .codingWithFormat("""
                     Aggregation function "%s" does not define a custom parameters class and will therefore \
                     use fallback parameters. To provide a custom dialog, \
                     override `getParametersClass()` in your `DBAggregationFunction` implementation and provide a class \
                     extending `AggregationOperatorParameters`. \
-                    """, getId()));
+                    """, getId());
         return null;
     }
 }

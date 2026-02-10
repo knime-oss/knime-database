@@ -55,7 +55,9 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.node.DBNodeConfig;
+import org.knime.database.node.manipulation.groupby.common.DataTypeAggregatorsArrayPersistor;
 import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor;
+import org.knime.database.node.manipulation.groupby.common.PatternAggregatorsArrayPersistor;
 
 /**
  * Configuration class for database group by node.
@@ -229,11 +231,19 @@ public class DBGroupByConfig implements DBNodeConfig {
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.validateSettings(settings);
 
-        // added in 5.10 to validate that manual aggregation columns are not group-by columns
+        // === Validation of settings produced by webui dialog ===
+        // In contrast to the old dialog, which would not open on a missing spec,
+        // the new dialog shows and the user can prepare to add aggregation elements. However, if the input spec
+        // is not present (either no predecessor connected or DB session missing), the user cannot select
+        // aggregation functions, but they can try to Apply the current parameters (not possible to make
+        // it so that the Apply button is disabled).
         ManualAggregatorsArrayPersistor.validateManualColumnAggregators(settings, () -> {
             final SettingsModelFilterString colFilter = m_groupByCols.createCloneWithValidatedValue(settings);
             return colFilter.getIncludeList();
         });
+        PatternAggregatorsArrayPersistor.validatePatternAggregators(settings);
+        DataTypeAggregatorsArrayPersistor.validateDataTypeAggregators(settings);
+
 
         final boolean addCountStar =
             ((SettingsModelBoolean)m_addCountStar.createCloneWithValidatedValue(settings)).getBooleanValue();

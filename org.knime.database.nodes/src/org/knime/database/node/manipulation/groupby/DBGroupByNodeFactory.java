@@ -111,7 +111,7 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
      * @deprecated
      */
     @Override
-    @Deprecated(since = "5.11", forRemoval = true)
+    @Deprecated(since = "5.11")
     public NodeDialogPane createNodeDialogPane() {
         if (HAS_WEBUI_DIALOG) {
             return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
@@ -149,17 +149,16 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
            <p>
             In the "Pattern Based Aggregation" section you can assign aggregation methods to columns based on a
             search pattern. The pattern can be either a string with wildcards or a
-            <a href="http://www.java.sun.com/javase/6/docs/api/java/util/regex/Pattern.html#sum">regular expression</a>.
-            Columns where the name matches the pattern but where the data type is not compatible with the
-            selected aggregation method are ignored. Only columns that have not been selected as group column or
-            that have not been selected as aggregation column in the "Manual Aggregation" section are considered.
+            <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html#sum">
+            regular expression</a>. Columns where the name matches the pattern but where the data type is not compatible
+            with the selected aggregation method are ignored. Only columns that have not been selected as group column
+            or that have not been selected as aggregation column in the "Manual Aggregation" section are considered.
            </p>
            <p>
             The "Type Based Aggregation" section allows to select an aggregation method for all columns of a certain
             data type e.g. to compute the mean for all decimal columns (DoubleCell). Only columns that have not
             been handled by the other sections e.g. group, column based and pattern based are considered.
-            The data type list to choose from contains basic types e.g String, Double, etc. and all data types
-            the current input table contains.
+            The data type list to choose from contains the types of the input table and all registered data types.
            </p>
             """,
             /*external resources*/List.of(),

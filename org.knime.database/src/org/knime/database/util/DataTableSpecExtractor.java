@@ -54,17 +54,32 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.port.PortObjectSpec;
 
 /**
- * Extractor for KNIME Table specs from generic {@link PortObjectSpec}s.
+ * Extractor for KNIME Table specs from generic {@link PortObjectSpec}s used in the
+ * {@link DataTableSpecExtractorService}.
+ *
+ * This interface can be implemented for port object specs that conceptually wrap KNIME tables, i.e. which can provide
+ * a {@link DataTableSpec} that describes the structure of the table data they represent.
+ *
+ * For example, it can be used to probe an input port spec for the data table spec without knowing the concrete
+ * implementation of the input spec.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
  * @since 5.11
  */
 public interface DataTableSpecExtractor {
 
+    /**
+     * Returns the concrete {@link PortObjectSpec} subclass that this extractor can handle, i.e. which can be passed
+     * to {@link #getDataTableSpec(PortObjectSpec)} without throwing an exception. Implementations must
+     * return the exact class object of the handled spec type, i.e. not a supertype or interface.
+     *
+     * @return port object spec subclass that this extractor can handle
+     */
     Class<? extends PortObjectSpec> getHandledSpecType();
 
     /**
      * Extracts a {@link DataTableSpec} from the given {@link PortObjectSpec} if possible.
+     *
      * @param spec the non-{@code null} spec to extract from
      * @return the extracted {@link DataTableSpec}, or an empty {@link Optional} if extraction is not possible, e.g.
      *           because the given spec object does not represent a table

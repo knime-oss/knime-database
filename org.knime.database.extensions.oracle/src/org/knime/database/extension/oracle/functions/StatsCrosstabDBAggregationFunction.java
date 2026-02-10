@@ -126,6 +126,7 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
         public void modify(final WidgetGroupModifier group) {
             // the old dialog does not exclude the (primary) aggregation column here
             new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
+                // all columns like old dialog
                 "Specify the second column of the crosstabulation").modify(group);
             new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
                 "Specify the function used in the crosstabulation.", //

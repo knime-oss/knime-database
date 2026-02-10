@@ -53,10 +53,10 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
+import org.knime.base.data.aggregation.parameters.AggregationFunctionParametersProvider.AggregationMethodRef;
 import org.knime.base.data.aggregation.parameters.AggregationSpec;
 import org.knime.base.data.aggregation.parameters.DefaultAggregationMethodProvider;
 import org.knime.base.data.aggregation.parameters.HasOperatorParameters;
-import org.knime.base.data.aggregation.parameters.AggregationFunctionParametersProvider.AggregationMethodRef;
 import org.knime.base.data.aggregation.parameters.StateAndChoicesProviders.AggregationChoicesByTypeRef;
 import org.knime.base.data.aggregation.parameters.StateAndChoicesProviders.RegisteredTypesChoicesProvider;
 import org.knime.core.data.DataColumnSpec;
@@ -108,7 +108,7 @@ final class DataTypeAggregatorElement implements NodeParameters {
     @Widget(title = "Data Type", description = """
             Select the data type to apply the aggregation on.
             You can add the same data type multiple times.
-            The list contains all registered data types the system knows about.
+            The list contains all input types of the table and registered data types.
             """)
     // Note: the old dialog listed only "standard types" and all types of input table, but this behavior could be
     // annoying if the input table is temporarily missing some columns. The search makes it easy to find the desired

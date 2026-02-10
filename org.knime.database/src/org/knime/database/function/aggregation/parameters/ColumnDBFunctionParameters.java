@@ -117,6 +117,14 @@ public final class ColumnDBFunctionParameters implements AggregationOperatorPara
         private Class<? extends ColumnChoicesProvider> m_choicesProviderClass;
 
         /**
+         * Constructor using the default choices provider.
+         */
+        protected DefaultColumnNameProvider() {
+            // in case modification does not change this default class used in the annotation above
+            m_choicesProviderClass = InputColumnsProvider.class;
+        }
+
+        /**
          * Constructor.
          *
          * @param choicesProviderClass choices class from which to draw the default value

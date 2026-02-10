@@ -49,6 +49,8 @@
 
 package org.knime.database.node.manipulation.groupby;
 
+import java.util.Optional;
+
 import org.knime.base.node.preproc.groupby.common.ColumnNamePolicyParameters;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -60,7 +62,9 @@ import org.knime.database.node.manipulation.groupby.common.LegacyStringFilterRef
 import org.knime.database.node.manipulation.groupby.common.ManualAggregationParameters;
 import org.knime.database.node.manipulation.groupby.common.PatternAggregationParameters;
 import org.knime.database.node.util.AllDBColumnsProvider;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
 import org.knime.node.parameters.persistence.NodeParametersPersistor;
@@ -68,9 +72,13 @@ import org.knime.node.parameters.persistence.Persist;
 import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
 import org.knime.node.parameters.persistence.legacy.LegacyStringFilter.ColumnBasedExclListProvider;
+import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.widget.OptionalWidget;
 import org.knime.node.parameters.widget.choices.ChoicesStateProvider;
 import org.knime.node.parameters.widget.choices.TypedStringChoice;
+import org.knime.node.parameters.widget.message.TextMessage;
+import org.knime.node.parameters.widget.message.TextMessage.MessageType;
 
 /**
  * Node parameters for DB GroupBy.
@@ -79,6 +87,9 @@ import org.knime.node.parameters.widget.choices.TypedStringChoice;
  */
 @LoadDefaultsForAbsentFields
 final class DBGroupByNodeParameters implements NodeParameters {
+
+    @TextMessage(NoDBSessionMessageProvider.class)
+    Void m_noDBSessionMessage;
 
     @Persist(configKey = DBGroupByConfig.CFG_GROUP_BY_COLUMNS)
     @Modification(GroupByColumnsModification.class)
@@ -119,29 +130,70 @@ final class DBGroupByNodeParameters implements NodeParameters {
             If enabled, an additional column containing the count of rows per group
             (i.e., <tt>COUNT(*)</tt>) will be added to the output table.
             """)
+    @OptionalWidget(defaultProvider = DefaultCountStarProvider.class)
     @Persistor(CountStarPersistor.class)
-    String m_countStarColName = "COUNT(*)";
+    Optional<String> m_countStarColName = Optional.empty();
 
-    private static final class CountStarPersistor implements NodeParametersPersistor<String> {
+    private static final class DefaultCountStarProvider implements OptionalWidget.DefaultValueProvider<String> {
+
+        @Override
+        public String computeState(final NodeParametersInput parametersInput) {
+            return "COUNT(*)";
+        }
+    }
+
+    private static final class NoDBSessionMessageProvider implements StateProvider<Optional<TextMessage.Message>> {
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            initializer.computeAfterOpenDialog();
+        }
+
+        @Override
+        public Optional<TextMessage.Message> computeState(final NodeParametersInput context) {
+            final var spec = context.getInPortSpec(0).orElse(null);
+            // we cannot distinguish the case that there is no input connection (unconnected port)
+            // and that the upstream node is not propagating a spec (e.g. because it does not know the output table spec
+            // yet)
+            if (spec == null) {
+                return Optional.of(new TextMessage.Message("Live database connection required",
+                    "To configure the node, a live database connection is required. If the input port is not already"
+                        + "connected, connect a DB Table port and execute the upstream nodes to establish a "
+                        + "live database connection.",
+                    MessageType.WARNING));
+            }
+            if (spec instanceof DBDataPortObjectSpec dbSpec && !dbSpec.isSessionExists()) {
+                return Optional.of(new TextMessage.Message("No live database session available",
+                    "The connected database session is not available. Execute the upstream nodes.",
+                    MessageType.WARNING));
+            }
+
+            // this should not happen, because incompatible ports should not be connectable
+            // so we do not have to show a message
+            return Optional.empty();
+        }
+    }
+
+    private static final class CountStarPersistor implements NodeParametersPersistor<Optional<String>> {
 
         private static final String CFG_ADD_COUNT_STAR = "addCountStar";
 
         private static final String CFG_COUNT_STAR_COL_NAME = "countStarColName";
 
         @Override
-        public String load(final NodeSettingsRO settings) throws InvalidSettingsException {
+        public Optional<String> load(final NodeSettingsRO settings) throws InvalidSettingsException {
             final var isAddCountStar = settings.getBoolean(CFG_ADD_COUNT_STAR);
             if (!isAddCountStar) {
-                return null;
+                return Optional.empty();
             }
-            return settings.getString(CFG_COUNT_STAR_COL_NAME);
+            return Optional.ofNullable(settings.getString(CFG_COUNT_STAR_COL_NAME));
         }
 
         @Override
-        public void save(final String colName, final NodeSettingsWO settings) {
-            if (colName != null) {
+        public void save(final Optional<String> colName, final NodeSettingsWO settings) {
+            if (colName.isPresent()) {
                 settings.addBoolean(CFG_ADD_COUNT_STAR, true);
-                settings.addString(CFG_COUNT_STAR_COL_NAME, colName);
+                settings.addString(CFG_COUNT_STAR_COL_NAME, colName.get());
             } else {
                 settings.addBoolean(CFG_ADD_COUNT_STAR, false);
                 // the node model expects this key to be present

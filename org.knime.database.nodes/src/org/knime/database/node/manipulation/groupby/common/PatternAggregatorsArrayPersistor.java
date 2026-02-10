@@ -136,7 +136,6 @@ public final class PatternAggregatorsArrayPersistor extends
     @Override
     protected LoadedDBPatternAggregator createLoadedElement(final int index, final NodeSettingsRO elementSettings,
         final String functionId, final NodeSettingsRO optionalSettings) throws InvalidSettingsException {
-        // we do not have the DB session available here, so we cannot validate the function's existence
         final var pattern = elementSettings.getString(CFG_PATTERN);
         final var isRegex = elementSettings.getBoolean(CFG_IS_REGEX);
         return new LoadedDBPatternAggregator(index, functionId, pattern, isRegex, optionalSettings);
@@ -165,12 +164,11 @@ public final class PatternAggregatorsArrayPersistor extends
         private boolean m_isRegex;
 
         String getPattern() {
-            CheckUtils.checkState(m_pattern != null, "Pattern was expected to be set before.");
             return m_pattern;
         }
 
         void setPattern(final String pattern) {
-            m_pattern = CheckUtils.checkNotNull(pattern);
+            m_pattern = pattern;
         }
 
         boolean isRegex() {
@@ -189,9 +187,9 @@ public final class PatternAggregatorsArrayPersistor extends
         private final boolean m_isRegex;
 
         LoadedDBPatternAggregator(final int index, final String functionId, final String pattern,
-            final boolean isRegex, final NodeSettingsRO optFunctionSettings) {
+            final boolean isRegex, final NodeSettingsRO optFunctionSettings) throws InvalidSettingsException {
             super(index, functionId, optFunctionSettings);
-            m_pattern = CheckUtils.checkNotNull(pattern, "Pattern is expected to be non-null.");
+            m_pattern = CheckUtils.checkSettingNotNull(pattern, "The pattern is missing.");
             m_isRegex = isRegex;
         }
 
@@ -204,4 +202,20 @@ public final class PatternAggregatorsArrayPersistor extends
         }
     }
 
+    /* ===== Validation ===== */
+
+    /**
+     * Validates that pattern aggregators have valid aggregation functions.
+     *
+     * @param settings node settings
+     * @throws InvalidSettingsException if an aggregation function is missing
+     */
+    public static void validatePatternAggregators(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
+        // conditional for backwards-compatibility (old dialog did not even open on missing spec)
+        if (settings.getBoolean(ManualAggregatorsArrayPersistor.CFG_VALIDATE_AGGREGATION_COLUMNS, false)) {
+            new PatternAggregatorsArrayPersistor().loadAggregators(settings);
+        }
+    }
 }
+

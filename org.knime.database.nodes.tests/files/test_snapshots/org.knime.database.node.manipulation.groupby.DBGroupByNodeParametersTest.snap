@@ -22,7 +22,7 @@
       "columnNamePolicyParameters" : {
         "columnNamePolicy" : "AGGREGATION_METHOD_COLUMN_NAME"
       },
-      "countStarColName" : "COUNT(*)"
+      "countStarColName" : null
     }
   },
   "schema" : {
@@ -55,10 +55,10 @@
             }
           },
           "countStarColName" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "title" : "Add COUNT(*) column",
             "description" : "If enabled, an additional column containing the count of rows per group\n(i.e., <tt>COUNT(*)</tt>) will be added to the output table.\n",
-            "default" : "COUNT(*)"
+            "default" : null
           },
           "dataTypeAggregationParameters" : {
             "type" : "object",
@@ -76,7 +76,7 @@
                     "dataType" : {
                       "type" : "string",
                       "title" : "Data Type",
-                      "description" : "Select the data type to apply the aggregation on.\nYou can add the same data type multiple times.\nThe list contains all registered data types the system knows about.\n",
+                      "description" : "Select the data type to apply the aggregation on.\nYou can add the same data type multiple times.\nThe list contains all input types of the table and registered data types.\n",
                       "default" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}"
                     },
                     "parameters" : {
@@ -188,6 +188,9 @@
               "validateAggregationColumns" : true
             }
           },
+          "noDBSessionMessage" : {
+            "type" : "object"
+          },
           "patternAggregationParameters" : {
             "type" : "object",
             "properties" : {
@@ -241,6 +244,13 @@
   "ui_schema" : {
     "elements" : [ {
       "type" : "Control",
+      "id" : "#/properties/model/properties/noDBSessionMessage",
+      "options" : {
+        "format" : "textMessage"
+      },
+      "providedOptions" : [ "message" ]
+    }, {
+      "type" : "Control",
       "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/inclList",
       "options" : {
         "format" : "twinList",
@@ -259,7 +269,11 @@
       }
     }, {
       "type" : "Control",
-      "scope" : "#/properties/model/properties/countStarColName"
+      "scope" : "#/properties/model/properties/countStarColName",
+      "options" : {
+        "hideOnNull" : true
+      },
+      "providedOptions" : [ "default" ]
     }, {
       "label" : "Aggregation",
       "type" : "Section",
@@ -405,6 +419,7 @@
       "model" : {
         "type" : "object",
         "properties" : {
+          "noDBSessionMessage" : { },
           "groupByColumns" : {
             "type" : "object",
             "properties" : {
@@ -535,6 +550,13 @@
     }
   },
   "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/countStarColName",
+    "providedOptionName" : "default",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : "COUNT(*)"
+    } ]
+  }, {
     "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/exclList",
     "values" : [ {
       "indices" : [ ],

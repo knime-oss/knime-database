@@ -59,6 +59,8 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
+import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor.LoadedDBManualAggregator;
+import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor.SaveDBManualAggregator;
 
 /**
  * Persistor for legacy manual aggregators array in the GroupBy node.
@@ -67,8 +69,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.Eleme
  */
 @SuppressWarnings("restriction")
 public final class ManualAggregatorsArrayPersistor extends
-    AggregationFunctionArrayPersistor<ManualAggregatorsArrayPersistor.LoadedDBManualAggregator,
-        ManualAggregatorsArrayPersistor.SaveDBManualAggregator> {
+    AggregationFunctionArrayPersistor<LoadedDBManualAggregator, SaveDBManualAggregator> {
 
     private static final String CFG_AGGREGATORS = "manualAggregationFunctions";
 
@@ -169,21 +170,19 @@ public final class ManualAggregatorsArrayPersistor extends
         private DataType m_columnType;
 
         String getColumnName() {
-            CheckUtils.checkState(m_columnName != null, "Column name was expected to be set before.");
             return m_columnName;
         }
 
         void setColumnName(final String columnName) {
-            m_columnName = CheckUtils.checkNotNull(columnName);
+            m_columnName = columnName;
         }
 
         DataType getColumnType() {
-            CheckUtils.checkState(m_columnType != null, "Column type was expected to be set before.");
             return m_columnType;
         }
 
         void setColumnType(final DataType columnType) {
-            m_columnType = CheckUtils.checkNotNull(columnType);
+            m_columnType = columnType;
         }
     }
 
@@ -194,10 +193,10 @@ public final class ManualAggregatorsArrayPersistor extends
         private final DataType m_columnType;
 
         LoadedDBManualAggregator(final int index, final String functionId, final String columnName,
-            final DataType columnType, final NodeSettingsRO optFunctionSettings) {
+            final DataType columnType, final NodeSettingsRO optFunctionSettings) throws InvalidSettingsException {
             super(index, functionId, optFunctionSettings);
-            m_columnName = CheckUtils.checkNotNull(columnName, "Column name is expected to be non-null.");
-            m_columnType = CheckUtils.checkNotNull(columnType, "Column type is expected to be non-null.");
+            m_columnName = CheckUtils.checkSettingNotNull(columnName, "The aggregation column name is missing.");
+            m_columnType = CheckUtils.checkSettingNotNull(columnType, "The aggregation column type is missing.");
         }
 
         String columnName() {

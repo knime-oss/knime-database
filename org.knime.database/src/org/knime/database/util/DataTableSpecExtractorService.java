@@ -48,9 +48,8 @@
  */
 package org.knime.database.util;
 
-import static java.util.Collections.emptyMap;
-import static java.util.Collections.unmodifiableMap;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -107,11 +106,21 @@ public final class DataTableSpecExtractorService {
                 }
             });
         LOGGER.debug("DataTableSpecExtractor extensions loaded");
-        return extractors.isEmpty() ? emptyMap() : unmodifiableMap(extractors);
+        return extractors.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(extractors);
     }
 
     private DataTableSpecExtractorService() {
         m_extractors = loadExtractors();
+    }
+
+    /**
+     * For testing.
+     *
+     * @param extractors the map of extractors keyed by spec type
+     */
+    DataTableSpecExtractorService(final Map<Class<? extends PortObjectSpec>, DataTableSpecExtractor> extractors) {
+        m_extractors = extractors == null || extractors.isEmpty() ? Collections.emptyMap()
+            : Collections.unmodifiableMap(new HashMap<>(extractors));
     }
 
     /**

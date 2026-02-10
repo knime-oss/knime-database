@@ -51,17 +51,23 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.StringValue;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.concatenate.AbstractConcatDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.concatenate.ConcatDBAggregationFuntionSettings;
 import org.knime.database.function.aggregation.impl.functions.concatenate.SeparatorDBFunctionParameters;
 
+
+
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
 public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggregationFunction {
+
+    private static final String DEFAULT_SEPARATOR = ",";
+
     private final String m_name;
 
     private final String m_function;
@@ -179,7 +185,7 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
      */
     public GroupConcatDBAggregationFunction(final String name, final String function,
         final Class<? extends DataValue> compatibleClasses) {
-        super(new ConcatDBAggregationFuntionSettings(","));
+        super(new ConcatDBAggregationFuntionSettings(DEFAULT_SEPARATOR));
         m_name = name;
         m_function = function;
         m_supportedValueClass = compatibleClasses;
@@ -224,7 +230,18 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
 
     @Override
     public Class<? extends AggregationOperatorParameters> getParametersClass() {
-        return SeparatorDBFunctionParameters.class;
+        return GroupConcatParameters.class;
+    }
+
+    /**
+     * Parameters for GROUP_CONCAT aggregation function with comma as default separator.
+     */
+    static final class GroupConcatParameters implements AggregationOperatorParameters {
+
+        @PersistEmbedded
+        SeparatorDBFunctionParameters m_separatorParameters = new SeparatorDBFunctionParameters(DEFAULT_SEPARATOR);
+
     }
 
 }
+

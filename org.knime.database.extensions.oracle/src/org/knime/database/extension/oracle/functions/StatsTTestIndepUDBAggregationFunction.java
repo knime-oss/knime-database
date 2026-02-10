@@ -63,7 +63,6 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectOptionalParameterAggregationFunction;
 import org.knime.database.function.aggregation.parameters.ColumnDBFunctionParameters;
-import org.knime.database.function.aggregation.parameters.NumericColumnsProvider.NumericColumnsDefault;
 import org.knime.database.function.aggregation.parameters.ParameterSelectionDBFunctionParameters;
 import org.knime.database.function.aggregation.parameters.StringParameterDBFunctionParameters;
 import org.knime.node.parameters.NodeParametersInput;
@@ -125,9 +124,10 @@ public final class StatsTTestIndepUDBAggregationFunction
 
         @Override
         public void modify(final WidgetGroupModifier group) {
+            // the old dialog does not exclude the (primary) aggregation column here
             new ColumnDBFunctionParameters.ColumnNameModifier("Second column",
-                "Specify the second column for the independent t-test (unequal variances)",
-                new NumericColumnsDefault()).modify(group);
+                // all columns like old dialog
+                "Specify the second column for the independent t-test (unequal variances)").modify(group);
             new ParameterSelectionDBFunctionParameters.ParameterModifier("Return value",
                 "Specify the return value for the test.", //
                 ReturnValuesChoicesProvider.class).modify(group);

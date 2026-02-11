@@ -65,7 +65,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
@@ -81,6 +80,7 @@ import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.util.Pair;
 import org.knime.core.util.UniqueNameGenerator;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
@@ -91,10 +91,12 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.io.ParameterizedSQLStatementParser;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
@@ -156,19 +158,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return "SELECT * FROM " + dialect.asTable(TABLE_PLACEHOLDER, "table");
     }
 
-    private final SettingsModelBoolean m_appendInputColumnsModel = createAppendInputColsModel();
-
-    private final SettingsModelBoolean m_includeEmptyResultsModel = createIncludeEmptyResultsModel();
-
-    private final SettingsModelBoolean m_retainAllColumnsModel = createRetainAllColumnsModel();
-
-    private final SettingsModelBoolean m_failIfExceptionModel = createFailIfExceptionModel();
-
-    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternal = createKnimeToExternalMapping();
-
-    private final SettingsModelDatabaseDataTypeMapping m_externalToKnime = createExternalToKnimeMapping();
-
     private String m_sqlStatement = DEFAULT_SQL_STATEMENT;
+    private ParameterizedDBSQLQueryScriptingNodeParameters m_parameters;
 
     private final ParameterizedSQLStatementParser m_statementParser = new ParameterizedSQLStatementParser(this);
 
@@ -177,62 +168,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
     private OutputConfig m_outputConfig;
 
     private DataTableSpec m_outputErrorSpec;
-
-    /**
-     * Creates the "Append Input Columns" settings model.
-     *
-     * @return a settings model for the "Append Input Columns" checkbox
-     */
-    static SettingsModelBoolean createAppendInputColsModel() {
-        return new SettingsModelBoolean("append_input_columns", DEFAULT_APPEND_INPUT_COLUMNS);
-    }
-
-    /**
-     * Create data type mapping for input settings.
-     *
-     * @return data type mapping for input settings.
-     */
-    static SettingsModelDatabaseDataTypeMapping createKnimeToExternalMapping() {
-        return new SettingsModelDatabaseDataTypeMapping("knime_to_external_mapping",
-            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-    }
-
-    /**
-     * Create data type mapping for output settings.
-     *
-     * @return data type mapping for output settings.
-     */
-    static SettingsModelDatabaseDataTypeMapping createExternalToKnimeMapping() {
-        return new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-    }
-
-    /**
-     * Creates the "Include Empty Results" settings model.
-     *
-     * @return a settings model for the "Include Empty Results" checkbox
-     */
-    static SettingsModelBoolean createIncludeEmptyResultsModel() {
-        return new SettingsModelBoolean("include_empty_results", DEFAULT_INCLUDE_EMPTY_RESULTS);
-    }
-
-    /**
-     * Creates the "Retain All Columns" settings model.
-     *
-     * @return a settings model for the "Retain All Columns" checkbox
-     */
-    static SettingsModelBoolean createRetainAllColumnsModel() {
-        return new SettingsModelBoolean("retain_all_columns", DEFAULT_RETAIN_ALL_COLUMNS);
-    }
-
-    /**
-     * Creates the "Fail If Exception" settings model.
-     *
-     * @return a settings model for the "Fail If Exception" checkbox
-     */
-    static SettingsModelBoolean createFailIfExceptionModel() {
-        return new SettingsModelBoolean("fail_if_exception", DEFAULT_FAIL_IF_EXCEPTION);
-    }
 
     /**
      * Constructs the {@link ParameterizedDBSQLQueryNodeModel}.
@@ -244,6 +179,10 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        if (m_parameters == null) {
+            m_parameters =
+                NodeParametersUtil.createSettings(ParameterizedDBSQLQueryScriptingNodeParameters.class, inSpecs);
+        }
 
         final DataTableSpec tableSpec = DBNodeModelHelper.asDataTableSpec(inSpecs[0]);
 
@@ -256,7 +195,11 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
         final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                m_parameters.m_inputTypeMapping.m_byNameSettings, //
+                m_parameters.m_inputTypeMapping.m_byTypeSettings //
+            ));
 
         if (!externalToKnime.isValid()) {
             throw new InvalidSettingsException("The input data type mapping configuration is not valid.");
@@ -264,7 +207,11 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortSpec.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                m_parameters.m_outputTypeMapping.m_byTypeSettings //
+            ));
 
         if (!knimeToExternal.isValid()) {
             throw new InvalidSettingsException("The output data type mapping configuration is not valid.");
@@ -277,7 +224,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         final Pair<SQLQuery, List<String>> parsingResult =
                 m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
         m_dataColumns = parsingResult.getSecond();
-
 
         DataTableSpec outputTableSpec = null;
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
@@ -319,11 +265,19 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObject.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                m_parameters.m_outputTypeMapping.m_byTypeSettings //
+            ));
 
         final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObject.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                m_parameters.m_inputTypeMapping.m_byNameSettings, //
+                m_parameters.m_inputTypeMapping.m_byTypeSettings //
+            ));
 
         return createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, paramsSpec, query);
     }
@@ -332,9 +286,14 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         final DBSession session, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final DataTableSpec paramsSpec,
         final SQLQuery query) throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
-            m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
-            m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
+        final InputConfig inputConfig = new InputConfig( //
+            m_parameters.m_appendInputColumns, //
+            m_parameters.m_includeEmptyResults, //
+            m_parameters.m_retainAllColumns, //
+            m_parameters.m_failIfException, //
+            paramsSpec, //
+            m_dataColumns //
+        );
         return session.getAgent(DBReader.class).createOutputConfig(exec, fsf, inputConfig, knimeToExternal,
             externalToKnime, query);
     }
@@ -383,8 +342,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             final SQLQuery query = parsingResult.getFirst();
 
             final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createFileStoreFactoryCreator(exec);
-            m_outputConfig =
-                createOutputConfig(exec, fsf, dataObject, paramsSpec, query);
+            m_outputConfig = createOutputConfig(exec, fsf, dataObject, paramsSpec, query);
         }
 
         final BufferedDataTableRowOutput dataOutput =
@@ -423,16 +381,25 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
                 final DBReader reader = session.getAgent(DBReader.class);
 
-                final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
-                    m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
-                    m_failIfExceptionModel.getBooleanValue(), dataInput.getDataTableSpec(), m_dataColumns);
+                final InputConfig inputConfig = new InputConfig( //
+                    m_parameters.m_appendInputColumns, //
+                    m_parameters.m_includeEmptyResults, //
+                    m_parameters.m_retainAllColumns, //
+                    m_parameters.m_failIfException, //
+                    dataInput.getDataTableSpec(), //
+                    m_dataColumns //
+                );
 
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
                 final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbDataPortObject
                     .getKnimeToExternalTypeMapping().resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-                    .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
+                    .with(DBTypeMappingUtils.createOutputMapping( //
+                        mappingService, //
+                        m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                        m_parameters.m_outputTypeMapping.m_byTypeSettings //
+                ));
 
                 exec.setMessage("Execute query...");
                 reader.read(exec, inputConfig, knimeToExternal, dataInput, m_outputConfig, dataOutput, errorOutput);
@@ -453,37 +420,30 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_appendInputColumnsModel.saveSettingsTo(settings);
-        m_includeEmptyResultsModel.saveSettingsTo(settings);
-        m_retainAllColumnsModel.saveSettingsTo(settings);
-        m_failIfExceptionModel.saveSettingsTo(settings);
-        m_knimeToExternal.saveSettingsTo(settings);
-        m_externalToKnime.saveSettingsTo(settings);
         settings.addString(CFG_SQL_STATEMENT, m_sqlStatement);
+        var parameters = m_parameters == null //
+            ? NodeParametersUtil.createSettings(ParameterizedDBSQLQueryScriptingNodeParameters.class) //
+            : m_parameters;
+        NodeParametersUtil.saveSettings(ParameterizedDBSQLQueryScriptingNodeParameters.class, parameters, settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_appendInputColumnsModel.validateSettings(settings);
-        m_includeEmptyResultsModel.validateSettings(settings);
-        m_retainAllColumnsModel.validateSettings(settings);
-        m_failIfExceptionModel.validateSettings(settings);
-        m_knimeToExternal.validateSettings(settings);
-        m_externalToKnime.validateSettings(settings);
         if (StringUtils.isBlank(settings.getString(CFG_SQL_STATEMENT))) {
             throw new InvalidSettingsException("SQL Statement cannot be empty.");
         }
+        var parameters =
+            NodeParametersUtil.loadSettings(settings, ParameterizedDBSQLQueryScriptingNodeParameters.class);
+        DBInputTypeMappingParameters.validateByNameSettings(parameters.m_inputTypeMapping.m_byNameSettings);
+        DBInputTypeMappingParameters.validateByTypeSettings(parameters.m_inputTypeMapping.m_byTypeSettings);
+        DBOutputTypeMappingParameters.validateByNameSettings(parameters.m_outputTypeMapping.m_byNameSettings);
+        DBOutputTypeMappingParameters.validateByTypeSettings(parameters.m_outputTypeMapping.m_byTypeSettings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_appendInputColumnsModel.loadSettingsFrom(settings);
-        m_includeEmptyResultsModel.loadSettingsFrom(settings);
-        m_retainAllColumnsModel.loadSettingsFrom(settings);
-        m_failIfExceptionModel.loadSettingsFrom(settings);
-        m_knimeToExternal.loadSettingsFrom(settings);
-        m_externalToKnime.loadSettingsFrom(settings);
         m_sqlStatement = settings.getString(CFG_SQL_STATEMENT);
+        m_parameters = NodeParametersUtil.loadSettings(settings, ParameterizedDBSQLQueryScriptingNodeParameters.class);
     }
 
 }

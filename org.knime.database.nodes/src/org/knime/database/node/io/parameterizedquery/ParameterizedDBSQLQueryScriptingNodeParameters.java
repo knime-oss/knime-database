@@ -48,10 +48,18 @@
  */
 package org.knime.database.node.io.parameterizedquery;
 
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBInputTypeMappingMigration;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBOutputTypeMappingMigration;
+import org.knime.database.port.DBPortObject;
+import org.knime.database.session.DBSession;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.persistence.Persist;
 
 /**
@@ -61,12 +69,22 @@ import org.knime.node.parameters.persistence.Persist;
  */
 public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParameters {
 
-    // Needs to be named like this to persist it as "sql_statement"
-    String m_sql_statement = "";
-
     @Section(title = "Output Options")
     interface OutputOptionsSection {
     }
+
+    @Section(title = "Input Type Mapping")
+    @After(OutputOptionsSection.class)
+    interface InputTypeMapping {
+    }
+
+    @Section(title = "Output Type Mapping")
+    @After(InputTypeMapping.class)
+    interface OutputTypeMapping {
+    }
+
+    // Needs to be named like this to persist it as "sql_statement"
+    String m_sql_statement = ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT;
 
     @Widget(title = "Append input columns", description = """
             If selected, the columns from the input table will be appended to the output table.
@@ -99,4 +117,12 @@ public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParam
     @Persist(configKey = "fail_if_exception")
     @Layout(OutputOptionsSection.class)
     boolean m_failIfException = ParameterizedDBSQLQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION;
+
+    @Layout(InputTypeMapping.class)
+    @Migration(DBInputTypeMappingMigration.class)
+    DBInputTypeMappingParameters m_inputTypeMapping = new DBInputTypeMappingParameters();
+
+    @Layout(OutputTypeMapping.class)
+    @Migration(DBOutputTypeMappingMigration.class)
+    DBOutputTypeMappingParameters m_outputTypeMapping = new DBOutputTypeMappingParameters();
 }

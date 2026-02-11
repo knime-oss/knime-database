@@ -59,7 +59,6 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.DBNodeParameterUtil.DBTypeProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.AbstractByNameToColChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.ByNameInputMappingModification;
@@ -68,7 +67,7 @@ import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputM
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.ByTypeInputMappingModification;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.DynamicSQLTypeChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
-import org.knime.database.port.AbstractDBPortObject;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.DBTypeProvider;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -305,8 +304,9 @@ public class DBInputTypeMappingParameters implements NodeParameters {
 
         @Override
         public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
-            final var spec = context.getInPortSpec(0);
-            if (spec.isPresent() && spec.get() instanceof AbstractDBPortObject dbSpec && dbSpec.isSessionExists()) {
+            final var optSpec = DBTypeMappingUtils.getFirstDBPortSpec(context.getInPortSpecs());
+            if (optSpec.isPresent()) {
+                var dbSpec = optSpec.get();
                 final DBSession session = dbSpec.getDBSession();
 
                 final DBTypeMappingService<?, ?> mappingService =
@@ -350,8 +350,9 @@ public class DBInputTypeMappingParameters implements NodeParameters {
 
         @Override
         public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
-            final var spec = context.getInPortSpec(0);
-            if (spec.isPresent() && spec.get() instanceof AbstractDBPortObject dbSpec && dbSpec.isSessionExists()) {
+            final var optSpec = DBTypeMappingUtils.getFirstDBPortSpec(context.getInPortSpecs());
+            if (optSpec.isPresent()) {
+                var dbSpec = optSpec.get();
                 final DBSession session = dbSpec.getDBSession();
 
                 final DBTypeMappingService<?, ?> mappingService =

@@ -55,6 +55,8 @@ import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
@@ -64,10 +66,14 @@ import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputM
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByNameOutputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.widget.choices.Label;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;
@@ -211,7 +217,7 @@ public final class DBTypeMappingUtils {
             final var dataType = typeSettings[i].getFromType();
             mapping.addRule(dataType, typeSettings[i].getConsumptionPath(mappingService));
         }
-    
+
         return mapping;
     }
 
@@ -239,5 +245,46 @@ public final class DBTypeMappingUtils {
             mapping.addRule(typeSettings[i].getProductionPath(mappingService));
         }
         return mapping;
+    }
+
+    /**
+     * Get the first {@link DBPortObject} from the input port specs, if exists.
+     * <p>
+     * Note that this method returns {@link DBPortObject} which is the common super interface of both
+     * {@link DBSessionPortObjectSpec} and {@link DBDataPortObjectSpec}.
+     *
+     * @param inputPortSpecs the input port specs
+     * @return the first {@link DBPortObject} from the input port specs, if exists
+     */
+    static Optional<DBPortObject> getFirstDBPortSpec(final PortObjectSpec[] inputPortSpecs) {
+        for (var spec : inputPortSpecs) {
+            if (spec instanceof DBPortObject dbSpec && dbSpec.isSessionExists()) {
+                return Optional.of(dbSpec);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Provides the current {@link DBType} of the first connected input database or table. If no connection is
+     * available, {@link Optional#empty()} is returned.
+     */
+    static final class DBTypeProvider implements StateProvider<Optional<DBType>> {
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            initializer.computeBeforeOpenDialog();
+        }
+
+        @Override
+        public Optional<DBType> computeState(final NodeParametersInput context)
+            throws StateComputationFailureException {
+            final var optSpec = getFirstDBPortSpec(context.getInPortSpecs());
+            if (optSpec.isPresent()) {
+                var dbSpec = optSpec.get();
+                return Optional.of(dbSpec.getDBSession().getDBType());
+            }
+            return Optional.empty();
+        }
     }
 }

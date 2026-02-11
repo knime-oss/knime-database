@@ -52,6 +52,7 @@ import java.sql.SQLType;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
@@ -332,5 +333,43 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
             return null;
         }
 
+    }
+
+    /**
+     * Validate the 'by name' part of the DB type mapping settings.
+     *
+     * @param nameSettings the settings to validate
+     * @throws InvalidSettingsException if the settings are invalid
+     */
+    public static void validateByNameSettings(final ByNameOutputMappingSettings[] nameSettings)
+        throws InvalidSettingsException {
+        for (int i = 0; i < nameSettings.length; i++) {
+            final var nameSetting = nameSettings[i];
+            if (nameSetting.getFromType() == null) {
+                throw new InvalidSettingsException("Source type cannot be empty");
+            }
+            if (StringUtils.isBlank(nameSetting.getToType())) {
+                throw new InvalidSettingsException("Mapping to cannot be empty");
+            }
+        }
+    }
+
+    /**
+     * Validate the 'by type' part of the DB type mapping settings.
+     *
+     * @param typeSettings the settings to validate
+     * @throws InvalidSettingsException if the settings are invalid
+     */
+    public static void validateByTypeSettings(final ByTypeOutputMappingSettings[] typeSettings)
+        throws InvalidSettingsException {
+        for (int i = 0; i < typeSettings.length; i++) {
+            final var typeSetting = typeSettings[i];
+            if (typeSetting.getFromType() == null) {
+                throw new InvalidSettingsException("From type cannot be empty");
+            }
+            if (StringUtils.isBlank(typeSetting.getToType())) {
+                throw new InvalidSettingsException("To type cannot be empty");
+            }
+        }
     }
 }

@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.webui.typemapping;
 
+import java.util.List;
+
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
@@ -58,6 +60,8 @@ import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputM
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByNameOutputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings;
 import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.node.parameters.migration.ConfigMigration;
+import org.knime.node.parameters.migration.NodeParametersMigration;
 import org.knime.node.parameters.persistence.NodeParametersPersistor;
 
 /**
@@ -269,5 +273,59 @@ public final class DBTypeMappingPersistorUtils {
         static final String CONSUMER_FACTORY = "consumption_path_consumer";
 
         static final String CONVERTER_FACTORY = "consumption_path_converter";
+    }
+
+    /**
+     * Migration for the type mapping settings of input mappings. It loads the type mapping settings from the old format
+     * (if present) and migrates them to the new format.
+     */
+    public static final class DBInputTypeMappingMigration
+        implements NodeParametersMigration<DBInputTypeMappingParameters> {
+
+        private static DBInputTypeMappingParameters load(final NodeSettingsRO settings)
+            throws InvalidSettingsException {
+            final var newSettings = new DBInputTypeMappingParameters();
+
+            // Load the type mapping from old format
+            newSettings.m_byNameSettings = loadByNameInputSettings(settings);
+            newSettings.m_byTypeSettings = loadByTypeInputSettings(settings);
+
+            return newSettings;
+        }
+
+        @Override
+        public List<ConfigMigration<DBInputTypeMappingParameters>> getConfigMigrations() {
+            return List.of(//
+                ConfigMigration.builder(DBInputTypeMappingMigration::load) //
+                    .withDeprecatedConfigPath(INPUT_MAPPING_KEY) //
+                    .build());
+        }
+    }
+
+    /**
+     * Migration for the type mapping settings of output mappings. It loads the type mapping settings from the old
+     * format (if present) and migrates them to the new format.
+     */
+    public static final class DBOutputTypeMappingMigration
+        implements NodeParametersMigration<DBOutputTypeMappingParameters> {
+
+        private static DBOutputTypeMappingParameters load(final NodeSettingsRO settings)
+            throws InvalidSettingsException {
+            final var newSettings = new DBOutputTypeMappingParameters();
+
+            // Load the type mapping from old format
+            newSettings.m_byNameSettings = loadByNameOutputSettings(settings);
+            newSettings.m_byTypeSettings = loadByTypeOutputSettings(settings);
+
+            return newSettings;
+        }
+
+        @Override
+        public List<ConfigMigration<DBOutputTypeMappingParameters>> getConfigMigrations() {
+            return List.of(//
+                ConfigMigration.builder(DBOutputTypeMappingMigration::load) //
+                    .withDeprecatedConfigPath(OUTPUT_MAPPING_KEY) //
+                    .build());
+        }
     }
 }

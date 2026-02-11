@@ -73,6 +73,7 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.util.Pair;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.SQLCommand;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
@@ -86,6 +87,8 @@ import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.ParameterizedSQLStatementParser;
 import org.knime.database.node.io.StreamingDMLStatusListener;
 import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -103,7 +106,7 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ParameterizedDBManipulatorNodeModel.class);
 
-    private final ParameterizedDBManipulatorConfig m_config = new ParameterizedDBManipulatorConfig();
+    private ParameterizedDBManipulatorScriptingNodeParameters m_parameters;
 
     private final ParameterizedSQLStatementParser m_statementParser = new ParameterizedSQLStatementParser(this);
 
@@ -117,6 +120,10 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        if (m_parameters == null) {
+            m_parameters =
+                NodeParametersUtil.createSettings(ParameterizedDBManipulatorScriptingNodeParameters.class, inSpecs);
+        }
 
         final DataTableSpec tableSpec = DBNodeModelHelper.asDataTableSpec(inSpecs[0]);
 
@@ -124,7 +131,7 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
 
         final DBSession session = sessionSpec.getDBSession();
 
-        final DataTableSpec dataOutputSpec = m_config.getShowStatus().getBooleanValue() ? new DataTableSpec(tableSpec,
+        final DataTableSpec dataOutputSpec = m_parameters.m_showStatus ? new DataTableSpec(tableSpec,
             StreamingDMLStatusListener.createStatusAndErrorTableSpec(COL_PREFIX, tableSpec)) : tableSpec;
 
         final DBTypeMappingService<?, ?> mappingService =
@@ -132,7 +139,11 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionSpec.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                m_parameters.m_outputTypeMapping.m_byTypeSettings //
+            ));
 
         if (!knimeToExternal.isValid()) {
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
@@ -171,7 +182,7 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
         final DataTableRowInput dataInput = new DataTableRowInput(inTable);
         final DataTableSpec tableSpec = dataInput.getDataTableSpec();
         final DBSessionPortObject sessionPort = (DBSessionPortObject)inData[1];
-        final BufferedDataTableRowOutput dataOutput = m_config.getShowStatus().getBooleanValue()
+        final BufferedDataTableRowOutput dataOutput = m_parameters.m_showStatus
             ? new BufferedDataTableRowOutput(exec
                 .createDataContainer(StreamingDMLStatusListener.createStatusAndErrorTableSpec(COL_PREFIX, tableSpec)))
             : null;
@@ -189,22 +200,26 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
 
         final DataTableSpec inSpec = rowInput.getDataTableSpec();
         final InputData inputData = new InputData(rowInput, size);
-        final int batchSize = m_config.getBatchSize().getIntValue();
-        final boolean failOnError = m_config.getFailOnError().getBooleanValue();
+        final int batchSize = m_parameters.m_batchSize;
+        final boolean failOnError = m_parameters.m_failOnError;
         final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
         final Pair<SQLCommand, List<String>> pair =
-            m_statementParser.parseSQLCommand(m_config.getSQLStatement().getStringValue(), inSpec);
+            m_statementParser.parseSQLCommand(m_parameters.m_sqlStatemt, inSpec);
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionPortObject.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                m_parameters.m_outputTypeMapping.m_byTypeSettings //
+            ));
 
-        final DMLStatusListener statusListener = dataOutput == null ? null // Forced line break.
-            : m_config.getShowStatus().getBooleanValue() // Forced line break.
-                ? statusOutputOnly // Forced line break.
+        final DMLStatusListener statusListener = dataOutput == null ? null //
+            : m_parameters.m_showStatus //
+                ? statusOutputOnly //
                     ? StreamingDMLStatusListener.forStreamingStatusOnly(dataOutput)
                     : StreamingDMLStatusListener.forStreamingInputWithStatus(dataOutput)
                 : StreamingDMLStatusListener.forStreamingUnchangedInput(dataOutput);
@@ -240,17 +255,24 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
+        var parameters = m_parameters == null //
+            ? NodeParametersUtil.createSettings(ParameterizedDBManipulatorScriptingNodeParameters.class) //
+            : m_parameters;
+        NodeParametersUtil.saveSettings(ParameterizedDBManipulatorScriptingNodeParameters.class, parameters, settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
+        var parameters =
+            NodeParametersUtil.loadSettings(settings, ParameterizedDBManipulatorScriptingNodeParameters.class);
+        DBOutputTypeMappingParameters.validateByNameSettings(parameters.m_outputTypeMapping.m_byNameSettings);
+        DBOutputTypeMappingParameters.validateByTypeSettings(parameters.m_outputTypeMapping.m_byTypeSettings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettingsFrom(settings);
+        m_parameters =
+            NodeParametersUtil.loadSettings(settings, ParameterizedDBManipulatorScriptingNodeParameters.class);
     }
 
 }

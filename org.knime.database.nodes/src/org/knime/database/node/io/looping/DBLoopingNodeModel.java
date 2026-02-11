@@ -82,6 +82,7 @@ import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.util.Pair;
 import org.knime.core.util.UniqueNameGenerator;
+import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
@@ -95,6 +96,9 @@ import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.ParameterizedSQLStatementParser;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
@@ -126,7 +130,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
      */
     private static final String DEF_ERROR_COL_NAME = "Error";
 
-    private DBLoopingConfig m_config = new DBLoopingConfig();
+    private DBLoopingScriptingNodeParameters m_parameters;
 
     /**
      * Gets the default SQL statement with table alias.
@@ -146,8 +150,6 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
     private OutputConfig m_outputConfig = null;
 
-    private int m_numberOfValuesPerQuery = DEFAULT_NUMBER_OF_VALUES_PER_QUERY;
-
     /**
      * Constructs the {@link DBLoopingNodeModel}.
      */
@@ -158,19 +160,26 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        if (m_parameters == null) {
+            m_parameters = NodeParametersUtil.createSettings(DBLoopingScriptingNodeParameters.class, inSpecs);
+        }
 
         final DataTableSpec tableSpec = DBNodeModelHelper.asDataTableSpec(inSpecs[0]);
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[1]);
         final DBSession session = dbPortSpec.getDBSession();
 
-        validateNumberOfValuesPerQuery(m_config.getNoValuesPerQuery().getIntValue());
+        validateNumberOfValuesPerQuery(m_parameters.m_noValuesPerQuery);
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
         final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_config.getExternalToKnime().getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                m_parameters.m_inputTypeMapping.m_byNameSettings, //
+                m_parameters.m_inputTypeMapping.m_byTypeSettings //
+            ));
 
         if (!externalToKnime.isValid()) {
             throw new InvalidSettingsException("The input data type mapping configuration is not valid.");
@@ -178,23 +187,26 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortSpec.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(m_config.getKnimeToExternal().getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                m_parameters.m_outputTypeMapping.m_byTypeSettings //
+            ));
 
         if (!knimeToExternal.isValid()) {
             throw new InvalidSettingsException("The output data type mapping configuration is not valid.");
         }
 
-        m_numberOfValuesPerQuery = m_config.getNoValuesPerQuery().getIntValue();
         final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
 
-        String sqlStatement = m_config.getSqlStatement().getStringValue();
+        String sqlStatement = m_parameters.m_sql_statement;
         if (StringUtils.isBlank(sqlStatement)
                 || sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
             sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
         }
 
         final Pair<SQLQuery, List<String>> parsingResult =
-                m_statementParser.parseSQLStatement(sqlStatement, tableSpec, inputQuery, m_numberOfValuesPerQuery);
+            m_statementParser.parseSQLStatement(sqlStatement, tableSpec, inputQuery, m_parameters.m_noValuesPerQuery);
         m_dataColumns = parsingResult.getSecond();
 
         DataTableSpec outputTableSpec = null;
@@ -238,11 +250,19 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObject.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(m_config.getKnimeToExternal().getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                m_parameters.m_outputTypeMapping.m_byTypeSettings //
+            ));
 
         final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObject.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_config.getExternalToKnime().getDataTypeMappingConfiguration(mappingService));
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                m_parameters.m_inputTypeMapping.m_byNameSettings, //
+                m_parameters.m_inputTypeMapping.m_byTypeSettings //
+            ));
 
         return createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, tableSpec, query);
     }
@@ -258,10 +278,17 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
     }
 
     private InputConfig createInputConfig(final DataTableSpec tableSpec) {
-        return new InputConfig(m_config.getAppendInputColumns().getBooleanValue(),
-            m_config.getIncludeEmptyResults().getBooleanValue(), m_config.getRetainAllColumns().getBooleanValue(),
-            m_config.getFailIfException().getBooleanValue(), tableSpec, m_dataColumns,
-            m_config.getAggregateByRow().getBooleanValue(), true, m_numberOfValuesPerQuery);
+        return new InputConfig( //
+            m_parameters.m_appendInputColumns, //
+            m_parameters.m_includeEmptyResults, //
+            m_parameters.m_retainAllColumns, //
+            m_parameters.m_failIfException, //
+            tableSpec, //
+            m_dataColumns, //
+            m_parameters.m_aggregateByRow, //
+            true, //
+            m_parameters.m_noValuesPerQuery //
+        );
     }
 
     private static DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
@@ -304,14 +331,14 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
         final DataTableSpec tableSpec = dataTable.getSpec();
 
-        validateNumberOfValuesPerQuery(m_config.getNoValuesPerQuery().getIntValue());
+        validateNumberOfValuesPerQuery(m_parameters.m_noValuesPerQuery);
 
         final String inputQuery = dataObject.getSpec().getData().getQuery().getQuery();
 
-        m_numberOfValuesPerQuery = m_config.getReadAll().getBooleanValue() ? Math.toIntExact(dataTable.size())
-            : m_config.getNoValuesPerQuery().getIntValue();
+        var numberOfValuesPerQuery = m_parameters.m_readAll ? Math.toIntExact(dataTable.size())
+            : m_parameters.m_noValuesPerQuery;
 
-        String sqlStatement = m_config.getSqlStatement().getStringValue();
+        String sqlStatement = m_parameters.m_sql_statement;
         if (StringUtils.isBlank(sqlStatement)
                 || sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
             sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
@@ -319,7 +346,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
         final Pair<SQLQuery, List<String>> parsingResult =
                 m_statementParser.parseSQLStatement(sqlStatement, tableSpec,
-                    inputQuery, m_numberOfValuesPerQuery);
+                    inputQuery, numberOfValuesPerQuery);
         m_dataColumns = parsingResult.getSecond();
 
         final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createFileStoreFactoryCreator(exec);
@@ -365,7 +392,11 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
                 final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbDataPortObject
                     .getKnimeToExternalTypeMapping().resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-                    .with(m_config.getKnimeToExternal().getDataTypeMappingConfiguration(mappingService));
+                    .with(DBTypeMappingUtils.createOutputMapping( //
+                        mappingService, //
+                        m_parameters.m_outputTypeMapping.m_byNameSettings, //
+                        m_parameters.m_outputTypeMapping.m_byTypeSettings //
+                    ));
 
                 exec.setMessage("Execute query...");
                 reader.read(exec, inputConfig, knimeToExternal, dataInput, m_outputConfig, dataOutput, errorOutput);
@@ -386,7 +417,6 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
     @Override
     protected void resetInternal() {
-        m_numberOfValuesPerQuery = DEFAULT_NUMBER_OF_VALUES_PER_QUERY;
         m_dataColumns = null;
         m_outputConfig = null;
         m_outputErrorSpec = null;
@@ -394,18 +424,24 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
+        var parameters = m_parameters == null //
+            ? NodeParametersUtil.createSettings(DBLoopingScriptingNodeParameters.class) //
+            : m_parameters;
+        NodeParametersUtil.saveSettings(DBLoopingScriptingNodeParameters.class, parameters, settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-        m_config.getNoValuesPerQuery().loadSettingsFrom(settings);
-        validateNumberOfValuesPerQuery(m_config.getNoValuesPerQuery().getIntValue());
+        var parameters = NodeParametersUtil.loadSettings(settings, DBLoopingScriptingNodeParameters.class);
+        validateNumberOfValuesPerQuery(parameters.m_noValuesPerQuery);
+        DBInputTypeMappingParameters.validateByNameSettings(parameters.m_inputTypeMapping.m_byNameSettings);
+        DBInputTypeMappingParameters.validateByTypeSettings(parameters.m_inputTypeMapping.m_byTypeSettings);
+        DBOutputTypeMappingParameters.validateByNameSettings(parameters.m_outputTypeMapping.m_byNameSettings);
+        DBOutputTypeMappingParameters.validateByTypeSettings(parameters.m_outputTypeMapping.m_byTypeSettings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettingsFrom(settings);
+        m_parameters = NodeParametersUtil.loadSettings(settings, DBLoopingScriptingNodeParameters.class);
     }
 }

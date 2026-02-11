@@ -48,8 +48,16 @@
  */
 package org.knime.database.node.io.looping;
 
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBInputTypeMappingMigration;
+import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBOutputTypeMappingMigration;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.layout.After;
+import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.persistence.Persist;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinValidation.IsNonNegativeValidation;
@@ -61,25 +69,40 @@ import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinVa
  */
 class DBLoopingScriptingNodeParameters implements NodeParameters {
 
+    @Section(title = "Loop Settings")
+    interface LoopSettings {
+    }
+
+    @Section(title = "Input Type Mapping")
+    @After(LoopSettings.class)
+    interface InputTypeMapping {
+    }
+
+    @Section(title = "Output Type Mapping")
+    @After(InputTypeMapping.class)
+    interface OutputTypeMapping {
+    }
+
     // Needs to be named like this to persist it as "sql_statement"
     String m_sql_statement = "SELECT * FROM #table#";
 
-    @Widget(title = "No of values per query",
-        description = """
-                Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows
-                from the input KNIME data table within each query send to the database for execution.
-                The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a
-                table with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in
-                the last query send to the database.
-                """)
+    @Widget(title = "No of values per query", description = """
+            Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows
+            from the input KNIME data table within each query send to the database for execution.
+            The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a
+            table with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in
+            the last query send to the database.
+            """)
     @NumberInputWidget(minValidation = IsNonNegativeValidation.class)
     @Persist(configKey = "values_per_query")
-    int m_noValuesPerQuery = 1;
+    @Layout(LoopSettings.class)
+    int m_noValuesPerQuery = DBLoopingNodeModel.DEFAULT_NUMBER_OF_VALUES_PER_QUERY;
 
     @Widget(title = "Read all", description = """
             Execute a single query with all values of the selected columns from the input table.
             """)
     @Persist(configKey = "read_all")
+    @Layout(LoopSettings.class)
     boolean m_readAll = true;
 
     @Widget(title = "Aggregate by row", description = """
@@ -87,6 +110,7 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
             If the query returns multiple results each column values are aggregated into a collection.
             """)
     @Persist(configKey = "aggregate_by_row")
+    @Layout(LoopSettings.class)
     boolean m_aggregateByRow = false;
 
     @Widget(title = "Append input columns", description = """
@@ -94,6 +118,7 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
             output table. Only columns that are used in the looping SQL statement will be appended.
             """)
     @Persist(configKey = "append_input_columns")
+    @Layout(LoopSettings.class)
     boolean m_appendInputColumns = true;
 
     @Widget(title = "Include empty results", description = """
@@ -101,6 +126,7 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
             All input rows will be retained.
             """)
     @Persist(configKey = "include_empty_results")
+    @Layout(LoopSettings.class)
     boolean m_includeEmptyResults = false;
 
     @Widget(title = "Retain all columns", description = """
@@ -108,6 +134,7 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
             will be appended to the output table.
             """)
     @Persist(configKey = "retain_all_columns")
+    @Layout(LoopSettings.class)
     boolean m_retainAllColumns = false;
 
     @Widget(title = "Fail on error", description = """
@@ -115,5 +142,14 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
             node will continue executing and all errors will be collected in the second output table.
             """)
     @Persist(configKey = "fail_if_exception")
+    @Layout(LoopSettings.class)
     boolean m_failIfException = true;
+
+    @Layout(InputTypeMapping.class)
+    @Migration(DBInputTypeMappingMigration.class)
+    DBInputTypeMappingParameters m_inputTypeMapping = new DBInputTypeMappingParameters();
+
+    @Layout(OutputTypeMapping.class)
+    @Migration(DBOutputTypeMappingMigration.class)
+    DBOutputTypeMappingParameters m_outputTypeMapping = new DBOutputTypeMappingParameters();
 }

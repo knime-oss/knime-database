@@ -55,24 +55,13 @@ import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
 
 /**
- * Abstract factory class for nodes using the WebUI SQL Editor. Activates the WebUI dialog if the feature flag
- * <code>org.knime.database.sql.ui.mode</code> is set to "js" or if the application is running in headless mode for
- * remote workflow editing.
+ * Abstract factory class for nodes using the WebUI SQL Editor.
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
  * @param <T> the concrete type of the {@link NodeModel}
  */
 @SuppressWarnings("restriction")
 public abstract class SQLEditorNodeFactory<T extends NodeModel> extends NodeFactory<T> implements NodeDialogFactory {
-
-    private static final boolean HAS_WEBUI_DIALOG = //
-        "js".equals(System.getProperty("org.knime.database.sql.ui.mode")) // feature flag for new SQL editor
-            || Boolean.getBoolean("java.awt.headless"); // headless (remote workflow editing) -> we enforce webUI dialog
-
-    @Override
-    public final boolean hasNodeDialog() {
-        return HAS_WEBUI_DIALOG;
-    }
 
     @Override
     public final boolean hasDialog() { // NOSONAR - need to override the deprecated method here
@@ -81,15 +70,6 @@ public abstract class SQLEditorNodeFactory<T extends NodeModel> extends NodeFact
 
     @Override
     public final NodeDialogPane createNodeDialogPane() { // NOSONAR - need to override the deprecated method here
-        return HAS_WEBUI_DIALOG ? NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog())
-            : createLegacyNodeDialogPane();
+        return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
     }
-
-    /**
-     * Creates the legacy {@link NodeDialogPane} for this node. This method is only called if the WebUI dialog is not
-     * activated.
-     *
-     * @return the legacy node dialog pane
-     */
-    public abstract NodeDialogPane createLegacyNodeDialogPane();
 }

@@ -46,7 +46,6 @@
 
 package org.knime.database.node.io.reader.query;
 
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractScriptingNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
@@ -77,10 +76,5 @@ public final class DBQueryReaderNodeFactory extends SQLEditorNodeFactory<DBQuery
     @Override
     public AbstractScriptingNodeDialog createNodeDialog() {
         return new DBQueryReaderScriptingNodeDialog();
-    }
-
-    @Override
-    public NodeDialogPane createLegacyNodeDialogPane() {
-        return new DBQueryReaderNodeDialog();
     }
 }

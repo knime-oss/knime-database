@@ -46,7 +46,6 @@
 
 package org.knime.database.node.manipulation.query;
 
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.NodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
@@ -77,10 +76,5 @@ public final class DBSQLQueryNodeFactory extends SQLEditorNodeFactory<DBSQLQuery
     @SuppressWarnings("restriction") // webUI API is still restricted
     public NodeDialog createNodeDialog() {
         return new DBSQLQueryWebUINodeDialog();
-    }
-
-    @Override
-    public NodeDialogPane createLegacyNodeDialogPane() {
-        return new DBSQLQueryNodeDialog();
     }
 }

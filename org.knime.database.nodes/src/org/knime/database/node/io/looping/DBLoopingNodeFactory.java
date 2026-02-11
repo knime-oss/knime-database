@@ -46,7 +46,6 @@
 
 package org.knime.database.node.io.looping;
 
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractScriptingNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
@@ -76,10 +75,5 @@ public class DBLoopingNodeFactory extends SQLEditorNodeFactory<DBLoopingNodeMode
     @Override
     public AbstractScriptingNodeDialog createNodeDialog() {
         return new DBLoopingScriptingNodeDialog();
-    }
-
-    @Override
-    public NodeDialogPane createLegacyNodeDialogPane() {
-        return new DBLoopingNodeDialog();
     }
 }

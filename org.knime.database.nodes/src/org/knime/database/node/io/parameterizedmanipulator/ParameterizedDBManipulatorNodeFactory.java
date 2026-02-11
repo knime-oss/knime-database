@@ -46,7 +46,6 @@
 
 package org.knime.database.node.io.parameterizedmanipulator;
 
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractScriptingNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
@@ -72,11 +71,6 @@ public class ParameterizedDBManipulatorNodeFactory extends SQLEditorNodeFactory<
     public NodeView<ParameterizedDBManipulatorNodeModel> createNodeView(final int viewIndex,
         final ParameterizedDBManipulatorNodeModel nodeModel) {
         return null;
-    }
-
-    @Override
-    public NodeDialogPane createLegacyNodeDialogPane() {
-        return new ParameterizedDBManipulatorNodeDialog();
     }
 
     @Override

@@ -46,7 +46,6 @@
 
 package org.knime.database.node.io.parameterizedquery;
 
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.scripting.AbstractScriptingNodeDialog;
 import org.knime.database.node.webui.sql.SQLEditorNodeFactory;
@@ -77,10 +76,5 @@ public class ParameterizedDBSQLQueryNodeFactory extends SQLEditorNodeFactory<Par
     @Override
     public AbstractScriptingNodeDialog createNodeDialog() {
         return new ParameterizedDBSQLQueryScriptingNodeDialog();
-    }
-
-    @Override
-    public NodeDialogPane createLegacyNodeDialogPane() {
-        return new ParameterizedDBSQLQueryNodeDialog();
     }
 }

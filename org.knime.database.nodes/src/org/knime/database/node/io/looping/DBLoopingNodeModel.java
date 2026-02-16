@@ -216,7 +216,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
                 final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
                 m_outputConfig = createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, tableSpec,
-                    parsingResult.getFirst());
+                    parsingResult.getFirst(), m_parameters.m_noValuesPerQuery);
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
 
             } catch (Exception e) {
@@ -240,8 +240,8 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
     }
 
     private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactoryCreator fsf,
-        final DBPortObject dbPortObject, final DataTableSpec tableSpec, final SQLQuery query)
-        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        final DBPortObject dbPortObject, final DataTableSpec tableSpec, final SQLQuery query,
+        final int numberOfValuesPerQuery) throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
         final DBSession session = dbPortObject.getDBSession();
 
@@ -264,20 +264,22 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
                 m_parameters.m_inputTypeMapping.m_byTypeSettings //
             ));
 
-        return createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, tableSpec, query);
+        return createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, tableSpec, query,
+            numberOfValuesPerQuery);
     }
 
     private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactoryCreator fsf,
         final DBSession session, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final DataTableSpec tableSpec,
-        final SQLQuery query) throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        final SQLQuery query, final int numberOfValuesPerQuery)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
-        final InputConfig inputConfig = createInputConfig(tableSpec);
+        final InputConfig inputConfig = createInputConfig(tableSpec, numberOfValuesPerQuery);
         return session.getAgent(DBReader.class).createOutputConfig(exec, fsf, inputConfig, knimeToExternal,
             externalToKnime, query);
     }
 
-    private InputConfig createInputConfig(final DataTableSpec tableSpec) {
+    private InputConfig createInputConfig(final DataTableSpec tableSpec, final int numberOfValuesPerQuery) {
         return new InputConfig( //
             m_parameters.m_appendInputColumns, //
             m_parameters.m_includeEmptyResults, //
@@ -287,7 +289,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
             m_dataColumns, //
             m_parameters.m_aggregateByRow, //
             true, //
-            m_parameters.m_noValuesPerQuery //
+            numberOfValuesPerQuery //
         );
     }
 
@@ -316,7 +318,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
     @Override
     public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
         final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return createOperator();
+        return createOperator(m_parameters.m_noValuesPerQuery);
     }
 
     @Override
@@ -335,8 +337,8 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
         final String inputQuery = dataObject.getSpec().getData().getQuery().getQuery();
 
-        var numberOfValuesPerQuery = m_parameters.m_readAll ? Math.toIntExact(dataTable.size())
-            : m_parameters.m_noValuesPerQuery;
+        var numberOfValuesPerQuery =
+            m_parameters.m_readAll ? Math.toIntExact(dataTable.size()) : m_parameters.m_noValuesPerQuery;
 
         String sqlStatement = m_parameters.m_sql_statement;
         if (StringUtils.isBlank(sqlStatement)
@@ -350,7 +352,8 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
         m_dataColumns = parsingResult.getSecond();
 
         final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createFileStoreFactoryCreator(exec);
-        m_outputConfig = createOutputConfig(exec, fsf, dataObject, tableSpec, parsingResult.getFirst());
+        m_outputConfig =
+            createOutputConfig(exec, fsf, dataObject, tableSpec, parsingResult.getFirst(), numberOfValuesPerQuery);
 
         final BufferedDataTableRowOutput dataOutput =
             new BufferedDataTableRowOutput(exec.createDataContainer(m_outputConfig.getOutputDataSpec()));
@@ -360,12 +363,12 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
 
         final PortOutput[] output = new PortOutput[]{dataOutput, errorOutput};
 
-        createOperator().runFinal(new PortInput[]{tableRowInput, dbPortObject}, output, exec);
+        createOperator(numberOfValuesPerQuery).runFinal(new PortInput[]{tableRowInput, dbPortObject}, output, exec);
 
         return new BufferedDataTable[]{dataOutput.getDataTable(), errorOutput.getDataTable()};
     }
 
-    private StreamableOperator createOperator() {
+    private StreamableOperator createOperator(final int numberOfValuesPerQuery) {
         return new StreamableOperator() {
             @Override
             public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
@@ -385,7 +388,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
                 final RowOutput errorOutput = (RowOutput)outputPorts[1]; // errors output port
 
                 final DBReader reader = session.getAgent(DBReader.class);
-                final InputConfig inputConfig = createInputConfig(dataInput.getDataTableSpec());
+                final InputConfig inputConfig = createInputConfig(dataInput.getDataTableSpec(), numberOfValuesPerQuery);
 
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());

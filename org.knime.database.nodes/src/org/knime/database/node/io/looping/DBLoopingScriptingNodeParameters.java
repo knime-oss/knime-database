@@ -52,7 +52,10 @@ import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBInputTypeMappingMigration;
 import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBOutputTypeMappingMigration;
+import org.knime.database.port.DBPortObject;
+import org.knime.database.session.DBSession;
 import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
@@ -152,4 +155,25 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
     @Layout(OutputTypeMapping.class)
     @Migration(DBOutputTypeMappingMigration.class)
     DBOutputTypeMappingParameters m_outputTypeMapping = new DBOutputTypeMappingParameters();
+
+    /**
+     * Default constructor if no context is available.
+     */
+    protected DBLoopingScriptingNodeParameters() {
+    }
+
+    /**
+     * Determines the default SQL statement based on the provided context and assigns it to {@link #m_sql_statement}.
+     *
+     * @param context the context containing the input port specifications to determine the default SQL statement
+     */
+    protected DBLoopingScriptingNodeParameters(final NodeParametersInput context) {
+        m_sql_statement = context.getInPortSpec(1) //
+            .filter(DBPortObject.class::isInstance) // note: this is the super interface for the spec classes
+            .map(DBPortObject.class::cast) //
+            .map(DBPortObject::getDBSession) //
+            .map(DBSession::getDialect) //
+            .map(DBLoopingNodeModel::getDefaultSqlStatementWithAlias) //
+            .orElse(DBLoopingNodeModel.DEFAULT_SQL_STATEMENT);
+    }
 }

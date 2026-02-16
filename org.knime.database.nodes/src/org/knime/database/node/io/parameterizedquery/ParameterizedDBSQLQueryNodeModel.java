@@ -158,7 +158,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return "SELECT * FROM " + dialect.asTable(TABLE_PLACEHOLDER, "table");
     }
 
-    private String m_sqlStatement = DEFAULT_SQL_STATEMENT;
     private ParameterizedDBSQLQueryScriptingNodeParameters m_parameters;
 
     private final ParameterizedSQLStatementParser m_statementParser = new ParameterizedSQLStatementParser(this);
@@ -183,6 +182,10 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             m_parameters =
                 NodeParametersUtil.createSettings(ParameterizedDBSQLQueryScriptingNodeParameters.class, inSpecs);
         }
+        if (StringUtils.isBlank(m_parameters.m_sql_statement)) {
+            throw new InvalidSettingsException("SQL Statement cannot be empty.");
+        }
+
 
         final DataTableSpec tableSpec = DBNodeModelHelper.asDataTableSpec(inSpecs[0]);
 
@@ -217,12 +220,9 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             throw new InvalidSettingsException("The output data type mapping configuration is not valid.");
         }
 
-        if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
-            m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
-        }
         final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
         final Pair<SQLQuery, List<String>> parsingResult =
-                m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
+            m_statementParser.parseSQLStatement(m_parameters.m_sql_statement, tableSpec, inputQuery);
         m_dataColumns = parsingResult.getSecond();
 
         DataTableSpec outputTableSpec = null;
@@ -332,12 +332,13 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final String inputQuery = dataObject.getSpec().getData().getQuery().getQuery();
 
-            if (DEFAULT_SQL_STATEMENT.equals(m_sqlStatement)) {
-                m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
+            var sqlStatement = m_parameters.m_sql_statement;
+            if (DEFAULT_SQL_STATEMENT.equals(sqlStatement)) {
+                sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
             }
 
             final Pair<SQLQuery, List<String>> parsingResult =
-                m_statementParser.parseSQLStatement(m_sqlStatement, paramsSpec, inputQuery);
+                m_statementParser.parseSQLStatement(sqlStatement, paramsSpec, inputQuery);
 
             final SQLQuery query = parsingResult.getFirst();
 
@@ -420,7 +421,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        settings.addString(CFG_SQL_STATEMENT, m_sqlStatement);
         var parameters = m_parameters == null //
             ? NodeParametersUtil.createSettings(ParameterizedDBSQLQueryScriptingNodeParameters.class) //
             : m_parameters;
@@ -429,9 +429,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        if (StringUtils.isBlank(settings.getString(CFG_SQL_STATEMENT))) {
-            throw new InvalidSettingsException("SQL Statement cannot be empty.");
-        }
         var parameters =
             NodeParametersUtil.loadSettings(settings, ParameterizedDBSQLQueryScriptingNodeParameters.class);
         DBInputTypeMappingParameters.validateByNameSettings(parameters.m_inputTypeMapping.m_byNameSettings);
@@ -442,7 +439,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_sqlStatement = settings.getString(CFG_SQL_STATEMENT);
         m_parameters = NodeParametersUtil.loadSettings(settings, ParameterizedDBSQLQueryScriptingNodeParameters.class);
     }
 

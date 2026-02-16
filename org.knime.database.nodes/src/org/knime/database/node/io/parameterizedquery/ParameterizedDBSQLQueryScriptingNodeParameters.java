@@ -55,6 +55,7 @@ import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBO
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
@@ -125,4 +126,25 @@ public class ParameterizedDBSQLQueryScriptingNodeParameters implements NodeParam
     @Layout(OutputTypeMapping.class)
     @Migration(DBOutputTypeMappingMigration.class)
     DBOutputTypeMappingParameters m_outputTypeMapping = new DBOutputTypeMappingParameters();
+
+    /**
+     * Default constructor if no context is available.
+     */
+    protected ParameterizedDBSQLQueryScriptingNodeParameters() {
+    }
+
+    /**
+     * Determines the default SQL statement based on the provided context and assigns it to {@link #m_sql_statement}.
+     *
+     * @param context the context containing the input port specifications to determine the default SQL statement
+     */
+    protected ParameterizedDBSQLQueryScriptingNodeParameters(final NodeParametersInput context) {
+        m_sql_statement = context.getInPortSpec(1) //
+            .filter(DBPortObject.class::isInstance) // note: this is the super interface for the spec classes
+            .map(DBPortObject.class::cast) //
+            .map(DBPortObject::getDBSession) //
+            .map(DBSession::getDialect) //
+            .map(ParameterizedDBSQLQueryNodeModel::getDefaultSqlStatementWithAlias) //
+            .orElse(ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT);
+    }
 }

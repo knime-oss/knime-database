@@ -24,6 +24,8 @@ import { NodeParametersPanel } from "@knime/scripting-editor/parameters";
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
 import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrowser.vue";
 import { getDBInitialData } from "@/shared/db-initial-data";
+import DBEvaluateButton from "@/shared/preview/DBEvaluateButton.vue";
+import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
 
 const initialData = getDBInitialData();
 const inputOutputItems = [initialData.flowVariables];
@@ -51,6 +53,12 @@ useStaticCompletionProvider("sql", initialData.staticCompletionItems);
         right: 360,
         bottom: 300,
       }"
+      :additional-bottom-pane-tab-content="[
+        {
+          label: 'Output preview',
+          slotName: 'bottomPaneTabSlot:outputPreview',
+        },
+      ]"
       :to-settings="toSettings"
     >
       <template #left-pane>
@@ -71,6 +79,12 @@ useStaticCompletionProvider("sql", initialData.staticCompletionItems);
       </template>
       <template #right-pane>
         <NodeParametersPanel ref="nodeParametersPanel" />
+      </template>
+      <template #bottomPaneTabSlot:outputPreview="{ grabFocus }">
+        <DBOutputPreview @output-preview-updated="grabFocus()" />
+      </template>
+      <template #code-editor-controls="{ showButtonText }">
+        <DBEvaluateButton :show-button-text="showButtonText" />
       </template>
     </ScriptingEditor>
   </main>

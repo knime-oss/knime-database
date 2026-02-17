@@ -90,11 +90,11 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
     String m_sql_statement = "SELECT * FROM #table#";
 
     @Widget(title = "No of values per query", description = """
-            Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows
-            from the input KNIME data table within each query send to the database for execution.
-            The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a
+            Specifies the number of values sent with each SQL query e.g. 3 will result in using the values of 3 rows
+            from the input KNIME data table within each query sent to the database for execution.
+            The last query will use <i>NULL</i> for any missing values in the last query e.g. the last query for a
             table with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in
-            the last query send to the database.
+            the last query sent to the database.
             """)
     @NumberInputWidget(minValidation = IsNonNegativeValidation.class)
     @Persist(configKey = "values_per_query")

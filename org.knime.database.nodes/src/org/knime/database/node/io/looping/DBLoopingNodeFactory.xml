@@ -61,11 +61,11 @@
                 identifier at the current cursor position (replacing the selection, if any).
             </option>
                <option name="No of values per query">
-                Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows from 
-                the input KNIME data table within each query send to the database for execution. 
-                The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a table 
-                with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in the last 
-                query send to the database.
+                Specifies the number of values sent with each SQL query e.g. 3 will result in using the values of 3 rows from
+                the input KNIME data table within each query sent to the database for execution.
+                The last query will use <i>NULL</i> for any missing values in the last query e.g. the last query for a table
+                with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in the last
+                query sent to the database.
             </option>
             <option name="Read all">
                 Execute a single query with all values of the selected columns from the input table.

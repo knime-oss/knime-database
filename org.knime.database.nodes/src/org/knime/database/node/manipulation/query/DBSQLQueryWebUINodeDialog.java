@@ -48,11 +48,22 @@
  */
 package org.knime.database.node.manipulation.query;
 
+import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
+
+import java.util.regex.Matcher;
+
+import org.knime.base.util.flowvariable.FlowVariableResolver;
+import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.webui.data.RpcDataService.RpcDataServiceBuilder;
 import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils;
-import org.knime.database.node.webui.sql.DBOutputTablePreview;
+import org.knime.core.webui.node.dialog.scripting.ScriptingService;
+import org.knime.database.SQLQuery;
+import org.knime.database.node.manipulation.query.DBSQLQueryWebUINodeDialog.DBSQLQueryScriptingService;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
+import org.knime.database.node.webui.sql.SQLEditorPreviewScriptingService;
+import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
  * The dialog for the DB SQL Query node using the WebUI framework.
@@ -63,13 +74,38 @@ import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 public class DBSQLQueryWebUINodeDialog extends SQLEditorNodeDialog<DBSQLQueryScriptingService> {
 
     DBSQLQueryWebUINodeDialog() {
-        super("db-query", "sql_statement", DBSQLQueryScriptingNodeParameters.class,
-            new DBSQLQueryScriptingService(new DBOutputTablePreview()));
+        super("db-query", "sql_statement", DBSQLQueryScriptingNodeParameters.class, new DBSQLQueryScriptingService());
     }
 
     @Override
     protected RpcDataServiceBuilder getDataServiceBuilder(final NodeContext context) {
         return super.getDataServiceBuilder(context) //
             .addService(OutputTablePreviewUtils.INITIAL_DATA_SERVICE_NAME, m_scriptingService.getTablePreview());
+    }
+
+    /**
+     * {@link ScriptingService} implementation for the DB Query node.
+     */
+    static final class DBSQLQueryScriptingService extends SQLEditorPreviewScriptingService {
+
+        DBSQLQueryScriptingService() {
+            super(new DefaultSQLEditorCodeSuggestionPromptProvider(new DBSQLQueryNodeFactory()));
+        }
+
+        @Override
+        protected SQLQuery resolveQuery(final String configuredQuery) {
+            DBDataPortObjectSpec inputSpecs;
+            try {
+                inputSpecs = DBNodeDialogHelper.asDBDataPortObjectSpec(getWorkflowControl().getInputSpec()[0]);
+            } catch (NotConfigurableException e) {
+                // this should never happen because the preview evaluation is disabled if the input is not usable
+                throw new IllegalStateException(e.getMessage(), e);
+            }
+            var inQuery = inputSpecs.getData().getQuery().getQuery();
+            var query =
+                configuredQuery.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(inQuery) + ")");
+            query = FlowVariableResolver.parse(query, m_flowVarProvider);
+            return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
+        }
     }
 }

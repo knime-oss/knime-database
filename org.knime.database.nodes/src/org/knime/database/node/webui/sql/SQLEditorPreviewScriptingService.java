@@ -46,77 +46,77 @@
  * History
  *   Sep 6, 2023 (benjamin): created
  */
-package org.knime.database.node.manipulation.query;
-
-import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
+package org.knime.database.node.webui.sql;
 
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Matcher;
 
-import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.webui.node.dialog.scripting.ScriptingService;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
-import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.node.webui.sql.DBFlowVariableProvider;
-import org.knime.database.node.webui.sql.DBOutputTablePreview;
-import org.knime.database.node.webui.sql.DBPreviewTable;
-import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
-import org.knime.database.node.webui.sql.SQLEditorScriptingService;
-import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 
 /**
- * {@link ScriptingService} implementation for the DB Query node.
+ * Abstract {@link SQLEditorScriptingService} implementation that provides common functionality for DB nodes that
+ * support execute a preview of the SQL query.
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
  */
-final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
+public abstract class SQLEditorPreviewScriptingService extends SQLEditorScriptingService {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSQLQueryScriptingService.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLEditorPreviewScriptingService.class);
 
     private static final int PREVIEW_ROWS_LIMIT = 10;
 
-    private final DBFlowVariableProvider m_flowVarProvider;
+    /** Provider for flow variable resolution in the preview query. */
+    protected final DBFlowVariableProvider m_flowVarProvider;
 
     private final DBOutputTablePreview m_tablePreview;
 
-    DBSQLQueryScriptingService(final DBOutputTablePreview tablePreview) {
-        super(new DefaultSQLEditorCodeSuggestionPromptProvider(new DBSQLQueryNodeFactory()));
-        m_tablePreview = tablePreview;
+    /**
+     * @param promptProvider the prompt provider for code suggestion
+     */
+    protected SQLEditorPreviewScriptingService(final CodeSuggestionPromptProvider promptProvider) {
+        super(promptProvider);
+        m_tablePreview = new DBOutputTablePreview();
         m_flowVarProvider = new DBFlowVariableProvider(getWorkflowControl());
     }
 
     @Override
     public RpcService getJsonRpcService() {
-        return new DBSQLQueryRpcService();
+        return new SQLEditorPreviewRpcService();
     }
 
+    /**
+     * @return the table preview helper to register in the data service
+     */
     public DBOutputTablePreview getTablePreview() {
         return m_tablePreview;
     }
 
-    public final class DBSQLQueryRpcService extends SQLEditorRpcService {
+    /**
+     * Resolves a query to make it executable for previewing. Replace flow variables and the table placeholder. Replace
+     * flow variables and the table placeholder.
+     *
+     * Similar to SQLTextEditor.PreviewPanelQueryResolver.
+     *
+     * @param configuredQuery the input query from the editor
+     * @return an {@link SQLQuery} object
+     */
+    protected abstract SQLQuery resolveQuery(String configuredQuery);
+
+    /**
+     * RPC service implementation that handles preview execution commands.
+     */
+    protected class SQLEditorPreviewRpcService extends SQLEditorRpcService {
 
         private final Optional<DBPortObject> m_dbPortObject;
-
-        DBSQLQueryRpcService() {
-            var workflowControl = getWorkflowControl();
-
-            // Get the DBPortObject from the input port (if available)
-            m_dbPortObject = Optional.ofNullable(workflowControl.getInputData()[0]) //
-                .filter(DBPortObject.class::isInstance) //
-                .map(DBPortObject.class::cast);
-        }
 
         /**
          * Thread-safe reference to the currently running execution monitor. This allows safe cancellation from any
@@ -124,28 +124,13 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
          */
         private final AtomicReference<ExecutionMonitor> m_currentExecutionMonitor = new AtomicReference<>();
 
-        /**
-         * Resolves a query to make it executable for previewing. Replace flow variables and the table placeholder.
-         * Replace flow variables and the table placeholder.
-         *
-         * Similar to SQLTextEditor.PreviewPanelQueryResolver.
-         *
-         * @param configuredQuery the input query from the editor
-         * @return an {@link SQLQuery} object
-         */
-        private SQLQuery resolveQuery(final String configuredQuery) {
-            DBDataPortObjectSpec inputSpecs;
-            try {
-                inputSpecs = DBNodeDialogHelper.asDBDataPortObjectSpec(getWorkflowControl().getInputSpec()[0]);
-            } catch (NotConfigurableException e) {
-                // this should never happen because the preview evaluation is disabled if the input is not usable
-                throw new IllegalStateException(e.getMessage(), e);
-            }
-            var inQuery = inputSpecs.getData().getQuery().getQuery();
-            var query =
-                configuredQuery.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(inQuery) + ")");
-            query = FlowVariableResolver.parse(query, m_flowVarProvider);
-            return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
+        SQLEditorPreviewRpcService() {
+            var workflowControl = getWorkflowControl();
+
+            // Get the DBPortObject from the input port (if available)
+            m_dbPortObject = Optional.ofNullable(workflowControl.getInputData()[0]) //
+                .filter(DBPortObject.class::isInstance) //
+                .map(DBPortObject.class::cast);
         }
 
         /**
@@ -180,11 +165,13 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
             var resolvedQuery = resolveQuery(configuredQuery);
             var limitQuery =
                 session.getDialect().dataManipulation().createLimitQuery(resolvedQuery, PREVIEW_ROWS_LIMIT);
+            var limitQueryString = limitQuery.getQuery();
 
             // Execute the query
             var fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
             var externalToKnime = SQLEditorDialogUtils.getExternalToKnimeMapping(dbPort);
             var reader = session.getAgent(DBReader.class);
+
             try {
                 var resultTable = reader.read(execMonitor, fsf, DBPreviewTable::reader, limitQuery, externalToKnime);
 
@@ -203,16 +190,16 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
             } catch (InvalidSettingsException e) {
                 LOGGER.debug("Preview query failed due to invalid type mapping configuration", e);
                 updatePreviewStatus(
-                    PreviewResult.error("The type mapping configuration is invalid.", limitQuery.getQuery()));
+                    PreviewResult.error("The type mapping configuration is invalid.", limitQueryString));
             } catch (SQLException e) {
                 LOGGER.debug("Preview query failed with SQL error: " + e.getMessage(), e);
-                updatePreviewStatus(PreviewResult.error("SQL error: " + e.getMessage(), limitQuery.getQuery()));
+                updatePreviewStatus(PreviewResult.error("SQL error: " + e.getMessage(), limitQueryString));
             } catch (IOException e) {
                 LOGGER.debug("Preview query failed with I/O error: " + e.getMessage(), e);
                 updatePreviewStatus(PreviewResult.error("I/O error: " + e.getMessage()));
             } catch (Exception e) {
                 LOGGER.error("Unexpected error during preview query execution", e);
-                updatePreviewStatus(PreviewResult.error("Unexpected error: " + e.getMessage(), limitQuery.getQuery()));
+                updatePreviewStatus(PreviewResult.error("Unexpected error: " + e.getMessage(), limitQueryString));
             } finally {
                 // Always clear the execution monitor when done to prevent memory leaks
                 // and indicate that no execution is currently running
@@ -224,8 +211,7 @@ final class DBSQLQueryScriptingService extends SQLEditorScriptingService {
          * Called by the frontend to start a preview evaluation. This method starts the evaluation in a background
          * thread to avoid blocking the UI.
          *
-         * @param configuredQuery the query to evaluate as written in the editor (templates for variables and table name
-         *            will be replaced)
+         * @param configuredQuery the query to evaluate as written in the editor
          */
         public void evaluatePreview(final String configuredQuery) {
             // Cancel any currently running preview before starting a new one

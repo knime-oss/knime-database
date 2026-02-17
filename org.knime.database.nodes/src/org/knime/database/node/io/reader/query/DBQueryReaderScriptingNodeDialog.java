@@ -48,20 +48,48 @@
  */
 package org.knime.database.node.io.reader.query;
 
+import org.knime.base.util.flowvariable.FlowVariableResolver;
+import org.knime.core.node.workflow.NodeContext;
+import org.knime.core.webui.data.RpcDataService.RpcDataServiceBuilder;
+import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils;
+import org.knime.core.webui.node.dialog.scripting.ScriptingService;
+import org.knime.database.SQLQuery;
+import org.knime.database.node.io.reader.query.DBQueryReaderScriptingNodeDialog.DBQueryReaderScriptingService;
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
-import org.knime.database.node.webui.sql.SQLEditorScriptingService;
-import org.knime.database.node.webui.sql.SQLEditorScriptingService.DefaultSQLEditorCodeSuggestionPromptProvider;
+import org.knime.database.node.webui.sql.SQLEditorPreviewScriptingService;
 
 /**
  * WebUI Scripting node dialog for the DB Query Reader node.
  *
  * @author Carsten Haubold, KNIME GmbH, Konstanz, Germany
  */
-class DBQueryReaderScriptingNodeDialog extends SQLEditorNodeDialog<SQLEditorScriptingService> {
+@SuppressWarnings("restriction") // WebUI API is still restricted
+class DBQueryReaderScriptingNodeDialog extends SQLEditorNodeDialog<DBQueryReaderScriptingService> {
 
     protected DBQueryReaderScriptingNodeDialog() {
         super("db-query-reader", "sql_statement", DBQueryReaderScriptingNodeParameters.class,
-            new SQLEditorScriptingService(
-                new DefaultSQLEditorCodeSuggestionPromptProvider(new DBQueryReaderNodeFactory())));
+            new DBQueryReaderScriptingService());
+    }
+
+    @Override
+    protected RpcDataServiceBuilder getDataServiceBuilder(final NodeContext context) {
+        return super.getDataServiceBuilder(context) //
+            .addService(OutputTablePreviewUtils.INITIAL_DATA_SERVICE_NAME, m_scriptingService.getTablePreview());
+    }
+
+    /**
+     * {@link ScriptingService} implementation for the DB Query Reader node.
+     */
+    static final class DBQueryReaderScriptingService extends SQLEditorPreviewScriptingService {
+
+        DBQueryReaderScriptingService() {
+            super(new DefaultSQLEditorCodeSuggestionPromptProvider(new DBQueryReaderNodeFactory()));
+        }
+
+        @Override
+        protected SQLQuery resolveQuery(final String configuredQuery) {
+            var query = FlowVariableResolver.parse(configuredQuery.trim(), m_flowVarProvider);
+            return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
+        }
     }
 }

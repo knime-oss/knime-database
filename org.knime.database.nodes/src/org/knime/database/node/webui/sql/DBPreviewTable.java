@@ -46,7 +46,7 @@
  * History
  *   Sep 24, 2025 (benjaminwilhelm): created
  */
-package org.knime.database.node.manipulation.query;
+package org.knime.database.node.webui.sql;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -73,7 +73,7 @@ import org.knime.database.agent.reader.ReaderFunction;
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
  */
 @SuppressWarnings("restriction") // WebUI API is still restricted
-record DBPreviewTable(List<List<Object>> rows, DataTableSpec spec) {
+public record DBPreviewTable(List<List<Object>> rows, DataTableSpec spec) {
 
     public static DBPreviewTable reader(final DBRowOutput rowOutput) {
         var spec = rowOutput.getKNIMETableSpec();

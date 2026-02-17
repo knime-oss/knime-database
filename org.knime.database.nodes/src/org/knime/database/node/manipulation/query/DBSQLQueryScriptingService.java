@@ -68,6 +68,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.webui.sql.DBFlowVariableProvider;
+import org.knime.database.node.webui.sql.DBOutputTablePreview;
+import org.knime.database.node.webui.sql.DBPreviewTable;
 import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.database.node.webui.sql.SQLEditorScriptingService;
 import org.knime.database.port.DBDataPortObjectSpec;

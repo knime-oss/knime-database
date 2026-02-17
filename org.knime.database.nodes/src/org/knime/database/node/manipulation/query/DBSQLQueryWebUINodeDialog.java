@@ -51,6 +51,7 @@ package org.knime.database.node.manipulation.query;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.webui.data.RpcDataService.RpcDataServiceBuilder;
 import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils;
+import org.knime.database.node.webui.sql.DBOutputTablePreview;
 import org.knime.database.node.webui.sql.SQLEditorNodeDialog;
 
 /**

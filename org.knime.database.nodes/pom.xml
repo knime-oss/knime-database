@@ -12,14 +12,13 @@
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
         <revision>5.11.0</revision>
-        <scripting-editor-revision>5.10.0</scripting-editor-revision>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>org.knime</groupId>
             <artifactId>org.knime.database.nodes.sql-scripting-editor</artifactId>
-            <version>${scripting-editor-revision}${changelist}</version>
+            <version>${revision}${changelist}</version>
             <type>pom</type>
         </dependency>
     </dependencies>

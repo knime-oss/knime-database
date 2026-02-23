@@ -17,7 +17,10 @@ String ecrPrefix = '910065342149.dkr.ecr.eu-west-1.amazonaws.com/'
 
 buildConfigurations = [
   Tycho: {
-    knimetools.defaultTychoBuild('org.knime.update.database', imageName = 'maven && java21 && medium')
+    node('maven && java21 && medium') {
+      knimetools.defaultTychoBuild(updateSiteProject: 'org.knime.update.database')
+      owasp.sendNodeJSSBOMs(readMavenPom(file: 'pom.xml').properties['revision'])
+    }
   },
   InMemory: {
       inMemoryDbTest()

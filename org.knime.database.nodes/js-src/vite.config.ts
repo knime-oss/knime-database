@@ -45,6 +45,18 @@ export default defineConfig({
       },
     },
   },
+  server: {
+    headers: {
+      // Disable the cache
+      "Cache-Control": "no-cache, no-store, must-revalidate",
+      Pragma: "no-cache",
+      Expires: "0",
+
+      // Satisfy KNIME's strict iframe policies so the connection is actually allowed
+      "Cross-Origin-Embedder-Policy": "credentialless",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+    },
+  },
   test: {
     setupFiles: [
       fileURLToPath(new URL("./src/test-setup/setup.ts", import.meta.url)),

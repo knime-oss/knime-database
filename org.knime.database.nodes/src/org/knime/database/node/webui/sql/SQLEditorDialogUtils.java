@@ -54,7 +54,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
@@ -67,9 +69,12 @@ import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType;
 import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog.StaticCompletionItem;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
+import org.knime.core.webui.node.dialog.scripting.InputOutputModel.InputOutputModelSubItem;
+import org.knime.core.webui.node.dialog.scripting.InputOutputModel.InputOutputModelSubItemType;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl;
 import org.knime.core.webui.node.dialog.scripting.WorkflowControl.InputPortInfo;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.model.DBColumn;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
@@ -87,9 +92,15 @@ public final class SQLEditorDialogUtils {
     }
 
     /**
-     * Handlebars template for column name insertion in SQL scripts.
+     * Handlebars template for table column name insertion in SQL scripts: "$column-name$".
      */
-    public static final String COLUMN_ALIAS_TEMPLATE = "${{~{ subItems.[0].name }~}}$";
+    private static final String TABLE_COLUMN_ALIAS_TEMPLATE = "${{~{ subItems.[0].name }~}}$";
+
+    /**
+     * Handlebars template for DB column name insertion in SQL scripts: Always use the insertion text because we set it
+     * to the correctly delimited column name.
+     */
+    private static final String DB_COLUMN_ALIAS_TEMPLATE = "{{{ subItems.[0].insertionText }}}";
 
     /**
      * Handlebars template for flow variable insertion in SQL scripts with type prefixes (I, D, S).
@@ -138,7 +149,7 @@ public final class SQLEditorDialogUtils {
                 var builder = InputOutputModel.table().name("Input table");
                 if (info.portSpec() instanceof DataTableSpec tableSpec) {
                     builder //
-                        .subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE) //
+                        .subItemCodeAliasTemplate(TABLE_COLUMN_ALIAS_TEMPLATE) //
                         .subItems(tableSpec, DataType::getName);
                 }
                 models.add(builder.build());
@@ -147,8 +158,8 @@ public final class SQLEditorDialogUtils {
                 var builder = InputOutputModel.portObject(DBDataPortObject.TYPE).name("DB data");
                 if (info.portSpec() instanceof DBDataPortObjectSpec dbSpec) {
                     builder //
-                        .subItemCodeAliasTemplate(COLUMN_ALIAS_TEMPLATE) //
-                        .subItems(dbSpec.getDataTableSpec(), DataType::getName);
+                        .subItemCodeAliasTemplate(DB_COLUMN_ALIAS_TEMPLATE) //
+                        .subItems(createDBInputSubItems(dbSpec));
                 }
                 models.add(builder.build());
             }
@@ -157,6 +168,29 @@ public final class SQLEditorDialogUtils {
         }
 
         return models;
+    }
+
+    private static List<InputOutputModelSubItem> createDBInputSubItems(final DBDataPortObjectSpec dbSpec) {
+        // Prepare a map from name to the SQL type name so we can show the DB type for the column
+        var sqlTypes = StreamSupport.stream(dbSpec.getData().getDBTableSpec().spliterator(), false) //
+            .collect(Collectors.toMap( //
+                DBColumn::getName, //
+                col -> col.getColumnType().getName(), //
+                (existing, replacement) -> existing //
+            ));
+
+        // Get the dialect for delimiting the column name
+        var dialect = dbSpec.isSessionExists() ? dbSpec.getDBSession().getDialect() : null;
+
+        // Construct the sub items
+        return StreamSupport.stream(dbSpec.getDataTableSpec().spliterator(), false) //
+            .map(col -> {
+                var name = col.getName();
+                var type = InputOutputModelSubItemType.fromColSpec(col, sqlTypes.getOrDefault(name, ""));
+                var insertionText = dialect == null ? name : dialect.delimit(name);
+                return new InputOutputModelSubItem(name, type, true, insertionText);
+            }) //
+            .toList();
     }
 
     /**

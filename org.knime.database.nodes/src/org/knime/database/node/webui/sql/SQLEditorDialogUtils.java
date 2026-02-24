@@ -62,7 +62,6 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowObjectStack;
 import org.knime.core.node.workflow.FlowVariable;
@@ -250,18 +249,20 @@ public final class SQLEditorDialogUtils {
     }
 
     /**
-     * Helper to find the first DBPortObject in the given array of PortObjects.
+     * Helper to find the first {@link DBPortObject} from an array of {@link PortObjectSpec}.
+     * <p>
+     * Note, that {@link DBPortObject} is the common interface for all DB related {@link PortObjectSpec}.
      *
-     * @param portObjects the array of PortObjects or <code>null</code>
-     * @return an Optional containing the first DBPortObject if found, otherwise an empty Optional
+     * @param portObjectSpecs the array of port object specifications or <code>null</code>
+     * @return an Optional containing the first {@link DBPortObject} or {@code Optional.empty()} if none exists
      */
-    public static Optional<DBPortObject> findDBPortObject(final PortObject[] portObjects) {
-        if (portObjects == null) {
+    public static Optional<DBPortObject> findDBPortObject(final PortObjectSpec[] portObjectSpecs) {
+        if (portObjectSpecs == null) {
             return Optional.empty();
         }
 
-        return Stream.of(portObjects) //
-            .filter(DBPortObject.class::isInstance) // false for null
+        return Stream.of(portObjectSpecs) //
+            .filter(DBPortObject.class::isInstance) // false if null
             .map(DBPortObject.class::cast) //
             .findFirst();
     }
@@ -273,14 +274,7 @@ public final class SQLEditorDialogUtils {
      * @return <code>true</code> if a DB session exists and is active, <code>false</code> otherwise
      */
     public static boolean isSessionActive(final PortObjectSpec[] portObjectSpecs) {
-        if (portObjectSpecs == null) {
-            return false;
-        }
-
-        return Stream.of(portObjectSpecs) //
-            .filter(DBPortObject.class::isInstance) // false if null
-            .map(DBPortObject.class::cast) //
-            .findFirst() //
+        return findDBPortObject(portObjectSpecs) //
             .filter(DBPortObject::isSessionExists) //
             .isPresent();
     }

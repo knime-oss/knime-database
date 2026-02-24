@@ -151,7 +151,7 @@ public abstract class SQLEditorNodeDialog<T extends ScriptingService> extends Ab
 
         // DB Metadata browser backend
         final DBBrowserTreeAPI dbBrowserTreeService;
-        var dbPortOpt = SQLEditorDialogUtils.findDBPortObject(workflowControl.getInputData());
+        var dbPortOpt = SQLEditorDialogUtils.findDBPortObject(workflowControl.getInputSpec());
         if (dbPortOpt.isPresent() && dbPortOpt.get().isSessionExists()) {
             var dbPort = dbPortOpt.get();
             var session = dbPort.getDBSession();

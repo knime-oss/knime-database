@@ -4,7 +4,7 @@ import { editor, getScriptingService } from "@knime/scripting-editor";
 import { getDBInitialData } from "../db-initial-data";
 
 import { DBBrowserTree, type DBBrowserTreeAPI, type ErrorResult } from "./base";
-import type { Result } from "./base/backend";
+import type { FetchAllTablesStatus, Result } from "./base/backend";
 
 const showDBBrowser = getDBInitialData().isSessionActive;
 
@@ -36,6 +36,23 @@ const backend: DBBrowserTreeAPI = {
   getSchemas: wrapServiceMethod("getSchemas"),
   getTables: wrapServiceMethod("getTables"),
   getColumns: wrapServiceMethod("getColumns"),
+  startFetchAllTables: wrapServiceMethod("startFetchAllTables"),
+  pollFetchAllTables: async (): Promise<FetchAllTablesStatus> => {
+    const result = await scriptingService.callRpcMethod({
+      method: "DBBrowserTree.pollFetchAllTables",
+      options: [],
+    });
+    if (result === undefined) {
+      return { processedSchemaCount: 0, schemas: null };
+    }
+    return result as FetchAllTablesStatus;
+  },
+  stopFetchAllTables: async (): Promise<void> => {
+    await scriptingService.callRpcMethod({
+      method: "DBBrowserTree.stopFetchAllTables",
+      options: [],
+    });
+  },
 };
 
 const mainEditorState = editor.useMainCodeEditorStore();

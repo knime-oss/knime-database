@@ -97,6 +97,8 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
 
     private final Supplier<DataTypeMappingConfiguration<SQLType>> m_typeMappingSupplier;
 
+    private volatile FetchAllTablesJob m_fetchAllTablesJob;
+
     /**
      * Constructor.
      *
@@ -365,6 +367,71 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
                 productionPaths[i].getConverterFactory().getDestinationType() // dataType
             )) //
             .toList();
+    }
+
+    // ================================================================================================================
+    //                                                           FETCH ALL TABLES
+    // ================================================================================================================
+
+    @Override
+    public Result<Long> startFetchAllTables(final boolean includeViews) {
+        if (m_fetchAllTablesJob != null) {
+            throw new IllegalStateException(
+                "A fetch-all-tables operation is already active. Call stopFetchAllTables() first.");
+        }
+        var schemasResult = gatherSchemas();
+        if (schemasResult.errorMessage() != null) {
+            return Result.ofError(schemasResult.errorMessage(), schemasResult.errorDetail());
+        }
+        var schemas = schemasResult.data();
+        m_fetchAllTablesJob =
+            new FetchAllTablesJob(schemas, (catalog, schema) -> getTables(catalog, schema, includeViews, false));
+        return Result.ofData((long)schemas.size(), schemasResult.fetchedAt());
+    }
+
+    private Result<List<Pair<String, String>>> gatherSchemas() {
+        /**
+         * We want to get the currently already fetched schemas.
+         */
+        final var forceReload = false;
+        var catalogs = getCatalogs(forceReload);
+        if (catalogs.errorMessage() != null) {
+            return Result.ofError(catalogs.errorMessage(), catalogs.errorDetail());
+        }
+        if (catalogs.data() == null) {
+            // catalogs not supported -- fetch schemas directly
+            var schemas = getSchemas(null, forceReload);
+            if (schemas.errorMessage() != null) {
+                return Result.ofError(schemas.errorMessage(), schemas.errorDetail());
+            }
+            var pairs = schemas.data().stream().map(s -> Pair.create((String)null, s)).toList();
+            return Result.ofData(pairs, schemas.fetchedAt());
+        }
+        var allSchemas = new ArrayList<Pair<String, String>>();
+        for (var catalog : catalogs.data()) {
+            var schemas = getSchemas(catalog, forceReload);
+            if (schemas.errorMessage() != null) {
+                return Result.ofError(schemas.errorMessage(), schemas.errorDetail());
+            }
+            schemas.data().stream().map(s -> Pair.create(catalog, s)).forEach(allSchemas::add);
+        }
+        return Result.ofData(allSchemas, catalogs.fetchedAt());
+    }
+
+    @Override
+    public FetchAllTablesStatus pollFetchAllTables() {
+        if (m_fetchAllTablesJob == null) {
+            return new FetchAllTablesStatus(0, null);
+        }
+        return m_fetchAllTablesJob.pollFetchAllTables();
+    }
+
+    @Override
+    public void stopFetchAllTables() {
+        if (m_fetchAllTablesJob != null) {
+            m_fetchAllTablesJob.cancel();
+        }
+        m_fetchAllTablesJob = null;
     }
 
     // ================================================================================================================

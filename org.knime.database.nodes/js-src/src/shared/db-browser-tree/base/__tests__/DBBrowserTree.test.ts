@@ -86,6 +86,18 @@ describe("DBBrowserTree", () => {
     getColumns: vi.fn((_, __, ___, forceReload) =>
       successResult(columns ?? DEFAULT_COLUMNS, forceReload),
     ),
+    startFetchAllTables: vi.fn(() =>
+      Promise.resolve({
+        data: 0,
+        fetchedAt: NO_RELOAD_TIMESTAMP,
+        errorMessage: null,
+        errorDetail: null,
+      }),
+    ),
+    pollFetchAllTables: vi.fn(() =>
+      Promise.resolve({ processedSchemaCount: 0, schemas: null }),
+    ),
+    stopFetchAllTables: vi.fn(() => Promise.resolve()),
   });
 
   /** Mounts the component and waits for loading to complete */

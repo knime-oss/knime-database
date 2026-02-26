@@ -3,6 +3,7 @@
 import type {
   Column,
   DBBrowserTreeAPI,
+  FetchAllTablesStatus,
   SuccessResult,
   Table,
 } from "@/shared/db-browser-tree/base/backend";
@@ -254,5 +255,15 @@ export default {
 
     columnsCache.set(cacheKey, result);
     return result;
+  },
+
+  startFetchAllTables() {
+    throw new Error("Not implemented");
+  },
+  pollFetchAllTables(): Promise<FetchAllTablesStatus> {
+    throw new Error("Not implemented");
+  },
+  stopFetchAllTables() {
+    throw new Error("Not implemented");
   },
 } satisfies DBBrowserTreeAPI;

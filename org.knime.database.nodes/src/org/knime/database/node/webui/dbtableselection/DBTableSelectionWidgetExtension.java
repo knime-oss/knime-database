@@ -123,6 +123,13 @@ public final class DBTableSelectionWidgetExtension implements DefaultNodeDialogW
         return Optional.of(new DBTableSelectionWidgetRpcDataService());
     }
 
+
+    @Override
+    public CustomWidgetRpcService getCustomWidgetRpcService() {
+        final var rpcService = new DBTableSelectionWidgetRpcDataService();
+        return new CustomWidgetRpcService(rpcService, rpcService::stopFetchAllTables, null);
+    }
+
     @Override
     public AnnotationSyntax getSyntax() {
         return new AnnotationSyntax(//

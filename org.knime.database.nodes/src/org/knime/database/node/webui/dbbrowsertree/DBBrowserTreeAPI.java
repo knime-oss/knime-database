@@ -102,6 +102,54 @@ public interface DBBrowserTreeAPI {
     Result<List<Column>> getColumns(String catalog, String schema, String table, boolean forceReload);
 
     /**
+     * Starts a background fetch of all tables across all schemas. Progress can be monitored via
+     * {@link #pollFetchAllTables()}.
+     *
+     * @param includeViews if true, views are included alongside tables
+     * @return the total number of schemas to be processed, or an error if the schema list could not be loaded
+     */
+    Result<Long> startFetchAllTables(boolean includeViews);
+
+    /**
+     * Returns the current status of the background fetch started by {@link #startFetchAllTables(boolean)}.
+     *
+     * @return the current {@link FetchAllTablesStatus}
+     */
+    FetchAllTablesStatus pollFetchAllTables();
+
+    /**
+     * Cancels any running fetch-all-tables operation and discards its result. Safe to call when no operation is active.
+     */
+    void stopFetchAllTables();
+
+    /**
+     * Status of the fetch-all-tables background operation.
+     *
+     * @param processedSchemaCount number of schemas whose tables have been fetched so far
+     * @param schemas the per-schema table lists once all schemas are processed, or {@code null} while in progress
+     */
+    record FetchAllTablesStatus(int processedSchemaCount, Result<List<SchemaWithTables>> schemas) {
+
+        /** @return {@code true} if all schemas have been processed and the full table list is available */
+        public boolean isDone() {
+            return schemas != null;
+        }
+    }
+
+    /**
+     * A schema together with all its tables.
+     *
+     * @param schema name of the schema
+     * @param catalog name of the catalog the schema is contained in, or {@code null} if the database does not support
+     *            catalogs
+     * @param tables the tables and views in this schema
+     * @param fetchedAt timestamp when the tables of this schema were fetched from the database in milliseconds since
+     *            epoch
+     */
+    record SchemaWithTables(String schema, String catalog, List<Table> tables, Long fetchedAt) {
+    }
+
+    /**
      * Generic result wrapper for DB metadata browser API calls. It contains either the requested data or error
      * information.
      *
@@ -211,6 +259,21 @@ public interface DBBrowserTreeAPI {
             public Result<List<Column>> getColumns(final String catalog, final String schema, final String table,
                 final boolean forceReload) {
                 return Result.ofError(errorMessage, errorDetail);
+            }
+
+            @Override
+            public Result<Long> startFetchAllTables(final boolean includeViews) {
+                return Result.ofError(errorMessage, errorDetail);
+            }
+
+            @Override
+            public FetchAllTablesStatus pollFetchAllTables() {
+                return new FetchAllTablesStatus(0, null);
+            }
+
+            @Override
+            public void stopFetchAllTables() {
+                // no-op: no session available
             }
         };
     }

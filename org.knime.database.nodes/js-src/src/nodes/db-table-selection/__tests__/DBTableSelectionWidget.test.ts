@@ -49,6 +49,18 @@ const createMockRpcService = () => ({
       errorDetail: null,
     }),
   ),
+  startFetchAllTables: vi.fn(() =>
+    Promise.resolve({
+      data: 0,
+      fetchedAt: Date.now(),
+      errorMessage: null,
+      errorDetail: null,
+    }),
+  ),
+  pollFetchAllTables: vi.fn(() =>
+    Promise.resolve({ processedSchemaCount: 0, schemas: null }),
+  ),
+  stopFetchAllTables: vi.fn(() => Promise.resolve()),
 });
 
 const createMockControl = (

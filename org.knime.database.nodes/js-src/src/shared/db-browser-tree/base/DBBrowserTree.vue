@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { type Component, markRaw, onMounted, reactive, ref } from "vue";
+import { type Component, markRaw, onMounted, onUnmounted, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
+import { KdsButton } from "@knime/kds-components";
 import DBSchemaIcon from "@knime/styles/img/icons/db-schema.svg";
 import DBTableViewIcon from "@knime/styles/img/icons/db-table-view.svg";
 import DBTableIcon from "@knime/styles/img/icons/db-table.svg";
@@ -21,6 +22,8 @@ import DBBrowserErrorNode from "./DBBrowserErrorNode.vue";
 import DBBrowserNode, { type DBTreeNodeOptions } from "./DBBrowserNode.vue";
 import ReloadButton from "./ReloadButton.vue";
 import type { DBBrowserTreeAPI, ErrorResult, Result, Table } from "./backend";
+import { useFetchAll } from "./composables/useFetchAll";
+import { useTimestampsAndTreeState } from "./composables/useTimestampsAndTreeState";
 
 // Time to wait before firing single-click event on table nodes
 // to distinguish from double-click
@@ -95,6 +98,7 @@ const emit = defineEmits<{
 const treeNodes = ref<TreeNodeOptions[]>([]);
 const loadingState = ref<"loading" | "loaded">("loading");
 const supportsCatalogs = ref<boolean>(false);
+const rootIsError = ref<boolean>(false);
 
 // Expose some internal state for testing purposes
 defineExpose({ treeNodes, loadingState, supportsCatalogs });
@@ -103,9 +107,6 @@ const treeRef = ref<InstanceType<typeof Tree>>();
 
 // Timestamp for the root nodes
 const rootTimestamp = ref<number | null>(null);
-
-// Store timestamps for nodes that have been loaded
-const nodeTimestamps = reactive(new Map<string, number>());
 
 /**
  * If true, the next load of the node should use forceReload.
@@ -172,12 +173,25 @@ const resultToChildrenAndTimestamp = <T, R>(
   return { children, timestamp: result.fetchedAt };
 };
 
+const {
+  getTimestampForNode,
+  nodeIsLoaded,
+  clearAllState,
+  clearStateForNode,
+  resolveResultToChildren,
+  refreshTree,
+  expandTreeForAllFetchedLevels,
+} = useTimestampsAndTreeState(treeNodes, treeRef, resultToChildrenAndTimestamp);
+
+const getSchemaKey = (catalog: string | null, schema: string) =>
+  `${catalog ?? ""}_${schema}`;
+
 /**
  * Called when a catalog node is expanded to load its schemas or initially if there
  * are no catalogs. Returns the schema nodes.
  */
 const getSchemaNodes = async (catalog: string | null, forceReload?: boolean) =>
-  resultToChildrenAndTimestamp(
+  resolveResultToChildren(
     await backend.getSchemas(
       catalog,
       typeof forceReload === "undefined"
@@ -188,7 +202,7 @@ const getSchemaNodes = async (catalog: string | null, forceReload?: boolean) =>
       schemas.map(
         (schema): SchemaNode => ({
           catalogName: catalog,
-          nodeKey: `${catalog ?? ""}_${schema}`,
+          nodeKey: getSchemaKey(catalog, schema),
           name: schema,
           hasChildren: true,
           icon: markRaw(DBSchemaIcon),
@@ -204,15 +218,13 @@ const getTableNodeKey = (
   table: string,
 ) => `${catalog ?? ""}_${schema}_table_${table}`;
 
-/** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
-const getTableNodes = async (catalog: string | null, schema: string) =>
-  resultToChildrenAndTimestamp(
-    await backend.getTables(
-      catalog,
-      schema,
-      allowViews,
-      getAndResetForceReload(),
-    ),
+const resolveTableResult = (
+  catalog: string | null,
+  schema: string,
+  result: Result<Table[]>,
+) =>
+  resolveResultToChildren(
+    result,
     (tablesAndViews) => {
       // Separate tables and views
       const tables = tablesAndViews.filter((t) => t.type === "TABLE");
@@ -234,8 +246,8 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
         });
 
       // A node with all tables as children
-      const tablesNode = {
-        nodeKey: `${catalog ?? ""}_${schema}_tables`,
+      const tablesNode: TreeNodeOptions = {
+        nodeKey: `${getSchemaKey(catalog, schema)}_tables`,
         name: "Tables",
         hasChildren: true,
         icon: markRaw(FolderIcon),
@@ -243,8 +255,8 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
       };
 
       // A node with all views as children
-      const viewsNode = {
-        nodeKey: `${catalog ?? ""}_${schema}_views`,
+      const viewsNode: TreeNodeOptions = {
+        nodeKey: `${getSchemaKey(catalog, schema)}_views`,
         name: "Views",
         hasChildren: true,
         icon: markRaw(FolderIcon),
@@ -260,24 +272,40 @@ const getTableNodes = async (catalog: string | null, schema: string) =>
     "No tables or views",
   );
 
+/** Called when a schema node is expanded to load its tables. Returns the table nodes.  */
+const getTableNodes = async (catalog: string | null, schema: string) =>
+  resolveTableResult(
+    catalog,
+    schema,
+    await backend.getTables(
+      catalog,
+      schema,
+      allowViews,
+      getAndResetForceReload(),
+    ),
+  );
+
 /** Called when a table node is expanded to load its columns. Returns the column nodes. */
 const getColumnNodes = async (
   catalog: string | null,
   schema: string,
   table: string,
 ) =>
-  resultToChildrenAndTimestamp(
+  resolveResultToChildren(
     await backend.getColumns(catalog, schema, table, getAndResetForceReload()),
     (columns) =>
-      columns.map((col) => ({
-        nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
-        name: col.name,
-        alias: col.alias,
-        hasChildren: false,
-        customSlot: "column-node",
-        dataType: col.type,
-        insertionText: col.insertionText,
-      })),
+      columns.map(
+        (col) =>
+          ({
+            nodeKey: `${catalog ?? ""}_${schema}_${table}_${col.name}`,
+            name: col.name,
+            alias: col.alias,
+            hasChildren: false,
+            customSlot: "column-node",
+            dataType: col.type,
+            insertionText: col.insertionText,
+          }) as ColumnNode,
+      ),
     "No columns",
   );
 
@@ -310,11 +338,8 @@ const getChildrenNodes = (node: BaseTreeNode) => {
 
 /** Called by the tree when a node is expanded to load its children. */
 const loadData: LoadDataFunc = async (node, callback) => {
-  const { children, timestamp } = await getChildrenNodes(node);
-  if (timestamp) {
-    // Store the timestamp for the loaded node (if the children were loaded successfully)
-    nodeTimestamps.set(node.key as string, timestamp);
-  }
+  const { children, setForNodeKey } = await getChildrenNodes(node);
+  setForNodeKey(node.key);
   // Return the loaded children to the tree
   callback(children);
 };
@@ -335,9 +360,11 @@ const loadRootNodes = async () => {
     // Error fetching catalogs - show error node
     emitError(result);
     treeNodes.value = [createErrorNode()];
+    rootIsError.value = true;
   } else if (result.data !== null && result.data.length > 0) {
     // Database supports catalogs - set catalogs as root level
     supportsCatalogs.value = true;
+    rootIsError.value = false;
     treeNodes.value = result.data.map((catalog: string) => ({
       nodeKey: catalog,
       name: catalog,
@@ -349,6 +376,7 @@ const loadRootNodes = async () => {
   } else {
     // Database doesn't support catalogs - set schemas as root level
     supportsCatalogs.value = false;
+    rootIsError.value = false;
     const { children, timestamp } = await getSchemaNodes(null, forceReload);
     treeNodes.value = children;
     rootTimestamp.value = timestamp;
@@ -374,7 +402,7 @@ const clearNodesAndTimestamps = (node: BaseTreeNode) => {
     treeRef.value?.toggleExpand(child.key, false);
   });
 
-  nodeTimestamps.delete(node.key as string);
+  clearStateForNode(node.key as string);
   treeRef.value?.clearChildren(node.key);
 };
 
@@ -387,8 +415,7 @@ const reloadNode = (node: BaseTreeNode) => {
 
 /** Trigger a forceReload of the root node */
 const reloadRoot = () => {
-  // Clear timestamps
-  nodeTimestamps.clear();
+  clearAllState();
   rootTimestamp.value = null;
 
   // Cause the next reload to use forceReload
@@ -411,6 +438,25 @@ const retryLoadChildren = (key: NodeKey | undefined) => {
     treeRef.value?.loadChildren(key);
   }
 };
+
+// ============================= FETCH ALL =============================
+
+const { handleFetchAll, stopFetchAll } = useFetchAll({
+  treeNodes,
+  nodeIsLoaded,
+  backend,
+  allowViews,
+  supportsCatalogs,
+  rootIsError,
+  getSchemaNodes,
+  resolveTableResult,
+  getSchemaKey,
+  isError,
+  emitError,
+  refreshTree,
+});
+
+onUnmounted(stopFetchAll);
 
 // ============================= USER INTERACTIONS =============================
 
@@ -502,6 +548,11 @@ const isTableNodeSelected = (node: TableNode) => {
 </script>
 
 <template>
+  <KdsButton label="Fetch All Tables" @click="handleFetchAll" />
+  <KdsButton
+    label="Expand all nodes which are loaded in the tree"
+    @click="expandTreeForAllFetchedLevels"
+  />
   <div v-if="loadingState === 'loaded'" class="db-browser">
     <ReloadButton
       v-if="rootTimestamp !== null"
@@ -519,14 +570,14 @@ const isTableNodeSelected = (node: TableNode) => {
       <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
         <DBBrowserNode
           :node="treeNode"
-          :timestamp="nodeTimestamps.get(treeNode.key as string)"
+          :timestamp="getTimestampForNode(treeNode.key as string)"
           @reload="reloadNode(treeNode)"
         />
       </template>
       <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
         <DBBrowserNode
           :node="treeNode"
-          :timestamp="nodeTimestamps.get(treeNode.key as string)"
+          :timestamp="getTimestampForNode(treeNode.key as string)"
           :class="{
             draggable: interactionMode === 'drag-drop',
             // NOTE: the selected class is styled by the Tree component

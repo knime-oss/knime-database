@@ -4,6 +4,8 @@ import type {
   ColumnType,
   DBBrowserTreeAPI,
   ErrorResult,
+  FetchAllTablesStatus,
+  SchemaWithTables,
   SuccessResult,
   Table,
 } from "./backend";
@@ -14,6 +16,8 @@ export type {
   ColumnType,
   DBBrowserTreeAPI,
   ErrorResult,
+  FetchAllTablesStatus,
+  SchemaWithTables,
   SuccessResult,
   Table,
 };

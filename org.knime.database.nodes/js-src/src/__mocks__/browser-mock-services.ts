@@ -35,6 +35,12 @@ const scriptingService = createScriptingServiceMock({
     "DBBrowserTree.getSchemas": metadataBrowserBackend.getSchemas,
     "DBBrowserTree.getTables": metadataBrowserBackend.getTables,
     "DBBrowserTree.getColumns": metadataBrowserBackend.getColumns,
+    "DBBrowserTree.startFetchAllTables":
+      metadataBrowserBackend.startFetchAllTables,
+    "DBBrowserTree.pollFetchAllTables":
+      metadataBrowserBackend.pollFetchAllTables,
+    "DBBrowserTree.stopFetchAllTables":
+      metadataBrowserBackend.stopFetchAllTables,
   },
 });
 

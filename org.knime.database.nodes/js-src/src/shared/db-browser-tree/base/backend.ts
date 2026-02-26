@@ -58,6 +58,30 @@ export type ErrorResult = {
 
 export type Result<T> = SuccessResult<T> | ErrorResult;
 
+/**
+ * A schema together with all its tables.
+ * @property schema - name of the schema
+ * @property catalog - name of the catalog the schema is contained in, or null if the database does not support catalogs
+ * @property tables - the tables and views in this schema
+ */
+export type SchemaWithTables = {
+  schema: string;
+  catalog: string | null;
+  tables: Table[];
+  /** Epoch timestamp when the tables of this schema were fetched from the database */
+  fetchedAt: number;
+};
+
+/**
+ * Status of the fetch-all-tables background operation.
+ * @property processedSchemaCount - number of schemas whose tables have been fetched so far
+ * @property schemas - the per-schema table lists once all schemas are processed, or null while in progress
+ */
+export type FetchAllTablesStatus = {
+  processedSchemaCount: number;
+  schemas: Result<SchemaWithTables[]> | null;
+};
+
 // API function signatures
 export interface DBBrowserTreeAPI {
   /**
@@ -106,4 +130,23 @@ export interface DBBrowserTreeAPI {
     table: string,
     forceReload: boolean,
   ): Promise<Result<Column[]>>;
+
+  /**
+   * Starts a background fetch of all tables across all schemas. Progress can be monitored
+   * via {@link pollFetchAllTables}.
+   * @param includeViews - if true, views are included alongside tables
+   * @returns the total number of schemas to be processed, or an error if schemas could not be loaded
+   */
+  startFetchAllTables(includeViews: boolean): Promise<Result<number>>;
+
+  /**
+   * Returns the current status of the background fetch started by {@link startFetchAllTables}.
+   * @returns the current {@link FetchAllTablesStatus}
+   */
+  pollFetchAllTables(): Promise<FetchAllTablesStatus>;
+
+  /**
+   * Cancels any running fetch-all-tables operation. Safe to call when no operation is active.
+   */
+  stopFetchAllTables(): Promise<void>;
 }

@@ -104,4 +104,21 @@ public final class DBTableSelectionWidgetRpcDataService implements DBBrowserTree
         return getBrowserTreeAPI().getColumns(catalog, schema, table, forceReload);
     }
 
+    @Override
+    public Result<Long> startFetchAllTables(final boolean includeViews) {
+        return getBrowserTreeAPI().startFetchAllTables(includeViews);
+    }
+
+    @Override
+    public FetchAllTablesStatus pollFetchAllTables() {
+        return getBrowserTreeAPI().pollFetchAllTables();
+    }
+
+    @Override
+    public void stopFetchAllTables() {
+        if (m_dbBrowserTreeService != null) {
+            m_dbBrowserTreeService.stopFetchAllTables();
+        }
+    }
+
 }

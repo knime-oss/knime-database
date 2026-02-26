@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.webui.sql;
 
+import java.util.List;
+
 import org.knime.core.node.Node;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.webui.node.dialog.scripting.CodeGenerationRequest;
@@ -55,6 +57,8 @@ import org.knime.core.webui.node.dialog.scripting.CodeGenerationRequest.PromptRe
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModelNameAndTypeUtils;
 import org.knime.core.webui.node.dialog.scripting.ScriptingService;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.node.webui.sql.SQLEditorAutoCompletion.DBMetadataSuggestion;
 
 /**
  * Shared {@link ScriptingService} implementation for the DB SQL Editor nodes.
@@ -105,6 +109,21 @@ public class SQLEditorScriptingService extends ScriptingService {
         protected CodeGenerationRequest getCodeSuggestionRequest(final String userPrompt, final String currentCode,
             final InputOutputModel[] inputModels) {
             return m_codeSuggestionPromptProvider.getCodeSuggestionRequest(userPrompt, currentCode, inputModels);
+        }
+
+        public List<DBMetadataSuggestion> getAutoCompletionSuggestions() {
+            return SQLEditorDialogUtils.findDBPortObject(getWorkflowControl().getInputSpec()) //
+                .filter(po -> po.isSessionExists()) //
+                .map(po -> po.getDBSession()) //
+                .flatMap(session -> {
+                    var dialect = session.getDialect();
+                    var metadataReader = session.getAgent(DBMetadataReader.class);
+
+                    return metadataReader.getMetadata() //
+                        .map(metadata -> SQLEditorAutoCompletion.getMetadataSuggestions(dialect, metadata)); //
+                }) //
+                .orElseGet(List::of);
+
         }
     }
 

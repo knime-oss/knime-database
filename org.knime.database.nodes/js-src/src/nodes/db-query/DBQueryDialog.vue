@@ -15,7 +15,6 @@ import {
   InputOutputPane,
   ScriptingEditor,
   joinSettings,
-  useStaticCompletionProvider,
 } from "@knime/scripting-editor";
 
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
@@ -23,6 +22,7 @@ import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrow
 import { getDBInitialData } from "@/shared/db-initial-data";
 import DBEvaluateButton from "@/shared/preview/DBEvaluateButton.vue";
 import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
+import { useAutoCompletion } from "@/shared/useAutoCompletion";
 
 const initialData = getDBInitialData();
 const inputOutputItems = [
@@ -33,7 +33,7 @@ const inputOutputItems = [
 const toSettings = (commonSettings: { script: string }) =>
   joinSettings(commonSettings, undefined);
 
-useStaticCompletionProvider("sql", initialData.staticCompletionItems);
+useAutoCompletion();
 </script>
 
 <template>

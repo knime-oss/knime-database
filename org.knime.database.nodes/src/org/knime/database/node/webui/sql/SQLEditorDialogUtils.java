@@ -50,7 +50,6 @@ package org.knime.database.node.webui.sql;
 
 import java.sql.SQLType;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -64,9 +63,7 @@ import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowObjectStack;
-import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType;
-import org.knime.core.webui.node.dialog.scripting.AbstractDefaultScriptingNodeDialog.StaticCompletionItem;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel.InputOutputModelSubItem;
 import org.knime.core.webui.node.dialog.scripting.InputOutputModel.InputOutputModelSubItemType;
@@ -120,18 +117,6 @@ public final class SQLEditorDialogUtils {
      */
     public static final Set<VariableType<?>> SUPPORTED_VARIABLE_TYPES =
         Set.of(VariableType.StringType.INSTANCE, VariableType.IntType.INSTANCE, VariableType.DoubleType.INSTANCE);
-
-    private static char getFlowVariableTypePrefix(final FlowVariable variable) {
-        if (variable.getVariableType().getSimpleType() == Double.class) {
-            return 'D';
-        } else if (variable.getVariableType().getSimpleType() == String.class) {
-            return 'S';
-        } else if (variable.getVariableType().getSimpleType() == Integer.class) {
-            return 'I';
-        }
-        throw new IllegalArgumentException(
-            "Flow Variable is of unsupported type: " + variable.getVariableType().getIdentifier());
-    }
 
     /**
      * Creates input models for the given input specifications of a DB scripting node.
@@ -208,46 +193,6 @@ public final class SQLEditorDialogUtils {
             .subItems(flowVariables, SUPPORTED_VARIABLE_TYPES::contains) //
             .build();
     }
-
-    /**
-     * Generates completion items for flow variables to be used in SQL script autocompletion.
-     *
-     * @param workflowControl the workflow control providing access to available flow variables
-     * @return array of completion items for supported flow variables
-     */
-    public static StaticCompletionItem[] getCompletionItems(final WorkflowControl workflowControl) {
-        Set<StaticCompletionItem> items = new HashSet<>();
-
-        // Add flow variables
-        Optional.ofNullable(workflowControl.getFlowObjectStack()) //
-            .map(stack -> stack.getAllAvailableFlowVariables().values()) //
-            .orElseGet(List::of) //
-            .forEach(fv -> {
-                if (SUPPORTED_VARIABLE_TYPES.contains(fv.getVariableType())) {
-                    items.add(new StaticCompletionItem(//
-                        "$${" + getFlowVariableTypePrefix(fv) + fv.getName() + "}$$", //
-                        null, //
-                        "Input flow variable '" + fv.getName() + "'", //
-                        fv.getVariableType().getSimpleType().getSimpleName()));
-                }
-            });
-
-        // Add columns
-        var inputSpecs = Optional.ofNullable(workflowControl.getInputSpec()) //
-            .orElse(new PortObjectSpec[0]);
-
-        if (inputSpecs.length > 0 && inputSpecs[0] instanceof DataTableSpec tableSpec) {
-            tableSpec.forEach(dcs -> items.add( //
-                new StaticCompletionItem( //
-                    "$" + dcs.getName() + "$", //
-                    null, //
-                    "Input column '" + dcs.getName() + "'", //
-                    dcs.getType().getName())));
-        }
-
-        return items.toArray(StaticCompletionItem[]::new);
-    }
-
     /**
      * Helper to find the first {@link DBPortObject} from an array of {@link PortObjectSpec}.
      * <p>

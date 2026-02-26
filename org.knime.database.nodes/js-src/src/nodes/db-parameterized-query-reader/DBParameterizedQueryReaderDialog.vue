@@ -18,13 +18,13 @@ import {
   InputOutputPane,
   ScriptingEditor,
   joinSettings,
-  useStaticCompletionProvider,
 } from "@knime/scripting-editor";
 import { NodeParametersPanel } from "@knime/scripting-editor/parameters";
 
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
 import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrowser.vue";
 import { getDBInitialData } from "@/shared/db-initial-data";
+import { useAutoCompletion } from "@/shared/useAutoCompletion";
 
 const initialData = getDBInitialData();
 const inputOutputItems = [
@@ -42,7 +42,7 @@ const toSettings = (commonSettings: { script: string }) =>
     nodeParametersPanel.value?.getDataAndFlowVariableSettings(),
   );
 
-useStaticCompletionProvider("sql", initialData.staticCompletionItems);
+useAutoCompletion();
 </script>
 
 <template>

@@ -134,10 +134,12 @@ export const INITIAL_DATA = {
   inputConnectionInfo: DEFAULT_PORT_INFORMATION,
   // Toggle this value to mock session active/inactive states
   isSessionActive: true,
-  staticCompletionItems: [
-    { name: "$column1$", description: "c", returnType: "String" },
-    { name: "$$variable1$$", description: "c", returnType: "String" },
-    { name: "sum", description: "SUM", arguments: "col", returnType: "Int" },
-    { name: "SELECT", description: "SELECT" },
-  ],
+  completionItems: {
+    inputs: [
+      { name: "$column1$", description: "c", returnType: "String" },
+      { name: "$$variable1$$", description: "c", returnType: "String" },
+    ],
+    keywords: ["SELECT", "FROM", "WHERE"],
+    functions: ["COUNT", "SUM", "AVG"],
+  },
 } satisfies DBInitialData;

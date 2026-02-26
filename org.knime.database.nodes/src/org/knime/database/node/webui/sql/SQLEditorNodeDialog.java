@@ -129,7 +129,7 @@ public abstract class SQLEditorNodeDialog<T extends ScriptingService> extends Ab
             .addDataSupplier("nodeId", () -> m_nodeId) //
             .addDataSupplier("isSessionActive",
                 () -> SQLEditorDialogUtils.isSessionActive(workflowControl.getInputSpec()))
-            .addDataSupplier("staticCompletionItems", () -> SQLEditorDialogUtils.getCompletionItems(workflowControl));
+            .addDataSupplier("completionItems", () -> SQLEditorAutoCompletion.getCompletionItems(workflowControl));
     }
 
     @Override

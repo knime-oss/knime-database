@@ -50,6 +50,7 @@ package org.knime.database.node.io.parameterizedmanipulator;
 
 import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBOutputTypeMappingMigration;
+import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.After;
@@ -71,8 +72,9 @@ class ParameterizedDBManipulatorScriptingNodeParameters implements NodeParameter
     interface Options {
     }
 
-    @Section(title = "Output Type Mapping")
+    @Section(title = "Output Type Mapping", sideDrawer = true)
     @After(Options.class)
+    @Advanced
     interface OutputTypeMapping {
     }
 

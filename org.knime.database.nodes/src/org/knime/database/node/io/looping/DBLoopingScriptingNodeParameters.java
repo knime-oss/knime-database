@@ -54,6 +54,7 @@ import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBI
 import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils.DBOutputTypeMappingMigration;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
+import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -76,13 +77,15 @@ class DBLoopingScriptingNodeParameters implements NodeParameters {
     interface LoopSettings {
     }
 
-    @Section(title = "Input Type Mapping")
+    @Section(title = "Input Type Mapping", sideDrawer = true)
     @After(LoopSettings.class)
+    @Advanced
     interface InputTypeMapping {
     }
 
-    @Section(title = "Output Type Mapping")
+    @Section(title = "Output Type Mapping", sideDrawer = true)
     @After(InputTypeMapping.class)
+    @Advanced
     interface OutputTypeMapping {
     }
 

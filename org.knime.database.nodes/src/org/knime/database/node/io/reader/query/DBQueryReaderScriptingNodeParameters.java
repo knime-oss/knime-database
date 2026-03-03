@@ -62,7 +62,7 @@ import org.knime.node.parameters.migration.Migration;
  */
 class DBQueryReaderScriptingNodeParameters implements NodeParameters {
 
-    @Section(title = "Type Mapping")
+    @Section(title = "Type Mapping", sideDrawer = true)
     interface TypeMapping {
     }
 

@@ -1,6 +1,6 @@
 import { type Ref, ref } from "vue";
 
-import type { NodeKey, TreeNodeOptions } from "@knime/virtual-tree";
+import type { TreeNodeOptions } from "@knime/virtual-tree";
 
 import type {
   DBBrowserTreeAPI,
@@ -10,54 +10,52 @@ import type {
   Table,
 } from "../backend";
 
-type WithSetForNodeKey = {
-  setForNodeKey: (nodeKey: NodeKey) => void;
-};
-
 export const useFetchAll = ({
-  treeNodes,
+  getRootNodes,
   nodeIsLoaded,
   backend,
   allowViews,
   supportsCatalogs,
-  rootIsError,
+  getRootIsError,
   getSchemaNodes,
   resolveTableResult,
   getSchemaKey,
   isError,
   emitError,
-  refreshTree,
 }: {
-  treeNodes: Ref<TreeNodeOptions[]>;
+  getRootNodes: () => TreeNodeOptions[];
+  getRootIsError: () => boolean;
   nodeIsLoaded: (key: string) => boolean;
   backend: DBBrowserTreeAPI;
   allowViews: boolean;
   supportsCatalogs: Ref<boolean>;
-  rootIsError: Ref<boolean>;
   getSchemaNodes: (
     catalog: string | null,
-    forceReload?: boolean,
-  ) => Promise<WithSetForNodeKey>;
+    forceReload: boolean,
+  ) => Promise<{
+    forNodeKey: (nodeKey: string) => void;
+  }>;
   resolveTableResult: (
     catalog: string | null,
     schema: string,
     result: Result<Table[]>,
-  ) => WithSetForNodeKey;
+  ) => {
+    forNodeKey: (nodeKey: string) => void;
+  };
   getSchemaKey: (catalog: string | null, schema: string) => string;
   isError: <T>(result: Result<T>) => result is ErrorResult;
   emitError: (errorResult: ErrorResult) => void;
-  refreshTree: () => void;
 }) => {
   let pollTimeoutId: ReturnType<typeof setTimeout> | null = null;
   const isFetchInProgress = ref(false);
 
   const handleFetchAllSchemas = async () => {
-    for (const catalogNode of treeNodes.value) {
-      if (nodeIsLoaded(catalogNode.key as string)) {
+    for (const catalogNode of getRootNodes()) {
+      if (nodeIsLoaded(catalogNode.nodeKey as string)) {
         continue;
       }
       const schema = await getSchemaNodes(catalogNode.name, false);
-      schema.setForNodeKey(catalogNode.nodeKey);
+      schema.forNodeKey(catalogNode.nodeKey as string);
     }
   };
 
@@ -81,16 +79,13 @@ export const useFetchAll = ({
           status.schemas.data.forEach((schema) => {
             const catalog = schema.catalog;
             const schemaName = schema.schema;
-            const { setForNodeKey } = resolveTableResult(catalog, schemaName, {
+            resolveTableResult(catalog, schemaName, {
               data: schema.tables,
               errorMessage: null,
               errorDetail: null,
               fetchedAt: schema.fetchedAt,
-            });
-            const nodeKey = getSchemaKey(catalog, schemaName);
-            setForNodeKey(nodeKey);
+            }).forNodeKey(getSchemaKey(catalog, schemaName));
           });
-          refreshTree();
         }
       } else if (pollTimeoutId !== null) {
         schedulePoll();
@@ -111,7 +106,7 @@ export const useFetchAll = ({
   };
 
   const handleFetchAll = async () => {
-    if (rootIsError.value) {
+    if (getRootIsError()) {
       return;
     }
     isFetchInProgress.value = true;

@@ -31,9 +31,8 @@ describe("useFetchAll", () => {
         containingCatalog: "",
       },
     ];
-    const setForNodeKey = vi.fn();
-    const resolveTableResult = vi.fn(() => ({ setForNodeKey }));
-    const refreshTree = vi.fn();
+    const forNodeKey = vi.fn();
+    const resolveTableResult = vi.fn(() => ({ forNodeKey }));
 
     const backend: Pick<
       DBBrowserTreeAPI,
@@ -55,18 +54,17 @@ describe("useFetchAll", () => {
     };
 
     const { handleFetchAll } = useFetchAll({
-      treeNodes: ref([]),
+      getRootNodes: () => [],
+      getRootIsError: () => false,
       nodeIsLoaded: vi.fn(() => false),
       backend: backend as DBBrowserTreeAPI,
       allowViews: true,
       supportsCatalogs: ref(false),
-      rootIsError: ref(false),
       getSchemaNodes: vi.fn(),
       resolveTableResult,
       getSchemaKey: (catalog, schema) => `${catalog ?? ""}_${schema}`,
       isError: (result) => result.errorMessage !== null,
       emitError: vi.fn(),
-      refreshTree,
     });
 
     await handleFetchAll();
@@ -75,7 +73,8 @@ describe("useFetchAll", () => {
     // First poll: schemas not yet ready
     await vi.advanceTimersByTimeAsync(1000);
     await flushPromises();
-    expect(refreshTree).not.toHaveBeenCalled();
+
+    expect(forNodeKey).not.toHaveBeenCalled();
 
     // Second poll: all schemas ready
     await vi.advanceTimersByTimeAsync(1000);
@@ -86,8 +85,7 @@ describe("useFetchAll", () => {
       "schema1",
       expect.objectContaining({ data: tables }),
     );
-    expect(setForNodeKey).toHaveBeenCalledWith("_schema1");
-    expect(refreshTree).toHaveBeenCalledOnce();
+    expect(forNodeKey).toHaveBeenCalledWith("_schema1");
     expect(backend.stopFetchAllTables).toHaveBeenCalled();
   });
 });

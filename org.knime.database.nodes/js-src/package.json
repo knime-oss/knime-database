@@ -28,7 +28,7 @@
     "postinstall": "license-check -c"
   },
   "dependencies": {
-    "@knime/jsonforms": "1.18.5",
+    "@knime/jsonforms": "1.18.12",
     "@knime/kds-components": "0.9.1",
     "@knime/scripting-editor": "0.0.123",
     "@knime/styles": "1.13.0",

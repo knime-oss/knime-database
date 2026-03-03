@@ -265,8 +265,7 @@ public class ParameterizedDBManipulatorNodeModel extends DBNodeModel implements 
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         var parameters =
             NodeParametersUtil.loadSettings(settings, ParameterizedDBManipulatorScriptingNodeParameters.class);
-        DBOutputTypeMappingParameters.validateByNameSettings(parameters.m_outputTypeMapping.m_byNameSettings);
-        DBOutputTypeMappingParameters.validateByTypeSettings(parameters.m_outputTypeMapping.m_byTypeSettings);
+        DBOutputTypeMappingParameters.validateSettings(parameters.m_outputTypeMapping);
     }
 
     @Override

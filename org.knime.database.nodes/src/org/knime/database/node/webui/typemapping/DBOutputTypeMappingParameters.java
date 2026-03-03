@@ -372,4 +372,27 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
             }
         }
     }
+
+    /**
+     * Validate the DB output type mapping settings. Checks that the settings are not null and that the individual
+     * entries are valid via the {@code validateByNameSettings} and {@code validateByTypeSettings} methods.
+     *
+     * @param settings the settings to validate
+     * @throws InvalidSettingsException if the settings are invalid
+     */
+    public static void validateSettings(final DBOutputTypeMappingParameters settings) throws InvalidSettingsException {
+        if (settings == null) {
+            throw new InvalidSettingsException("Output type mapping settings cannot be null");
+        }
+
+        if (settings.m_byNameSettings == null) {
+            throw new InvalidSettingsException("By name output type mapping settings cannot be null");
+        }
+        validateByNameSettings(settings.m_byNameSettings);
+
+        if (settings.m_byTypeSettings == null) {
+            throw new InvalidSettingsException("By type output type mapping settings cannot be null");
+        }
+        validateByTypeSettings(settings.m_byTypeSettings);
+    }
 }

@@ -437,10 +437,8 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         var parameters = NodeParametersUtil.loadSettings(settings, DBLoopingScriptingNodeParameters.class);
         validateNumberOfValuesPerQuery(parameters.m_noValuesPerQuery);
-        DBInputTypeMappingParameters.validateByNameSettings(parameters.m_inputTypeMapping.m_byNameSettings);
-        DBInputTypeMappingParameters.validateByTypeSettings(parameters.m_inputTypeMapping.m_byTypeSettings);
-        DBOutputTypeMappingParameters.validateByNameSettings(parameters.m_outputTypeMapping.m_byNameSettings);
-        DBOutputTypeMappingParameters.validateByTypeSettings(parameters.m_outputTypeMapping.m_byTypeSettings);
+        DBInputTypeMappingParameters.validateSettings(parameters.m_inputTypeMapping);
+        DBOutputTypeMappingParameters.validateSettings(parameters.m_outputTypeMapping);
     }
 
     @Override

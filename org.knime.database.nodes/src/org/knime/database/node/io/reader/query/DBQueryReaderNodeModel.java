@@ -165,8 +165,7 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         var parameters = NodeParametersUtil.loadSettings(settings, DBQueryReaderScriptingNodeParameters.class);
-        DBInputTypeMappingParameters.validateByNameSettings(parameters.m_inputTypeMapping.m_byNameSettings);
-        DBInputTypeMappingParameters.validateByTypeSettings(parameters.m_inputTypeMapping.m_byTypeSettings);
+        DBInputTypeMappingParameters.validateSettings(parameters.m_inputTypeMapping);
     }
 
     @Override

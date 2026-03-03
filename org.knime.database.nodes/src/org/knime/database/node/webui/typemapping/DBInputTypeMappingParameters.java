@@ -418,4 +418,26 @@ public class DBInputTypeMappingParameters implements NodeParameters {
         }
     }
 
+    /**
+     * Validate the DB input type mapping settings. Checks that the settings are not null and that the individual
+     * entries are valid via the {@code validateByNameSettings} and {@code validateByTypeSettings} methods.
+     *
+     * @param settings the settings to validate
+     * @throws InvalidSettingsException if the settings are invalid
+     */
+    public static void validateSettings(final DBInputTypeMappingParameters settings) throws InvalidSettingsException {
+        if (settings == null) {
+            throw new InvalidSettingsException("Input type mapping settings cannot be null");
+        }
+
+        if (settings.m_byNameSettings == null) {
+            throw new InvalidSettingsException("By name input type mapping settings cannot be null");
+        }
+        validateByNameSettings(settings.m_byNameSettings);
+
+        if (settings.m_byTypeSettings == null) {
+            throw new InvalidSettingsException("By type input type mapping settings cannot be null");
+        }
+        validateByTypeSettings(settings.m_byTypeSettings);
+    }
 }

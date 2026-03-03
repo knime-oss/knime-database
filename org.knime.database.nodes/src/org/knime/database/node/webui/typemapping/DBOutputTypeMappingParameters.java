@@ -66,7 +66,7 @@ import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutpu
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings.ByTypeOutputMappingModification;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings.DynamicKnimeTypeChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.KnimeTypeChoicesProvider;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.DBTypeProvider;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FirstDBPortDBTypeProvider;
 import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.ToDBTypeChoicesProvider;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -114,7 +114,7 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             super.init(initializer);
         }
 
@@ -170,7 +170,7 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             super.init(initializer);
         }
 
@@ -229,7 +229,7 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             m_array = initializer.computeFromValueSupplier(DBOutputTypeMappingParameters.ByTypeRef.class);
             super.init(initializer);
         }

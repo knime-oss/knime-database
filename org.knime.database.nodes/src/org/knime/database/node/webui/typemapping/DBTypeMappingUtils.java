@@ -269,7 +269,7 @@ public final class DBTypeMappingUtils {
      * Provides the current {@link DBType} of the first connected input database or table. If no connection is
      * available, {@link Optional#empty()} is returned.
      */
-    static final class DBTypeProvider implements StateProvider<Optional<DBType>> {
+    static final class FirstDBPortDBTypeProvider implements StateProvider<Optional<DBType>> {
 
         @Override
         public void init(final StateProviderInitializer initializer) {

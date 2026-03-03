@@ -67,7 +67,7 @@ import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputM
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.ByTypeInputMappingModification;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.DynamicSQLTypeChoicesProvider;
 import org.knime.database.node.webui.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.DBTypeProvider;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FirstDBPortDBTypeProvider;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -161,7 +161,7 @@ public class DBInputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            this.m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            this.m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             super.init(initializer);
         }
 
@@ -192,7 +192,7 @@ public class DBInputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            this.m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            this.m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             super.init(initializer);
         }
 
@@ -216,7 +216,7 @@ public class DBInputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            this.m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            this.m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             this.m_array = initializer.computeFromValueSupplier(ByTypeRef.class);
             super.init(initializer);
         }
@@ -273,7 +273,7 @@ public class DBInputTypeMappingParameters implements NodeParameters {
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            this.m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
+            this.m_dbType = initializer.computeFromProvidedState(FirstDBPortDBTypeProvider.class);
             super.init(initializer);
         }
 

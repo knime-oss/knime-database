@@ -2,7 +2,7 @@
 import { nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
-import { KdsButton } from "@knime/kds-components";
+import { KdsEmptyState, KdsSearchInput } from "@knime/kds-components";
 import {
   type BaseTreeNode,
   type KeydownEvent,
@@ -18,6 +18,7 @@ import DBBrowserNode, { type DBTreeNodeOptions } from "./DBBrowserNode.vue";
 import ReloadButton from "./ReloadButton.vue";
 import type { DBBrowserTreeAPI, ErrorResult, Table } from "./backend";
 import { useBrowserBackend } from "./composables/useBrowserBackend";
+import { useSearch } from "./composables/useSearch";
 
 // Time to wait before firing single-click event on table nodes
 // to distinguish from double-click
@@ -104,28 +105,35 @@ const {
   _internal,
 } = useBrowserBackend({ backend, allowViews, emitError });
 
-// Expose some internal state for testing purposes
-defineExpose({ treeNodes, loadingState, ..._internal });
-
 // ================================== TREE EXPAND HELPERS ==================================
 
 const expandNodeIfChildrenExist = async (node: TreeNodeOptions) => {
-  if (node.hasChildren && typeof node.children !== "undefined") {
+  if (node.hasChildren && node.children && node.children.length > 0) {
     treeRef.value?.toggleExpand(node.nodeKey, true);
     for (const child of node.children) {
       await nextTick();
       await expandNodeIfChildrenExist(child);
     }
+  } else if (node.hasChildren) {
+    treeRef.value?.toggleExpand(node.nodeKey, false);
   }
 };
 
-const createTreeFromWhatIsFetchedAndExpandIt = async () => {
-  treeNodes.value = await getTreeNodes();
-  await nextTick();
+const expandTree = async () => {
   for (const node of treeNodes.value) {
     await expandNodeIfChildrenExist(node);
   }
 };
+
+// ================================== SEARCH ==================================
+
+const { searchQuery } = useSearch({
+  handleFetchAll,
+  stopFetchAll,
+  getAllTreeNodes: getTreeNodes,
+  setNewTreeNodes: (newNodes) => (treeNodes.value = newNodes),
+  expandTree,
+});
 
 // ================================== DYNAMIC LOADING ==================================
 
@@ -269,21 +277,22 @@ const isTableNodeSelected = (node: TableNode) => {
     selectedTable.value?.catalogName === node.source.containingCatalog
   );
 };
+
+// Expose some internal state for testing purposes
+defineExpose({ treeNodes, loadingState, ..._internal });
 </script>
 
 <template>
-  <KdsButton label="Fetch All Tables" @click="handleFetchAll" />
-  <KdsButton
-    label="Expand all nodes which are loaded in the tree"
-    @click="createTreeFromWhatIsFetchedAndExpandIt"
-  />
-  <div v-if="loadingState === 'loaded'" class="db-browser">
+  <div class="search-bar">
+    <KdsSearchInput v-model="searchQuery" class="search-input" />
     <ReloadButton
-      v-if="getRootTimestamp() !== undefined"
+      v-if="loadingState === 'loaded' && getRootTimestamp() !== undefined"
+      variant="outlined"
       :timestamp="getRootTimestamp()!"
-      class="reload-button"
       @click="reloadRoot"
     />
+  </div>
+  <div v-if="loadingState === 'loaded'" class="db-browser">
     <Tree
       ref="treeRef"
       :source="treeNodes"
@@ -339,6 +348,10 @@ const isTableNodeSelected = (node: TableNode) => {
         <DBBrowserEmptyNode :label="treeNode.name" />
       </template>
     </Tree>
+    <KdsEmptyState
+      v-if="searchQuery && treeNodes.length === 0"
+      headline="No results found"
+    />
   </div>
   <div v-else class="loading-skeleton-container">
     <SkeletonItem height="16px" variant="rounded-sm" />
@@ -350,16 +363,24 @@ const isTableNodeSelected = (node: TableNode) => {
 <style scoped lang="postcss">
 @import url("@knime/styles/css/mixins.css");
 
+.search-bar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-8);
+
+  & .search-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 /* Full tree */
 .db-browser {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 0 8px;
-
-  .reload-button {
-    align-self: flex-end;
-  }
+  padding: 0 var(--space-8);
 }
 
 /* Tree nodes */
@@ -375,7 +396,7 @@ const isTableNodeSelected = (node: TableNode) => {
 .loading-skeleton-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
+  gap: var(--space-8);
+  padding: var(--space-8);
 }
 </style>

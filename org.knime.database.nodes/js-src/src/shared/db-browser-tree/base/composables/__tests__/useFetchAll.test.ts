@@ -67,7 +67,8 @@ describe("useFetchAll", () => {
       emitError: vi.fn(),
     });
 
-    await handleFetchAll();
+    const fetchAllPromise = handleFetchAll();
+    await flushPromises();
     expect(backend.startFetchAllTables).toHaveBeenCalledWith(true);
 
     // First poll: schemas not yet ready
@@ -76,9 +77,10 @@ describe("useFetchAll", () => {
 
     expect(forNodeKey).not.toHaveBeenCalled();
 
-    // Second poll: all schemas ready
+    // Second poll: all schemas ready — resolves the handleFetchAll promise
     await vi.advanceTimersByTimeAsync(1000);
     await flushPromises();
+    await fetchAllPromise;
 
     expect(resolveTableResult).toHaveBeenCalledWith(
       null,

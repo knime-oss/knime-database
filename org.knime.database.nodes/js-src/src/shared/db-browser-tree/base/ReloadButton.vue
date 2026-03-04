@@ -4,8 +4,9 @@ import { formatDistanceToNow } from "date-fns";
 
 import { KdsButton } from "@knime/kds-components";
 
-const { timestamp = null } = defineProps<{
+const { timestamp = null, variant = "transparent" } = defineProps<{
   timestamp?: number | null;
+  variant?: "outlined" | "transparent";
 }>();
 
 const reloadTooltip = ref<string>();
@@ -18,7 +19,7 @@ const updateReloadTooltip = () => {
 
 <template>
   <KdsButton
-    variant="transparent"
+    :variant="variant"
     leading-icon="reload"
     size="small"
     :title="reloadTooltip"

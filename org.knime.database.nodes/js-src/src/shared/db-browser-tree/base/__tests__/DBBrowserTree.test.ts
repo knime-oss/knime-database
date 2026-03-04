@@ -1,7 +1,8 @@
 /* eslint-disable max-lines */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VueWrapper, flushPromises, mount } from "@vue/test-utils";
 
+import { KdsSearchInput } from "@knime/kds-components";
 import {
   type BaseTreeNode,
   type LoadDataFunc,
@@ -1043,6 +1044,102 @@ describe("DBBrowserTree", () => {
           DEFAULT_SCHEMAS.includes(comp.props().node.origin?.name),
         );
       expect(schemaNodes.length).toBe(DEFAULT_SCHEMAS.length);
+    });
+  });
+
+  describe("search", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const setupFetchAllBackend = () => {
+      const tables: Table[] = [
+        {
+          name: "customers",
+          type: "TABLE",
+          insertionText: "customers",
+          containingSchema: "schema1",
+          containingCatalog: "",
+        },
+        {
+          name: "orders",
+          type: "TABLE",
+          insertionText: "orders",
+          containingSchema: "schema1",
+          containingCatalog: "",
+        },
+      ];
+
+      const backend = setupBackend({ catalogs: null, tables });
+
+      // Make pollFetchAllTables return completed results immediately
+      backend.pollFetchAllTables = vi.fn().mockResolvedValue({
+        processedSchemaCount: 2,
+        schemas: {
+          data: [
+            {
+              schema: "schema1",
+              catalog: null,
+              tables,
+              fetchedAt: NO_RELOAD_TIMESTAMP,
+            },
+            {
+              schema: "schema2",
+              catalog: null,
+              tables,
+              fetchedAt: NO_RELOAD_TIMESTAMP,
+            },
+          ],
+          errorMessage: null,
+          errorDetail: null,
+          fetchedAt: NO_RELOAD_TIMESTAMP,
+        },
+      });
+
+      return backend;
+    };
+
+    it("filters the tree when typing in the search input", async () => {
+      const backend = setupFetchAllBackend();
+      const { wrapper } = await doMount(backend);
+
+      // Type in the search input
+      const searchInput = wrapper.findComponent(KdsSearchInput);
+      await searchInput.setValue("orders");
+
+      // Advance past handleFetchAll polling
+      await vi.advanceTimersByTimeAsync(1000);
+      await flushPromises();
+
+      // Advance past debounce
+      await vi.advanceTimersByTimeAsync(200);
+      await flushPromises();
+
+      // Tree should be filtered to only show "orders"
+      const visibleNodes = wrapper.findAllComponents(DBBrowserNode);
+      const nodeNames = visibleNodes.map((n) => n.props().node.name);
+      expect(nodeNames).toHaveLength(4); // schema1, orders table, schema2, orders table
+      expect(nodeNames).toContain("orders");
+      expect(nodeNames).not.toContain("customers");
+      const nodeArrows = wrapper.findAll(".node-arrow");
+      expect(nodeArrows).toHaveLength(6);
+      expect(nodeArrows[0].classes()).toContain("expanded"); // schema1
+      expect(nodeArrows[2].classes()).not.toContain("expanded"); // orders table (leaf)
+      expect(nodeArrows[3].classes()).toContain("expanded"); // schema2
+      expect(nodeArrows[5].classes()).not.toContain("expanded"); // orders table (leaf)
+
+      await searchInput.setValue("schema");
+      await vi.advanceTimersByTimeAsync(200);
+      await flushPromises();
+
+      const nodeArrowsOnlySchema = wrapper.findAll(".node-arrow");
+      expect(nodeArrowsOnlySchema).toHaveLength(2); // schema1 and schema2
+      expect(nodeArrowsOnlySchema[0].classes()).not.toContain("expanded"); // schema1
+      expect(nodeArrowsOnlySchema[1].classes()).not.toContain("expanded"); // schema2
     });
   });
 });

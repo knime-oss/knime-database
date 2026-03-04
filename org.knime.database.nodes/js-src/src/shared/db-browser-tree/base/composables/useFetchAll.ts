@@ -48,6 +48,7 @@ export const useFetchAll = ({
 }) => {
   let pollTimeoutId: ReturnType<typeof setTimeout> | null = null;
   const isFetchInProgress = ref(false);
+  const allTablesAreLoaded = ref(false);
 
   const handleFetchAllSchemas = async () => {
     for (const catalogNode of getRootNodes()) {
@@ -68,7 +69,7 @@ export const useFetchAll = ({
     }
   };
 
-  const schedulePoll = () => {
+  const schedulePoll = (resolveFetchAll: () => void) => {
     pollTimeoutId = setTimeout(async () => {
       const status: FetchAllTablesStatus = await backend.pollFetchAllTables();
       if (status.schemas !== null) {
@@ -86,9 +87,14 @@ export const useFetchAll = ({
               fetchedAt: schema.fetchedAt,
             }).forNodeKey(getSchemaKey(catalog, schemaName));
           });
+          /**
+           * TODO: UIEXT-3374: Set this value to false again once we refresh root/catalog level
+           */
+          allTablesAreLoaded.value = true;
+          resolveFetchAll();
         }
       } else if (pollTimeoutId !== null) {
-        schedulePoll();
+        schedulePoll(resolveFetchAll);
       }
     }, 1000);
   };
@@ -102,10 +108,13 @@ export const useFetchAll = ({
       emitError(startResult);
       return;
     }
-    schedulePoll();
+    await new Promise<void>((resolve) => schedulePoll(resolve));
   };
 
   const handleFetchAll = async () => {
+    if (allTablesAreLoaded.value) {
+      return;
+    }
     if (getRootIsError()) {
       return;
     }

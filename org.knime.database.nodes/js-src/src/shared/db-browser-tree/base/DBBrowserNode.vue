@@ -16,6 +16,14 @@ export type DBTreeNodeOptions = TreeNodeOptions & {
     sqlType: string;
   };
   alias?: string;
+  /**
+   * Whether this node should be searched for
+   */
+  matchableBySearch?: boolean;
+  /**
+   * Whether children of this node can be searched for
+   */
+  continueSearchForChildren?: boolean;
 };
 
 export type DBBrowserBaseTreeNode = BaseTreeNode & {

@@ -26,6 +26,8 @@ export const useSchemas = ({
         hasChildren: true,
         icon: markRaw(DBSchemaIcon),
         customSlot: "catalog-schema-node",
+        matchableBySearch: true,
+        continueSearchForChildren: true,
       }),
     );
 

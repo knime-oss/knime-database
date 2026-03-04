@@ -48,6 +48,8 @@ export const useTables = ({
         hasChildren: true,
         customSlot: "table-node",
         insertionText: table.insertionText,
+        matchableBySearch: true,
+        continueSearchForChildren: false,
       });
 
     const tablesNode: TreeNodeOptions = {
@@ -56,6 +58,8 @@ export const useTables = ({
       hasChildren: true,
       icon: markRaw(FolderIcon),
       children: tables.map(childNode(markRaw(DBTableIcon))),
+      matchableBySearch: false,
+      continueSearchForChildren: true,
     };
 
     const viewsNode: TreeNodeOptions = {
@@ -64,6 +68,8 @@ export const useTables = ({
       hasChildren: true,
       icon: markRaw(FolderIcon),
       children: views.map(childNode(markRaw(DBTableViewIcon))),
+      matchableBySearch: false,
+      continueSearchForChildren: true,
     };
 
     return [

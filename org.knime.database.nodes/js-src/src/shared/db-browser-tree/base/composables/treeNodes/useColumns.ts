@@ -32,6 +32,8 @@ export const useColumns = ({
           customSlot: "column-node",
           dataType: col.type,
           insertionText: col.insertionText,
+          matchableBySearch: false,
+          continueSearchForChildren: false,
         }) as ColumnNode,
     );
 

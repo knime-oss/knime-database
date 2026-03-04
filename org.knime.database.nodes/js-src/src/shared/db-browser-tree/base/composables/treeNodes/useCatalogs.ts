@@ -16,6 +16,8 @@ export const useCatalogs = ({ backend }: { backend: DBBrowserTreeAPI }) => {
       hasChildren: true,
       icon: markRaw(DBIcon),
       customSlot: "catalog-schema-node",
+      matchableBySearch: true,
+      continueSearchForChildren: true,
     }));
 
   return { getCatalogs, catalogsToChildren };

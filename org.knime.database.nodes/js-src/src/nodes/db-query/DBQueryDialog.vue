@@ -39,7 +39,6 @@ useStaticCompletionProvider("sql", initialData.staticCompletionItems);
 <template>
   <main>
     <ScriptingEditor
-      title="DB Query"
       language="sql"
       file-name="main.sql"
       :initial-pane-sizes="{

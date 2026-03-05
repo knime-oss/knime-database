@@ -60,6 +60,9 @@ export const useFetchAll = ({
     }
   };
 
+  const numberOfSchemasToLoad = ref<number | null>(null);
+  const numberOfLoadedSchemas = ref(0);
+
   const stopFetchAll = () => {
     if (pollTimeoutId !== null) {
       clearTimeout(pollTimeoutId);
@@ -67,6 +70,8 @@ export const useFetchAll = ({
       pollTimeoutId = null;
       isFetchInProgress.value = false;
     }
+    numberOfSchemasToLoad.value = null;
+    numberOfLoadedSchemas.value = 0;
   };
 
   const schedulePoll = (resolveFetchAll: () => void) => {
@@ -94,6 +99,7 @@ export const useFetchAll = ({
           resolveFetchAll();
         }
       } else if (pollTimeoutId !== null) {
+        numberOfLoadedSchemas.value = status.processedSchemaCount;
         schedulePoll(resolveFetchAll);
       }
     }, 1000);
@@ -107,6 +113,8 @@ export const useFetchAll = ({
     if (isError(startResult)) {
       emitError(startResult);
       return;
+    } else {
+      numberOfSchemasToLoad.value = startResult.data;
     }
     await new Promise<void>((resolve) => schedulePoll(resolve));
   };
@@ -125,5 +133,11 @@ export const useFetchAll = ({
     await handleFetchAllTables();
   };
 
-  return { handleFetchAll, stopFetchAll, allTablesAreLoaded };
+  return {
+    handleFetchAll,
+    stopFetchAll,
+    allTablesAreLoaded,
+    numberOfLoadedSchemas,
+    numberOfSchemasToLoad,
+  };
 };

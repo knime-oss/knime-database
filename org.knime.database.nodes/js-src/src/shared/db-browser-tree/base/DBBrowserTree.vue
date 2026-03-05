@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
 import {
@@ -107,8 +107,22 @@ const {
   handleFetchAll,
   stopFetchAll,
   allTablesAreLoaded,
+  numberOfLoadedSchemas,
+  numberOfSchemasToLoad,
   _internal,
 } = useBrowserBackend({ backend, allowViews, emitError });
+
+const searchingSchemasHeadline = computed(() => {
+  if (numberOfSchemasToLoad.value === null) {
+    return "Searching schemas";
+  } else {
+    const nextLoadedSchemaNumber = Math.min(
+      numberOfLoadedSchemas.value + 1,
+      numberOfSchemasToLoad.value,
+    );
+    return `Searching ${nextLoadedSchemaNumber} of ${numberOfSchemasToLoad.value} schemas`;
+  }
+});
 
 // ================================== TREE EXPAND HELPERS ==================================
 
@@ -288,128 +302,145 @@ defineExpose({ treeNodes, loadingState, ..._internal });
 </script>
 
 <template>
-  <div class="search-bar">
-    <KdsSearchInput v-model="searchQuery" class="search-input" />
-    <ReloadButton
-      v-if="loadingState === 'loaded' && getRootTimestamp() !== undefined"
-      variant="outlined"
-      :timestamp="getRootTimestamp()!"
-      @click="reloadRoot"
-    />
-  </div>
-  <div v-if="loadingState === 'loaded'" class="db-browser">
-    <Tree
-      v-show="!searchQuery || allTablesAreLoaded"
-      ref="treeRef"
-      :source="treeNodes"
-      :load-data="loadData"
-      :selectable="false"
-      @keydown="onTreeNodeKeydown"
-    >
-      <template #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }">
-        <DBBrowserNode
-          :node="treeNode"
-          :timestamp="getTimestampForNode(treeNode.key as string)"
-          @reload="reloadNode(treeNode)"
-        />
-      </template>
-      <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
-        <DBBrowserNode
-          :node="treeNode"
-          :timestamp="getTimestampForNode(treeNode.key as string)"
-          :class="{
-            draggable: interactionMode === 'drag-drop',
-            // NOTE: the selected class is styled by the Tree component
-            selected:
-              interactionMode === 'table-selection' &&
-              isTableNodeSelected(treeNode.origin as TableNode),
-          }"
-          :draggable="interactionMode === 'drag-drop'"
-          @click.stop="onTableNodeClick(treeNode, $event)"
-          @dragstart="onNodeDragStart(treeNode, $event)"
-          @reload="reloadNode(treeNode)"
-        />
-      </template>
-      <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
-        <DBBrowserNode
-          :node="treeNode"
-          :class="{ draggable: interactionMode === 'drag-drop' }"
-          :draggable="interactionMode === 'drag-drop'"
-          @click.stop
-          @dblclick="
-            interactionMode === 'drag-drop'
-              ? onNodeDoubleClickForInsert(treeNode)
-              : null
-          "
-          @dragstart="onNodeDragStart(treeNode, $event)"
-        />
-      </template>
-      <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
-        <DBBrowserErrorNode
-          :error-message="treeNode.name"
-          @retry="retryLoadChildren(treeNode.parentKey)"
-        />
-      </template>
-      <template #empty-node="{ treeNode }: { treeNode: BaseTreeNode }">
-        <DBBrowserEmptyNode :label="treeNode.name" />
-      </template>
-    </Tree>
-    <div
-      v-if="searchQuery && (treeNodes.length === 0 || !allTablesAreLoaded)"
-      class="empty-state-container"
-    >
-      <KdsEmptyState v-if="allTablesAreLoaded" headline="No results found" />
-      <div v-else class="loading-all-tables-message">
-        <KdsLoadingSpinner />
-        <KdsEmptyState
-          headline="Searching schemas"
-          :button="{ label: 'Cancel', variant: 'outlined' }"
-          @button-click="clearQuery"
-        />
+  <div class="db-browser-tree-wrapper">
+    <div class="search-bar">
+      <KdsSearchInput v-model="searchQuery" class="search-input" />
+      <ReloadButton
+        v-if="loadingState === 'loaded' && getRootTimestamp() !== undefined"
+        variant="outlined"
+        :timestamp="getRootTimestamp()!"
+        @click="reloadRoot"
+      />
+    </div>
+    <div v-if="loadingState === 'loaded'" class="db-browser">
+      <Tree
+        v-show="!searchQuery || allTablesAreLoaded"
+        ref="treeRef"
+        :source="treeNodes"
+        :load-data="loadData"
+        :selectable="false"
+        @keydown="onTreeNodeKeydown"
+      >
+        <template
+          #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }"
+        >
+          <DBBrowserNode
+            :node="treeNode"
+            :timestamp="getTimestampForNode(treeNode.key as string)"
+            @reload="reloadNode(treeNode)"
+          />
+        </template>
+        <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
+          <DBBrowserNode
+            :node="treeNode"
+            :timestamp="getTimestampForNode(treeNode.key as string)"
+            :class="{
+              draggable: interactionMode === 'drag-drop',
+              // NOTE: the selected class is styled by the Tree component
+              selected:
+                interactionMode === 'table-selection' &&
+                isTableNodeSelected(treeNode.origin as TableNode),
+            }"
+            :draggable="interactionMode === 'drag-drop'"
+            @click.stop="onTableNodeClick(treeNode, $event)"
+            @dragstart="onNodeDragStart(treeNode, $event)"
+            @reload="reloadNode(treeNode)"
+          />
+        </template>
+        <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
+          <DBBrowserNode
+            :node="treeNode"
+            :class="{ draggable: interactionMode === 'drag-drop' }"
+            :draggable="interactionMode === 'drag-drop'"
+            @click.stop
+            @dblclick="
+              interactionMode === 'drag-drop'
+                ? onNodeDoubleClickForInsert(treeNode)
+                : null
+            "
+            @dragstart="onNodeDragStart(treeNode, $event)"
+          />
+        </template>
+        <template #error-node="{ treeNode }: { treeNode: BaseTreeNode }">
+          <DBBrowserErrorNode
+            :error-message="treeNode.name"
+            @retry="retryLoadChildren(treeNode.parentKey)"
+          />
+        </template>
+        <template #empty-node="{ treeNode }: { treeNode: BaseTreeNode }">
+          <DBBrowserEmptyNode :label="treeNode.name" />
+        </template>
+      </Tree>
+      <div
+        v-if="searchQuery && !allTablesAreLoaded"
+        class="empty-state-container"
+      >
+        <div class="loading-all-tables-message">
+          <KdsLoadingSpinner />
+          <KdsEmptyState
+            :headline="searchingSchemasHeadline"
+            :button="{ label: 'Cancel', variant: 'outlined' }"
+            @button-click="clearQuery"
+          />
+        </div>
+      </div>
+      <div
+        v-else-if="searchQuery && treeNodes.length === 0"
+        class="empty-state-container"
+      >
+        <KdsEmptyState headline="No results found" />
       </div>
     </div>
-  </div>
-  <div v-else class="loading-skeleton-container">
-    <SkeletonItem height="16px" variant="rounded-sm" />
-    <SkeletonItem height="16px" variant="rounded-sm" />
-    <SkeletonItem height="16px" variant="rounded-sm" />
+    <div v-else class="loading-skeleton-container">
+      <SkeletonItem height="16px" variant="rounded-sm" />
+      <SkeletonItem height="16px" variant="rounded-sm" />
+      <SkeletonItem height="16px" variant="rounded-sm" />
+    </div>
   </div>
 </template>
 
 <style scoped lang="postcss">
 @import url("@knime/styles/css/mixins.css");
 
-.search-bar {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-8);
-
-  & .search-input {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-/* Full tree */
-.db-browser {
+.db-browser-tree-wrapper {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0 var(--space-8);
-}
+  height: 100%;
+  min-height: 0;
 
-.empty-state-container {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-
-  .loading-all-tables-message {
+  & .search-bar {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-4);
     align-items: center;
+    padding: var(--space-8);
+
+    & .search-input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  /* Full tree */
+  & .db-browser {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 var(--space-8);
+  }
+
+  & .empty-state-container {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+
+    .loading-all-tables-message {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      align-items: center;
+    }
   }
 }
 

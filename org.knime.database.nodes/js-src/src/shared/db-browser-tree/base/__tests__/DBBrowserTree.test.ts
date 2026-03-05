@@ -1179,5 +1179,46 @@ describe("DBBrowserTree", () => {
       expect(searchInput.props("modelValue")).toBe("");
       expect(wrapper.findComponent(KdsLoadingSpinner).exists()).toBe(false);
     });
+
+    it("updates the loading message with progress when schema count is known", async () => {
+      const backend = setupFetchAllBackend();
+      backend.startFetchAllTables = vi.fn().mockResolvedValue({
+        data: 5,
+        fetchedAt: NO_RELOAD_TIMESTAMP,
+        errorMessage: null,
+        errorDetail: null,
+      });
+
+      backend.pollFetchAllTables = vi
+        .fn()
+        .mockResolvedValueOnce({ processedSchemaCount: 1, schemas: null })
+        .mockResolvedValueOnce({ processedSchemaCount: 3, schemas: null });
+
+      const { wrapper } = await doMount(backend);
+      const searchInput = wrapper.findComponent(KdsSearchInput);
+      await searchInput.setValue("orders");
+
+      await vi.advanceTimersByTimeAsync(200); // debounce
+      await flushPromises();
+
+      // Wait for startFetchAllTables to resolve and first poll to be scheduled
+      await flushPromises();
+
+      // First poll
+      await vi.advanceTimersByTimeAsync(1000);
+      await flushPromises();
+
+      const emptyState = wrapper
+        .findAllComponents(KdsEmptyState)
+        .find((c) => c.props().headline?.startsWith("Searching"));
+
+      expect(emptyState).toBeDefined();
+      expect(emptyState?.props("headline")).toBe("Searching 2 of 5 schemas");
+
+      // Second poll
+      await vi.advanceTimersByTimeAsync(1000);
+      await flushPromises();
+      expect(emptyState?.props("headline")).toBe("Searching 4 of 5 schemas");
+    });
   });
 });

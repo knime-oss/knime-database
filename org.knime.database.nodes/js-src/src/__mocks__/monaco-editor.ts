@@ -3,7 +3,15 @@ import { vi } from "vitest";
 export const MarkerTag = {};
 export const MarkerSeverity = {};
 export const languages = {
-  CompletionItemKind: { Constant: 1 },
+  CompletionItemKind: {
+    Constant: 1,
+    Keyword: 2,
+    Function: 3,
+    Module: 4,
+    Class: 5,
+    Interface: 6,
+    Field: 7,
+  },
   CompletionItemInsertTextRule: { InsertAsSnippet: 0 },
   registerCompletionItemProvider: vi.fn(),
 };

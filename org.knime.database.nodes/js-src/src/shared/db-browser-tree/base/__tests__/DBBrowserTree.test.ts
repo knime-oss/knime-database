@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VueWrapper, flushPromises, mount } from "@vue/test-utils";
 
-import { KdsSearchInput } from "@knime/kds-components";
+import {
+  KdsEmptyState,
+  KdsLoadingSpinner,
+  KdsSearchInput,
+} from "@knime/kds-components";
 import {
   type BaseTreeNode,
   type LoadDataFunc,
@@ -1140,6 +1144,40 @@ describe("DBBrowserTree", () => {
       expect(nodeArrowsOnlySchema).toHaveLength(2); // schema1 and schema2
       expect(nodeArrowsOnlySchema[0].classes()).not.toContain("expanded"); // schema1
       expect(nodeArrowsOnlySchema[1].classes()).not.toContain("expanded"); // schema2
+    });
+
+    it("shows loading spinner and empty state with cancel button while searching and fetching", async () => {
+      const backend = setupFetchAllBackend();
+      backend.pollFetchAllTables = vi.fn().mockResolvedValue({
+        processedSchemaCount: 0,
+        schemas: null,
+      });
+
+      const { wrapper } = await doMount(backend);
+
+      const searchInput = wrapper.findComponent(KdsSearchInput);
+      await searchInput.setValue("orders");
+
+      await vi.advanceTimersByTimeAsync(200);
+      await flushPromises();
+
+      expect(wrapper.findComponent(KdsLoadingSpinner).exists()).toBe(true);
+
+      const emptyState = wrapper
+        .findAllComponents(KdsEmptyState)
+        .find((c) => c.props().button?.label === "Cancel");
+
+      expect(emptyState).toBeDefined();
+      expect(emptyState?.props("button")).toEqual({
+        label: "Cancel",
+        variant: "outlined",
+      });
+
+      await emptyState?.vm.$emit("button-click");
+      await flushPromises();
+
+      expect(searchInput.props("modelValue")).toBe("");
+      expect(wrapper.findComponent(KdsLoadingSpinner).exists()).toBe(false);
     });
   });
 });

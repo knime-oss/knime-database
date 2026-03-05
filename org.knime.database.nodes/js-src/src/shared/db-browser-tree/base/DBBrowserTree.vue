@@ -2,7 +2,11 @@
 import { nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import { SkeletonItem } from "@knime/components";
-import { KdsEmptyState, KdsSearchInput } from "@knime/kds-components";
+import {
+  KdsEmptyState,
+  KdsLoadingSpinner,
+  KdsSearchInput,
+} from "@knime/kds-components";
 import {
   type BaseTreeNode,
   type KeydownEvent,
@@ -102,6 +106,7 @@ const {
   clearStateForNode,
   handleFetchAll,
   stopFetchAll,
+  allTablesAreLoaded,
   _internal,
 } = useBrowserBackend({ backend, allowViews, emitError });
 
@@ -127,7 +132,7 @@ const expandTree = async () => {
 
 // ================================== SEARCH ==================================
 
-const { searchQuery } = useSearch({
+const { searchQuery, clearQuery } = useSearch({
   handleFetchAll,
   stopFetchAll,
   getAllTreeNodes: getTreeNodes,
@@ -294,6 +299,7 @@ defineExpose({ treeNodes, loadingState, ..._internal });
   </div>
   <div v-if="loadingState === 'loaded'" class="db-browser">
     <Tree
+      v-show="!searchQuery || allTablesAreLoaded"
       ref="treeRef"
       :source="treeNodes"
       :load-data="loadData"
@@ -348,10 +354,20 @@ defineExpose({ treeNodes, loadingState, ..._internal });
         <DBBrowserEmptyNode :label="treeNode.name" />
       </template>
     </Tree>
-    <KdsEmptyState
-      v-if="searchQuery && treeNodes.length === 0"
-      headline="No results found"
-    />
+    <div
+      v-if="searchQuery && (treeNodes.length === 0 || !allTablesAreLoaded)"
+      class="empty-state-container"
+    >
+      <KdsEmptyState v-if="allTablesAreLoaded" headline="No results found" />
+      <div v-else class="loading-all-tables-message">
+        <KdsLoadingSpinner />
+        <KdsEmptyState
+          headline="Searching schemas"
+          :button="{ label: 'Cancel', variant: 'outlined' }"
+          @button-click="clearQuery"
+        />
+      </div>
+    </div>
   </div>
   <div v-else class="loading-skeleton-container">
     <SkeletonItem height="16px" variant="rounded-sm" />
@@ -378,9 +394,23 @@ defineExpose({ treeNodes, loadingState, ..._internal });
 /* Full tree */
 .db-browser {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  justify-content: flex-end;
   padding: 0 var(--space-8);
+}
+
+.empty-state-container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+
+  .loading-all-tables-message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    align-items: center;
+  }
 }
 
 /* Tree nodes */

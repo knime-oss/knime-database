@@ -77,5 +77,5 @@ export const useSearch = ({
     }
   });
 
-  return { searchQuery };
+  return { searchQuery, clearQuery: () => (searchQuery.value = "") };
 };

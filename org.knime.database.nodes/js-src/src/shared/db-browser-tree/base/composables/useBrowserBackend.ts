@@ -193,7 +193,7 @@ export const useBrowserBackend = ({
 
   // ========================= FETCH ALL =========================
 
-  const { handleFetchAll, stopFetchAll } = useFetchAll({
+  const { handleFetchAll, stopFetchAll, allTablesAreLoaded } = useFetchAll({
     getRootNodes: () => getExistingChildrenForNode(ROOT_KEY) || [],
     getRootIsError: () => getTimestampForNode(ROOT_KEY) === null,
     nodeIsLoaded,
@@ -225,6 +225,7 @@ export const useBrowserBackend = ({
     // Fetch all
     handleFetchAll,
     stopFetchAll,
+    allTablesAreLoaded,
     // For testing
     _internal: {
       supportsCatalogs,

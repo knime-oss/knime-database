@@ -125,5 +125,5 @@ export const useFetchAll = ({
     await handleFetchAllTables();
   };
 
-  return { handleFetchAll, stopFetchAll };
+  return { handleFetchAll, stopFetchAll, allTablesAreLoaded };
 };

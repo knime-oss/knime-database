@@ -11,6 +11,27 @@ window.consola = createConsola({
   level: LogLevels.log,
 });
 
+Object.defineProperty(globalThis, "Highlight", {
+  configurable: true,
+  writable: true,
+  value: vi.fn(() => ({
+    add: vi.fn(),
+    clear: vi.fn(),
+  })),
+});
+
+Object.defineProperty(globalThis, "CSS", {
+  configurable: true,
+  writable: true,
+  value: {
+    ...(globalThis.CSS ?? {}),
+    highlights: {
+      ...(globalThis.CSS?.highlights ?? {}),
+      set: vi.fn(),
+    },
+  },
+});
+
 // TODO AP-24858 adapt the mock or remove it
 // NB: We do not use importActual here, because we want to ensure that no original code of
 // @knime/ui-extension-service is used. The original code could cause unexpected timeouts on

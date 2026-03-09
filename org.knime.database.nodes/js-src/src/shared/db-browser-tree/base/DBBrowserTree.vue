@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { SkeletonItem } from "@knime/components";
 import {
@@ -297,6 +297,21 @@ const isTableNodeSelected = (node: TableNode) => {
   );
 };
 
+// ================================== HIGHLIGHT ==================================
+
+const highlight: Highlight = new Highlight();
+
+watch(searchQuery, (query) => {
+  highlight.clear();
+  if (query && "highlights" in CSS) {
+    CSS.highlights.set("dbtreesearch", highlight);
+  }
+});
+
+const setHighlightRange = (range: Range) => {
+  highlight.add(range);
+};
+
 // Expose some internal state for testing purposes
 defineExpose({ treeNodes, loadingState, ..._internal });
 </script>
@@ -326,13 +341,16 @@ defineExpose({ treeNodes, loadingState, ..._internal });
         >
           <DBBrowserNode
             :node="treeNode"
+            :search-query
             :timestamp="getTimestampForNode(treeNode.key as string)"
             @reload="reloadNode(treeNode)"
+            @highlight-range="setHighlightRange"
           />
         </template>
         <template #table-node="{ treeNode }: { treeNode: BaseTreeNode }">
           <DBBrowserNode
             :node="treeNode"
+            :search-query
             :timestamp="getTimestampForNode(treeNode.key as string)"
             :class="{
               draggable: interactionMode === 'drag-drop',
@@ -345,6 +363,7 @@ defineExpose({ treeNodes, loadingState, ..._internal });
             @click.stop="onTableNodeClick(treeNode, $event)"
             @dragstart="onNodeDragStart(treeNode, $event)"
             @reload="reloadNode(treeNode)"
+            @highlight-range="setHighlightRange"
           />
         </template>
         <template #column-node="{ treeNode }: { treeNode: BaseTreeNode }">
@@ -398,6 +417,15 @@ defineExpose({ treeNodes, loadingState, ..._internal });
     </div>
   </div>
 </template>
+
+<style lang="postcss">
+@import url("@knime/kds-styles/kds-variables.css");
+@import url("@knime/kds-styles/kds-legacy-theme.css");
+
+::highlight(dbtreesearch) {
+  background-color: var(--kds-color-text-highlight-background-default);
+}
+</style>
 
 <style scoped lang="postcss">
 @import url("@knime/styles/css/mixins.css");

@@ -55,6 +55,21 @@ const DEFAULT_COLUMNS: Column[] = [
   },
 ];
 
+const highlightAddMock = vi.fn();
+const highlightClearMock = vi.fn();
+const highlightConstructorMock = vi.fn(() => ({
+  add: highlightAddMock,
+  clear: highlightClearMock,
+}));
+global.Highlight = highlightConstructorMock as unknown as typeof Highlight;
+const cssHighlightSetMock = vi.fn();
+global.CSS = {
+  // @ts-expect-error - Need to mock the constructor function for CSS.HighlightSet
+  highlights: {
+    set: cssHighlightSetMock,
+  },
+};
+
 describe("DBBrowserTree", () => {
   const successResult = <T>(data: T, forceReload: boolean = false) =>
     Promise.resolve({
@@ -1219,6 +1234,29 @@ describe("DBBrowserTree", () => {
       await vi.advanceTimersByTimeAsync(1000);
       await flushPromises();
       expect(emptyState?.props("headline")).toBe("Searching 4 of 5 schemas");
+    });
+
+    it("highlights search term in node labels", async () => {
+      highlightAddMock.mockClear();
+      highlightClearMock.mockClear();
+      highlightConstructorMock.mockClear();
+      cssHighlightSetMock.mockClear();
+
+      const backend = setupFetchAllBackend();
+      const { wrapper } = await doMount(backend);
+
+      const searchInput = wrapper.findComponent(KdsSearchInput);
+      await searchInput.setValue("orders");
+
+      await vi.advanceTimersByTimeAsync(200); // debounce
+      await flushPromises();
+
+      expect(highlightConstructorMock).toHaveBeenCalled();
+      expect(cssHighlightSetMock).toHaveBeenCalledWith(
+        "dbtreesearch",
+        expect.anything(),
+      );
+      expect(highlightClearMock).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, useTemplateRef, watch } from "vue";
 
 import { KdsDataType } from "@knime/kds-components";
 import { type BaseTreeNode, type TreeNodeOptions } from "@knime/virtual-tree";
@@ -30,8 +30,13 @@ export type DBBrowserBaseTreeNode = BaseTreeNode & {
   origin: DBTreeNodeOptions;
 };
 
-const { node, timestamp = null } = defineProps<{
+const {
+  node,
+  searchQuery = "",
+  timestamp = null,
+} = defineProps<{
   node: DBBrowserBaseTreeNode;
+  searchQuery?: string;
   timestamp?: number | null;
 }>();
 
@@ -41,12 +46,56 @@ const title = computed(() =>
 
 const emit = defineEmits<{
   (e: "reload"): void;
+  (e: "highlight-range", range: Range): void;
 }>();
+
+// ================================== HIGHLIGHT ==================================
+
+const treeNodeTitleRef = "treeNodeTitleRef";
+const titleElement = useTemplateRef<HTMLDivElement>(treeNodeTitleRef);
+
+const findTextChild = (element: Node): Node | null => {
+  for (const child of element.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      return child;
+    }
+  }
+  return null;
+};
+
+const applyHighlights = (query: string) => {
+  /**
+   * Called after mounted, so the title element should be available.
+   */
+  if (!("highlights" in CSS) || !titleElement.value) {
+    return;
+  }
+  const regex = new RegExp(query, "gi");
+  let match;
+  while ((match = regex.exec(titleElement.value.textContent || "")) !== null) {
+    const range = new Range();
+    const textChild = findTextChild(titleElement.value);
+    if (textChild) {
+      range.setStart(textChild, match.index);
+      range.setEnd(textChild, match.index + query.length);
+      emit("highlight-range", range);
+    }
+  }
+};
+watch(
+  () => searchQuery,
+  (newQuery) => newQuery && applyHighlights(newQuery),
+);
+onMounted(() => {
+  if (searchQuery) {
+    applyHighlights(searchQuery);
+  }
+});
 </script>
 
 <template>
   <span class="tree-node">
-    <span class="tree-node-title" :title="title">
+    <span :ref="treeNodeTitleRef" class="tree-node-title" :title="title">
       <Component :is="node.icon" v-if="node.icon" />
       <KdsDataType
         v-if="node.origin && node.origin.dataType"

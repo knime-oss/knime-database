@@ -1,7 +1,13 @@
 import { nextTick, ref, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
 
-import type { TreeNodeOptions } from "@knime/virtual-tree";
+import type {
+  BaseTreeNode,
+  NodeKey,
+  TreeNodeOptions,
+} from "@knime/virtual-tree";
+
+import type { DBTreeNodeOptions } from "../DBBrowserNode.vue";
 
 const filterTreeNodes = (
   nodes: TreeNodeOptions[],
@@ -45,20 +51,30 @@ export const useSearch = ({
   handleFetchAll: () => Promise<void>;
   stopFetchAll: () => void;
   getAllTreeNodes: () => Promise<TreeNodeOptions[]>;
-  setNewTreeNodes: (newNodes: TreeNodeOptions[]) => void;
-  expandTree: () => Promise<void>;
+  /**
+   * @returns a promise which resolves when the tree has been refreshed (i.e. one tick).
+   */
+  setNewTreeNodes: (newNodes: TreeNodeOptions[]) => Promise<void>;
+  expandTree: (nodeKeys?: NodeKey[]) => Promise<void>;
 }) => {
   const searchQuery = ref("");
+
+  const isProgrammaticExpand = ref(false);
+
+  const expandTreeProgrammatically = async (nodeKeys?: NodeKey[]) => {
+    isProgrammaticExpand.value = true;
+    await expandTree(nodeKeys);
+    isProgrammaticExpand.value = false;
+  };
 
   const filterAndUpdateTree = async () => {
     const allNodes = await getAllTreeNodes();
     const filtered = searchQuery.value
       ? filterTreeNodes(allNodes, searchQuery.value)
       : allNodes;
-    setNewTreeNodes(filtered);
+    await setNewTreeNodes(filtered);
     if (searchQuery.value) {
-      await nextTick();
-      await expandTree();
+      await expandTreeProgrammatically();
     }
   };
 
@@ -77,5 +93,27 @@ export const useSearch = ({
     }
   });
 
-  return { searchQuery, clearQuery: () => (searchQuery.value = "") };
+  const clearQuery = () => {
+    searchQuery.value = "";
+  };
+
+  const onExpandChange = async ({
+    state,
+    node,
+  }: {
+    state: boolean;
+    node: BaseTreeNode;
+  }) => {
+    if (!searchQuery.value || isProgrammaticExpand.value || !state) {
+      return;
+    }
+    if ((node.origin as DBTreeNodeOptions)?.continueSearchForChildren) {
+      clearQuery();
+      await nextTick(); // wait until the watched searchQuery change has been applied
+      await nextTick(); // wait until the tree has been re-rendered with the cleared search query
+      expandTreeProgrammatically([...(node.parentKeys ?? []), node.key]);
+    }
+  };
+
+  return { searchQuery, clearQuery, onExpandChange };
 };

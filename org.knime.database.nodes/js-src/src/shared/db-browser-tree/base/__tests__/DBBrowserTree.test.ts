@@ -1258,5 +1258,146 @@ describe("DBBrowserTree", () => {
       );
       expect(highlightClearMock).toHaveBeenCalledTimes(1);
     });
+
+    it("collapses table nodes even when their columns are already loaded", async () => {
+      const tables: Table[] = [
+        {
+          name: "customers",
+          type: "TABLE",
+          insertionText: "customers",
+          containingSchema: "schema1",
+          containingCatalog: "",
+        },
+      ];
+      const backend = setupBackend({
+        catalogs: null,
+        schemas: ["schema1"],
+        tables,
+      });
+      backend.pollFetchAllTables = vi.fn().mockResolvedValue({
+        processedSchemaCount: 1,
+        schemas: {
+          data: [
+            {
+              schema: "schema1",
+              catalog: null,
+              tables,
+              fetchedAt: NO_RELOAD_TIMESTAMP,
+            },
+          ],
+          errorMessage: null,
+          errorDetail: null,
+          fetchedAt: NO_RELOAD_TIMESTAMP,
+        },
+      });
+
+      const { wrapper } = await doMount(backend);
+      const loadData = getLoadDataFunction(wrapper);
+
+      // Pre-load schema1's children (tables) so the tree state has them stored
+      const schemaNode = wrapper.vm.treeNodes[0];
+      const tableCallback = vi.fn();
+      await loadData(baseTreeNodeFromOptions(schemaNode, []), tableCallback);
+
+      // Pre-load columns for "customers" so the table node has children in the tree state.
+      // This simulates a table that was previously expanded before entering search mode.
+      const tableNodes = tableCallback.mock.calls[0][0] as TreeNodeOptions[];
+      const tablesFolder = tableNodes.find((n) => n.name === "Tables")!;
+      const customersNode = tablesFolder.children![0] as TreeNodeOptions;
+      await loadData(
+        baseTreeNodeFromOptions(customersNode, [
+          schemaNode.nodeKey as string,
+          tablesFolder.nodeKey as string,
+        ]),
+        vi.fn(),
+      );
+
+      // Trigger search — causes handleFetchAll (poll) + debounced filterAndUpdateTree
+      const searchInput = wrapper.findComponent(KdsSearchInput);
+      await searchInput.setValue("customers");
+
+      // Advance through poll timeout (1000ms)
+      await vi.advanceTimersByTimeAsync(1000);
+      await flushPromises();
+
+      // Advance through debounce (200ms)
+      await vi.advanceTimersByTimeAsync(200);
+      await flushPromises();
+
+      // The tree should show: schema1 (expanded) → Tables folder (expanded) → customers (not expanded)
+      // even though customers has columns loaded in the tree state.
+      // This verifies the expansion is limited to table-level (continueSearchForChildren boundary).
+      const nodeArrows = wrapper.findAll(".node-arrow");
+      expect(nodeArrows).toHaveLength(3); // schema1, Tables folder, customers
+      expect(nodeArrows[0].classes()).toContain("expanded"); // schema1
+      expect(nodeArrows[1].classes()).toContain("expanded"); // Tables folder
+      expect(nodeArrows[2].classes()).not.toContain("expanded"); // customers — NOT expanded despite having loaded columns
+    });
+
+    describe("onExpandChange", () => {
+      it("does not clear search when a table node (continueSearchForChildren: false) is expanded in search mode", async () => {
+        const backend = setupFetchAllBackend();
+        const { wrapper } = await doMount(backend);
+
+        const searchInput = wrapper.findComponent(KdsSearchInput);
+        await searchInput.setValue("orders");
+        await vi.advanceTimersByTimeAsync(1000); // poll
+        await flushPromises();
+        await vi.advanceTimersByTimeAsync(200); // debounce
+        await flushPromises();
+
+        // Simulate the VirtualTree emitting expand-change for a table node (leaf; continueSearchForChildren: false)
+        const treeComponent = wrapper.findComponent(Tree);
+        treeComponent.vm.$emit("expand-change", {
+          state: true,
+          source: "click",
+          node: {
+            key: "_schema1_table_orders",
+            parentKeys: ["_schema1", "_schema1_tables"],
+            origin: { continueSearchForChildren: false },
+          },
+        });
+        await flushPromises();
+
+        // Search should remain unchanged — table expansion never clears the query
+        expect(searchInput.props("modelValue")).toBe("orders");
+      });
+
+      it("clears search and expands only the clicked schema when a schema node (continueSearchForChildren: true) is expanded in search mode", async () => {
+        const backend = setupFetchAllBackend();
+        const { wrapper } = await doMount(backend);
+
+        const searchInput = wrapper.findComponent(KdsSearchInput);
+        await searchInput.setValue("orders");
+        await vi.advanceTimersByTimeAsync(1000); // poll
+        await flushPromises();
+        await vi.advanceTimersByTimeAsync(200); // debounce
+        await flushPromises();
+
+        // Simulate the VirtualTree emitting expand-change for a schema node (continueSearchForChildren: true)
+        const treeComponent = wrapper.findComponent(Tree);
+        treeComponent.vm.$emit("expand-change", {
+          state: true,
+          source: "click",
+          node: {
+            key: "_schema2",
+            parentKeys: [],
+            origin: { continueSearchForChildren: true },
+          },
+        });
+        await flushPromises();
+        // Advance through waitExpandDone() calls inside expandNextNodeInPath (setTimeout 0ms each)
+        await vi.runAllTimersAsync();
+        await flushPromises();
+
+        // Search should be cleared
+        expect(searchInput.props("modelValue")).toBe("");
+
+        // The real expandTree expands only schema2 and collapses schema1
+        const nodeArrows = wrapper.findAll(".node-arrow");
+        expect(nodeArrows[0].classes()).not.toContain("expanded"); // schema1 — collapsed
+        expect(nodeArrows[1].classes()).toContain("expanded"); // schema2 — expanded
+      });
+    });
   });
 });

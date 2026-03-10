@@ -51,8 +51,7 @@ const emit = defineEmits<{
 
 // ================================== HIGHLIGHT ==================================
 
-const treeNodeTitleRef = "treeNodeTitleRef";
-const titleElement = useTemplateRef<HTMLDivElement>(treeNodeTitleRef);
+const titleElement = useTemplateRef("treeNodeTitleRef");
 
 const findTextChild = (element: Node): Node | null => {
   for (const child of element.childNodes) {
@@ -71,11 +70,11 @@ const applyHighlights = (query: string) => {
     return;
   }
   const regex = new RegExp(query, "gi");
-  let match;
+  const textChild = findTextChild(titleElement.value);
+  let match: RegExpExecArray | null;
   while ((match = regex.exec(titleElement.value.textContent || "")) !== null) {
-    const range = new Range();
-    const textChild = findTextChild(titleElement.value);
     if (textChild) {
+      const range = new Range();
       range.setStart(textChild, match.index);
       range.setEnd(textChild, match.index + query.length);
       emit("highlight-range", range);
@@ -95,7 +94,7 @@ onMounted(() => {
 
 <template>
   <span class="tree-node">
-    <span :ref="treeNodeTitleRef" class="tree-node-title" :title="title">
+    <span ref="treeNodeTitleRef" class="tree-node-title" :title="title">
       <Component :is="node.icon" v-if="node.icon" />
       <KdsDataType
         v-if="node.origin && node.origin.dataType"

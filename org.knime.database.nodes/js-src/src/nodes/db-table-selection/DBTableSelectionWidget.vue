@@ -106,6 +106,11 @@ const selectedTable = ref<DBTableSelection | undefined>();
   </div>
 </template>
 
+<style lang="postcss">
+@import url("@knime/kds-styles/kds-variables.css");
+@import url("@knime/kds-styles/kds-legacy-theme.css");
+</style>
+
 <style lang="postcss" scoped>
 .flex-column {
   display: flex;

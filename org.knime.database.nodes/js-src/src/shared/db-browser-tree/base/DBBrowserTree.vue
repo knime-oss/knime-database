@@ -126,31 +126,68 @@ const searchingSchemasHeadline = computed(() => {
 
 // ================================== TREE EXPAND HELPERS ==================================
 
-const expandNodeIfChildrenExist = async (node: TreeNodeOptions) => {
-  if (node.hasChildren && node.children && node.children.length > 0) {
+const expandNodeIfSearchableChildrenExist = async (node: DBTreeNodeOptions) => {
+  if (
+    node.hasChildren &&
+    node.children &&
+    node.children.length > 0 &&
+    node.continueSearchForChildren
+  ) {
     treeRef.value?.toggleExpand(node.nodeKey, true);
     for (const child of node.children) {
       await nextTick();
-      await expandNodeIfChildrenExist(child);
+      await expandNodeIfSearchableChildrenExist(child as DBTreeNodeOptions);
     }
   } else if (node.hasChildren) {
     treeRef.value?.toggleExpand(node.nodeKey, false);
   }
 };
+/**
+ * Used to force re-render the tree.
+ * Otherwise, we might have race conditions with ongoing child fetches when a node is
+ * being expanded while the search query changes.
+ */
+const refreshKey = ref(0);
 
-const expandTree = async () => {
-  for (const node of treeNodes.value) {
-    await expandNodeIfChildrenExist(node);
+const refreshTree = () => {
+  refreshKey.value++;
+  return nextTick();
+};
+
+const expandNextNodeInPath = async (
+  currentLevel: TreeNodeOptions[],
+  nodeKeys: NodeKey[],
+) => {
+  const node = currentLevel.find((n) => n.nodeKey === nodeKeys[0]);
+  if (node) {
+    treeRef.value?.toggleExpand(node.nodeKey, true);
+    await nextTick();
+    await expandNextNodeInPath(node.children ?? [], nodeKeys.slice(1));
   }
+};
+
+const expandTree = async (nodeKeys?: NodeKey[]) => {
+  if (nodeKeys) {
+    await expandNextNodeInPath(treeNodes.value, nodeKeys);
+  } else {
+    for (const node of treeNodes.value) {
+      await expandNodeIfSearchableChildrenExist(node);
+    }
+  }
+};
+
+const setNewTreeNodes = (newNodes: TreeNodeOptions[]) => {
+  treeNodes.value = newNodes;
+  return refreshTree();
 };
 
 // ================================== SEARCH ==================================
 
-const { searchQuery, clearQuery } = useSearch({
+const { searchQuery, clearQuery, onExpandChange } = useSearch({
   handleFetchAll,
   stopFetchAll,
   getAllTreeNodes: getTreeNodes,
-  setNewTreeNodes: (newNodes) => (treeNodes.value = newNodes),
+  setNewTreeNodes,
   expandTree,
 });
 
@@ -330,11 +367,13 @@ defineExpose({ treeNodes, loadingState, ..._internal });
     <div v-if="loadingState === 'loaded'" class="db-browser">
       <Tree
         v-show="!searchQuery || allTablesAreLoaded"
+        :key="refreshKey"
         ref="treeRef"
         :source="treeNodes"
         :load-data="loadData"
         :selectable="false"
         @keydown="onTreeNodeKeydown"
+        @expand-change="onExpandChange"
       >
         <template
           #catalog-schema-node="{ treeNode }: { treeNode: BaseTreeNode }"
@@ -419,9 +458,6 @@ defineExpose({ treeNodes, loadingState, ..._internal });
 </template>
 
 <style lang="postcss">
-@import url("@knime/kds-styles/kds-variables.css");
-@import url("@knime/kds-styles/kds-legacy-theme.css");
-
 ::highlight(dbtreesearch) {
   background-color: var(--kds-color-text-highlight-background-default);
 }

@@ -50,6 +50,26 @@ export const useFetchAll = ({
   const isFetchInProgress = ref(false);
   const allTablesAreLoaded = ref(false);
 
+  const nodeAndRelevantChildrenAreLoaded = (node: TreeNodeOptions): boolean => {
+    if (!nodeIsLoaded(node.nodeKey as string)) {
+      return false;
+    }
+    if (node.hasChildren && node.continueSearchForChildren) {
+      if (!node.children) {
+        return false;
+      }
+      return node.children.every(nodeAndRelevantChildrenAreLoaded);
+    }
+    return true;
+  };
+
+  const updateAllNodesLoaded = () => {
+    const rootNodes = getRootNodes();
+    allTablesAreLoaded.value = rootNodes.every(
+      nodeAndRelevantChildrenAreLoaded,
+    );
+  };
+
   const handleFetchAllSchemas = async () => {
     for (const catalogNode of getRootNodes()) {
       if (nodeIsLoaded(catalogNode.nodeKey as string)) {
@@ -92,9 +112,6 @@ export const useFetchAll = ({
               fetchedAt: schema.fetchedAt,
             }).forNodeKey(getSchemaKey(catalog, schemaName));
           });
-          /**
-           * TODO: UIEXT-3374: Set this value to false again once we refresh root/catalog level
-           */
           allTablesAreLoaded.value = true;
           resolveFetchAll();
         }
@@ -119,7 +136,14 @@ export const useFetchAll = ({
     await new Promise<void>((resolve) => schedulePoll(resolve));
   };
 
-  const handleFetchAll = async () => {
+  const handleFetchAll = async (
+    { checkAllNodesLoaded }: { checkAllNodesLoaded?: boolean } = {
+      checkAllNodesLoaded: false,
+    },
+  ) => {
+    if (checkAllNodesLoaded) {
+      updateAllNodesLoaded();
+    }
     if (allTablesAreLoaded.value) {
       return;
     }

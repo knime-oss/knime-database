@@ -17,6 +17,7 @@ import {
 import DBBrowserErrorNode from "../DBBrowserErrorNode.vue";
 import DBBrowserNode from "../DBBrowserNode.vue";
 import DBBrowserTree from "../DBBrowserTree.vue";
+import ReloadButton from "../ReloadButton.vue";
 import type { Column, DBBrowserTreeAPI, Table } from "../backend";
 
 const NO_RELOAD_TIMESTAMP = new Date(2000, 0, 1).getTime();
@@ -1397,6 +1398,60 @@ describe("DBBrowserTree", () => {
         const nodeArrows = wrapper.findAll(".node-arrow");
         expect(nodeArrows[0].classes()).not.toContain("expanded"); // schema1 — collapsed
         expect(nodeArrows[1].classes()).toContain("expanded"); // schema2 — expanded
+      });
+    });
+
+    describe("refetching in search mode", () => {
+      const mountInSearchMode = async () => {
+        const backend = setupFetchAllBackend();
+        const { wrapper } = await doMount(backend);
+        const searchInput = wrapper.findComponent(KdsSearchInput);
+        await searchInput.setValue("orders");
+        await vi.advanceTimersByTimeAsync(1000); // poll
+        await flushPromises();
+        await vi.advanceTimersByTimeAsync(200); // debounce
+        await flushPromises();
+        return { wrapper, searchInput };
+      };
+
+      const assertRemainsInSearchModeExpandedToTableLevel = ({
+        wrapper,
+        searchInput,
+      }: Awaited<ReturnType<typeof mountInSearchMode>>) => {
+        expect(searchInput.props("modelValue")).toBe("orders");
+        const nodeArrows = wrapper.findAll(".node-arrow");
+        expect(nodeArrows).toHaveLength(6);
+        expect(nodeArrows[0].classes()).toContain("expanded"); // schema1
+        expect(nodeArrows[3].classes()).toContain("expanded"); // schema2
+      };
+
+      it("does not exit search mode when reloading top-level, and re-expands to table level", async () => {
+        const ctx = await mountInSearchMode();
+        await ctx.wrapper.findComponent(ReloadButton).trigger("click");
+        await vi.advanceTimersByTimeAsync(1000); // re-poll triggered by handleSearchAll
+        await flushPromises();
+        assertRemainsInSearchModeExpandedToTableLevel(ctx);
+      });
+
+      it("does not exit search mode when reloading a schema, and re-expands to table level", async () => {
+        const ctx = await mountInSearchMode();
+        // schema1 is the first DBBrowserNode rendered (continueSearchForChildren: true)
+        ctx.wrapper.findComponent(DBBrowserNode).vm.$emit("reload");
+        await vi.advanceTimersByTimeAsync(1000); // re-poll triggered by handleSearchAll
+        await flushPromises();
+        assertRemainsInSearchModeExpandedToTableLevel(ctx);
+      });
+
+      it("does not exit search mode when reloading a table", async () => {
+        const ctx = await mountInSearchMode();
+        const tableNode = ctx.wrapper
+          .findAllComponents(DBBrowserNode)
+          .find(
+            (comp) => comp.props().node.origin?.customSlot === "table-node",
+          );
+        tableNode!.vm.$emit("reload");
+        await flushPromises();
+        assertRemainsInSearchModeExpandedToTableLevel(ctx);
       });
     });
   });

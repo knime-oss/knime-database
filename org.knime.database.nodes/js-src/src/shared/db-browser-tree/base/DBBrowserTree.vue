@@ -183,7 +183,7 @@ const setNewTreeNodes = (newNodes: TreeNodeOptions[]) => {
 
 // ================================== SEARCH ==================================
 
-const { searchQuery, clearQuery, onExpandChange } = useSearch({
+const { searchQuery, clearQuery, onExpandChange, handleSearchAll } = useSearch({
   handleFetchAll,
   stopFetchAll,
   getAllTreeNodes: getTreeNodes,
@@ -193,16 +193,17 @@ const { searchQuery, clearQuery, onExpandChange } = useSearch({
 
 // ================================== DYNAMIC LOADING ==================================
 
+const loadChildrenForNode = async (node: BaseTreeNode) =>
+  (
+    await getChildrenForNode({
+      ...node,
+      nodeKey: node.key,
+    })
+  ).forNodeKey(node.key as string);
+
 /** Called by the tree when a node is expanded to load its children. */
 const loadData: LoadDataFunc = async (node, callback) =>
-  callback(
-    (
-      await getChildrenForNode({
-        ...node,
-        nodeKey: node.key,
-      })
-    ).forNodeKey(node.key as string),
-  );
+  callback(await loadChildrenForNode(node));
 
 onMounted(async () => {
   treeNodes.value = await getTreeNodes();
@@ -222,13 +223,25 @@ const clearNodesAndTimestamps = (node: BaseTreeNode) => {
 
 const reloadRoot = async () => {
   treeNodes.value = await refreshAll();
+  if (searchQuery.value) {
+    await handleSearchAll();
+  }
 };
 
 /** Trigger a forceReload of the given node */
-const reloadNode = (node: BaseTreeNode) => {
+const reloadNode = async (node: BaseTreeNode) => {
   clearNodesAndTimestamps(node);
   forceReloadOnNextFetch(node.key as string);
-  treeRef.value?.loadChildren(node.key);
+  if (
+    searchQuery.value &&
+    (node.origin as DBTreeNodeOptions).continueSearchForChildren
+  ) {
+    // load children forcing reload
+    await loadChildrenForNode(node);
+    await handleSearchAll();
+  } else {
+    treeRef.value?.loadChildren(node.key);
+  }
 };
 
 /**

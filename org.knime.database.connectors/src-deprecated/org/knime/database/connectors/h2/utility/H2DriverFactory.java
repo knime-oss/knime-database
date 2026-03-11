@@ -46,10 +46,14 @@
 
 package org.knime.database.connectors.h2.utility;
 
-import java.io.IOException;
+import java.sql.Driver;
 
-import org.eclipse.core.runtime.Platform;
+import org.apache.commons.lang3.ArrayUtils;
+import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.deprecated.h2.H2DriverLocator;
 
 /**
  * Factory for the built-in H2 driver.
@@ -60,7 +64,19 @@ class H2DriverFactory extends DefaultDBDriverFactory {
     static final String DRIVER = "org.h2.Driver";
 
     /**Constructor.*/
-    H2DriverFactory() throws IOException {
-        super(DRIVER, Platform.getBundle("org.h2"));
+    H2DriverFactory() {
+        super(DRIVER, ArrayUtils.EMPTY_STRING_ARRAY); // driver paths etc not used (overridden below)
+    }
+
+    /**
+     * Overridden to reuse the driver already loaded by {@link DBDriverRegistry}, so that both the legacy connector
+     * path and the new-style locator path share the same H2 class-loader instance. Without this, two independent
+     * URLClassLoaders would be created for the same JAR, resulting in two separate H2 engine instances and an
+     * {@link java.nio.channels.OverlappingFileLockException} when connecting to a file-based H2 database.
+     */
+    @Override
+    public Driver getDriver(final DatabaseConnectionSettings settings) throws Exception {
+        return DBDriverRegistry.getInstance().getDriver(H2DriverLocator.DRIVER_ID).map(DBDriverWrapper::getDriver)
+            .orElseThrow(() -> new IllegalStateException("Legacy H2 driver not found in registry."));
     }
 }

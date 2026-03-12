@@ -243,8 +243,9 @@ public class DBSessionSettingsTest {
     public void shouldThrowException_whenDriverIsIncompatible() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings
-            .setDriver(DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId());
+        final String sqliteDriverId =
+                DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId();
+        sessionSettings.setDriver(sqliteDriverId);
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
@@ -256,7 +257,8 @@ public class DBSessionSettingsTest {
             () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT));
 
         // then
-        assertEquals("The [SQLite] database driver is not compatible with the [H2] database type.",
+        assertEquals(
+            String.format("The [%s] database driver is not compatible with the [H2] database type.", sqliteDriverId),
             exception.getMessage(), "Should have the correct exception message");
     }
 
@@ -264,8 +266,9 @@ public class DBSessionSettingsTest {
     public void shouldThrowException_whenNodeSettingsDriverIsIncompatible() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings
-            .setDriver(DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId());
+        final String sqliteDriverId =
+                DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId();
+        sessionSettings.setDriver(sqliteDriverId);
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
@@ -275,7 +278,8 @@ public class DBSessionSettingsTest {
             assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
 
         // then
-        assertEquals("The [SQLite] database driver is not compatible with the [H2] database type.",
+        assertEquals(
+            String.format("The [%s] database driver is not compatible with the [H2] database type.", sqliteDriverId),
             exception.getMessage(), "Should have the correct exception message");
     }
 

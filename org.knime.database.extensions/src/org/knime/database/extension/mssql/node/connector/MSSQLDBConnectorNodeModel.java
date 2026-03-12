@@ -58,7 +58,7 @@ import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.credentials.base.oauth.api.AccessTokenAccessor;
 import org.knime.database.connection.DBConnectionController;
-import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
+import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeModel;
 
 /**
@@ -99,7 +99,7 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
 
 
         final MSSQLDBConnectorSettings settings = getSettings();
-        if (MSSQLServerDriverLocator.DRIVER_ID.equals(settings.getDriver())) {
+        if (MSSQLServer.JTDS_DRIVER_ID.equals(settings.getDriver())) {
             throw new InvalidSettingsException(
                 "Official Microsoft JDBC driver required to use Microsoft Authentication input port");
         }

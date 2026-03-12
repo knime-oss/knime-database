@@ -24,6 +24,14 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.mssql.MSSQLServerDriverLocator">
+        <filter comment="AP-22158 - MSSQLServerDriverLocator no api + moved to separate bundle" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mssql.MSSQLServerDriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.mysql.driver.MySQL5DriverLocator">
         <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
             <message_arguments>

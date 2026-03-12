@@ -86,7 +86,6 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.extension.deprecated.mssql.MSSQLServerDriverLocator;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.oracle.Oracle;
@@ -226,7 +225,7 @@ public class DateAndTimeTest extends AbstractParametrizedDBTest {
             final DataTypeMappingService<SQLType, ?, ?> typeMappingService =
                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(getType());
             final SQLType sqlType = sqlServer
-                && MSSQLServerDriverLocator.DRIVER_ID.equals(database.getDriver().getDriverDefinition().getId())
+                && MSSQLServer.JTDS_DRIVER_ID.equals(database.getDriver().getDriverDefinition().getId())
                     ? VARCHAR : TIMESTAMP_WITH_TIMEZONE;
             final DataTypeMappingConfiguration<SQLType> knimeToExternalTypeMappingConfiguration =
                 typeMappingService.createMappingConfiguration(KNIME_TO_EXTERNAL);

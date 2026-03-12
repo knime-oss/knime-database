@@ -60,6 +60,12 @@ public final class MSSQLServer {
      */
     public static final DBType DB_TYPE = DBTypeRegistry.getInstance().getRegisteredDBType("mssqlserver").get();
 
+    /**
+     * Driver ID of the deprecated jTDS-based Microsoft SQL Server driver.
+     * @since 5.12
+     */
+    public static final String JTDS_DRIVER_ID = "jTDS for Microsoft SQL Server";
+
     private MSSQLServer() {
         throw new UnsupportedOperationException();
     }

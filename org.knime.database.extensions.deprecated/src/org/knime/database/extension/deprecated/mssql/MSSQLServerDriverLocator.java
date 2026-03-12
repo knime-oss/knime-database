@@ -81,11 +81,6 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
     }
 
     /**
-     * Driver id.
-     */
-    public static final String DRIVER_ID = "jTDS for Microsoft SQL Server";
-
-    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} Microsoft SQL Server drivers.
      */
     public static final AttributeCollection ATTRIBUTES;
@@ -112,12 +107,12 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverId() {
-        return DRIVER_ID;
+        return MSSQLServer.JTDS_DRIVER_ID;
     }
 
     @Override
     public String getDriverName() {
-        return DBDriverLocator.appendDeprecatedName(DRIVER_ID, isDeprecated());
+        return DBDriverLocator.appendDeprecatedName(MSSQLServer.JTDS_DRIVER_ID, isDeprecated());
     }
 
     @Override

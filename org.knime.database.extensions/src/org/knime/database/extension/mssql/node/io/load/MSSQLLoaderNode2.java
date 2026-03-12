@@ -70,7 +70,7 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.agent.loader.DBLoadTableParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
+import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.io.load.DBLoaderNode2;
 import org.knime.database.node.io.load.DBLoaderNode2Factory;
@@ -161,7 +161,7 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
         throws InvalidSettingsException {
         final DBPortObject dbPortObject = getDBSpec(inSpecs);
         final DBSession dbSession = dbPortObject.getDBSession();
-        if (MSSQLServerDriverLocator.DRIVER_ID.equals(dbSession.getDriver().getDriverDefinition().getId())) {
+        if (MSSQLServer.JTDS_DRIVER_ID.equals(dbSession.getDriver().getDriverDefinition().getId())) {
             throw new InvalidSettingsException("Official Microsoft JDBC driver required for bulk loading");
         }
         validateColumns(false, createModelConfigurationExecutionMonitor(dbSession),

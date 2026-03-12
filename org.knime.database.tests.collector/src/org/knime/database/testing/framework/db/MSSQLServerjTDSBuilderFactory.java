@@ -46,7 +46,7 @@
 
 package org.knime.database.testing.framework.db;
 
-import org.knime.database.extension.deprecated.mssql.MSSQLServerDriverLocator;
+import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase.MSSQLServerBuilder;
 
 /**
@@ -59,7 +59,7 @@ public final class MSSQLServerjTDSBuilderFactory extends AbstractDatabaseBuilder
      * Constructor used in extension point registry.
      */
     public MSSQLServerjTDSBuilderFactory() {
-        super(MSSQLServerDatabase.DB_TYPE, MSSQLServerDatabase.DEFAULT_DIALECT, MSSQLServerDriverLocator.DRIVER_ID);
+        super(MSSQLServerDatabase.DB_TYPE, MSSQLServerDatabase.DEFAULT_DIALECT, MSSQLServer.JTDS_DRIVER_ID);
     }
 
     @Override

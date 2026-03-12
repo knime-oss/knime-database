@@ -244,8 +244,8 @@
             "default" : {
               "attributes" : {
                 "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
-                "knime-db-connection-metadata-query-flatten" : false,
                 "knime-db-capability-multi-dbs" : false,
+                "knime-db-connection-metadata-query-flatten" : false,
                 "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
               }
             }
@@ -704,38 +704,49 @@
           }
         }
       }, {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/authentication/properties/credentials",
-        "options" : {
-          "passwordLabel" : "Password",
-          "usernameLabel" : "Username",
-          "format" : "credentials"
-        },
-        "providedOptions" : [ "hasPassword", "hasUsername" ],
+        "type" : "MultiRuleWrapper",
         "rule" : {
-          "effect" : "SHOW",
+          "effect" : "HIDE",
           "condition" : {
-            "type" : "AND",
-            "conditions" : [ {
-              "scope" : "#/properties/model/properties/authentication/properties/type",
-              "schema" : {
-                "oneOf" : [ {
-                  "const" : "USER_PWD"
-                }, {
-                  "const" : "PWD"
-                }, {
-                  "const" : "USER"
-                } ]
-              }
-            }, {
-              "schema" : {
-                "not" : {
-                  "not" : { }
-                }
-              }
-            } ]
+            "schema" : {
+              "not" : { }
+            }
           }
-        }
+        },
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/authentication/properties/credentials",
+          "options" : {
+            "passwordLabel" : "Password",
+            "usernameLabel" : "Username",
+            "format" : "credentials"
+          },
+          "providedOptions" : [ "hasPassword", "hasUsername" ],
+          "rule" : {
+            "effect" : "SHOW",
+            "condition" : {
+              "type" : "AND",
+              "conditions" : [ {
+                "scope" : "#/properties/model/properties/authentication/properties/type",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "USER_PWD"
+                  }, {
+                    "const" : "PWD"
+                  }, {
+                    "const" : "USER"
+                  } ]
+                }
+              }, {
+                "schema" : {
+                  "not" : {
+                    "not" : { }
+                  }
+                }
+              } ]
+            }
+          }
+        } ]
       }, {
         "type" : "Control",
         "id" : "#/properties/model/properties/authenticationFromInPortInfo",

@@ -59,18 +59,32 @@ import org.knime.database.extension.msaccess.MSAccessAbstractDriverLocator;
  */
 public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
 
-    private static final String PATH_PREFIX = "lib/msaccess/5.0.1/jdbc/";
+    private static final String BASE_PATH = "lib/msaccess/5.0.1/";
+    private static final String JDBC_PATH = BASE_PATH + "jdbc/";
+    private static final String CODEC_PATH = BASE_PATH + "codec/";
+
+    private static final Set<String> DRIVER_PATHS = Set.of(
+        JDBC_PATH + "bcprov-jdk15on-1.60.jar", //
+        JDBC_PATH + "commons-lang3-3.8.1.jar", //
+        JDBC_PATH + "commons-logging-1.2.jar", //
+        JDBC_PATH + "hsqldb-2.5.0.jar", //
+        JDBC_PATH + "jackcess-3.0.1.jar", //
+        JDBC_PATH + "jackcess-encrypt-3.0.0.jar", //
+        JDBC_PATH + "ucanaccess-5.0.1.jar", //
+        CODEC_PATH + "FastInfoset-1.2.16.jar", //
+        CODEC_PATH + "istack-commons-runtime-3.0.8.jar", //
+        CODEC_PATH + "jakarta.activation-api-1.2.1.jar", //
+        CODEC_PATH + "jakarta.xml.bind-api-2.3.2.jar", //
+        CODEC_PATH + "jaxb-runtime-2.3.2.jar", //
+        CODEC_PATH + "org.knime.database.extensions.msaccess.codec-1.0.1.jar", //
+        CODEC_PATH + "stax-ex-1.8.1.jar", //
+        CODEC_PATH + "txw2-2.3.2.jar" //
+    ); //
 
     /**
      * Default Constructor.
      */
     public MSAccessDriverLocator() {
-        super("5.0.1", Set.of(PATH_PREFIX + "bcprov-jdk15on-1.60.jar",
-            PATH_PREFIX + "commons-lang3-3.8.1.jar",
-            PATH_PREFIX + "commons-logging-1.2.jar",
-            PATH_PREFIX + "hsqldb-2.5.0.jar",
-            PATH_PREFIX + "jackcess-3.0.1.jar",
-            PATH_PREFIX + "jackcess-encrypt-3.0.0.jar",
-            PATH_PREFIX + "ucanaccess-5.0.1.jar"));
+        super("5.0.1", DRIVER_PATHS);
     }
 }

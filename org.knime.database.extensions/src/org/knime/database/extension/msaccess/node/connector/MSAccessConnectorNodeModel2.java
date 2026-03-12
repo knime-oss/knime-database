@@ -52,14 +52,12 @@ import static java.util.Collections.emptySet;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
 import org.knime.database.node.connector.file.FileDBConnectorNodeModel2;
-import org.osgi.framework.FrameworkUtil;
 
 /**
  *
@@ -71,21 +69,6 @@ public class MSAccessConnectorNodeModel2 extends FileDBConnectorNodeModel2<MSAcc
 
     MSAccessConnectorNodeModel2(final WebUINodeConfiguration configuration) {
         super(MSAccess.DB_TYPE, configuration, MSAccessConnectorNodeSettings.class);
-    }
-
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs,
-        final MSAccessConnectorNodeSettings modelSettings) throws InvalidSettingsException {
-        final var result = super.configure(inSpecs, modelSettings);
-        loadDriverDependencyFiles(modelSettings);
-        return result;
-    }
-
-    private void loadDriverDependencyFiles(final MSAccessConnectorNodeSettings modelSettings)
-        throws InvalidSettingsException {
-        final var driverId = getDriverId(MSAccess.DB_TYPE, modelSettings);
-        MSAccessConnectorNodeModel.loadDriverDependencyFiles(driverId, () -> FrameworkUtil.getBundle(getClass()));
-
     }
 
     @Override

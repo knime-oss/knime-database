@@ -64,19 +64,33 @@ public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
      */
     public static final String DRIVER_ID = "msaccess";
 
-    private static final String PATH_PREFIX = "lib/msaccess/4.0.4/jdbc/";
+    private static final String BASE_PATH = "lib/msaccess/4.0.4/";
+    private static final String JDBC_PATH = BASE_PATH + "jdbc/";
+    private static final String CODEC_PATH = BASE_PATH + "codec/";
+
+    private static final Set<String> DRIVER_PATHS = Set.of(
+        JDBC_PATH + "bcprov-jdk15on-1.52.jar", //
+        JDBC_PATH + "commons-lang-2.6.jar", //
+        JDBC_PATH + "commons-logging-1.1.3.jar", //
+        JDBC_PATH + "hsqldb-2.3.1.jar", //
+        JDBC_PATH + "jackcess-2.1.11.jar", //
+        JDBC_PATH + "jackcess-encrypt-2.1.4.jar", //
+        JDBC_PATH + "ucanaccess-4.0.4.jar", //
+        CODEC_PATH + "FastInfoset-1.2.16.jar", //
+        CODEC_PATH + "istack-commons-runtime-3.0.8.jar", //
+        CODEC_PATH + "jakarta.activation-api-1.2.1.jar", //
+        CODEC_PATH + "jakarta.xml.bind-api-2.3.2.jar", //
+        CODEC_PATH + "jaxb-runtime-2.3.2.jar", //
+        CODEC_PATH + "org.knime.database.extensions.msaccess.codec-1.0.1.jar", //
+        CODEC_PATH + "stax-ex-1.8.1.jar", //
+        CODEC_PATH + "txw2-2.3.2.jar" //
+    );
 
     /**
      * Constructor for {@link MSAccessDriverLocator}.
      */
     public MSAccessDriverLocator() {
-        super("4.0.4", Set.of(PATH_PREFIX + "bcprov-jdk15on-1.52.jar",
-            PATH_PREFIX + "commons-lang-2.6.jar",
-            PATH_PREFIX + "commons-logging-1.1.3.jar",
-            PATH_PREFIX + "hsqldb-2.3.1.jar",
-            PATH_PREFIX + "jackcess-2.1.11.jar",
-            PATH_PREFIX + "jackcess-encrypt-2.1.4.jar",
-            PATH_PREFIX + "ucanaccess-4.0.4.jar"));
+        super("4.0.4", DRIVER_PATHS);
     }
 
     @Override

@@ -37,13 +37,31 @@
                 <artifactId>maven-resources-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>copy-resource-one</id>
+                        <id>copy-current-codec-jar</id>
                         <phase>package</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>../org.knime.database.extensions/lib/msaccess/codec</outputDirectory>
+                            <outputDirectory>../org.knime.database.extensions/lib/msaccess/5.0.1/codec</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>target</directory>
+                                    <includes>
+                                        <include>${project.artifactId}-${project.version}.jar</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copy-deprecated-codec-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>../org.knime.database.extensions.deprecated/lib/msaccess/4.0.4/codec</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>target</directory>
@@ -61,11 +79,23 @@
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>copy-dependencies</id>
+                        <id>copy-current-dependencies</id>
                         <configuration>
                             <includeScope>runtime</includeScope>
                             <excludeGroupIds>com.healthmarketscience.jackcess,net.sf.ucanaccess,org.bouncycastle,commons-logging,org.apache.commons,org.hsqldb</excludeGroupIds>
-                            <outputDirectory>../org.knime.database.extensions/lib/msaccess/codec</outputDirectory>
+                            <outputDirectory>../org.knime.database.extensions/lib/msaccess/5.0.1/codec</outputDirectory>
+                        </configuration>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>copy-deprecated-dependencies</id>
+                        <configuration>
+                            <includeScope>runtime</includeScope>
+                            <excludeGroupIds>com.healthmarketscience.jackcess,net.sf.ucanaccess,org.bouncycastle,commons-logging,org.apache.commons,org.hsqldb</excludeGroupIds>
+                            <outputDirectory>../org.knime.database.extensions.deprecated/lib/msaccess/4.0.4/codec</outputDirectory>
                         </configuration>
                         <phase>package</phase>
                         <goals>

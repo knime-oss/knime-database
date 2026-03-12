@@ -87,4 +87,12 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/extension/msaccess/node/connector/MSAccessConnectorNodeModel2.java" type="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeModel2">
+        <filter comment="AP-22158 -- node intermal method removed" id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeModel2"/>
+                <message_argument value="configure(PortObjectSpec[], MSAccessConnectorNodeSettings)"/>
+            </message_arguments>
+        </filter>
+    </resource>
 </component>

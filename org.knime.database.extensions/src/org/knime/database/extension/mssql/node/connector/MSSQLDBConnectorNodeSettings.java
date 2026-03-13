@@ -50,14 +50,12 @@ package org.knime.database.extension.mssql.node.connector;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationFromInPortUtil.AuthenticationManagedByPortMessage;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationFromInPortUtil.HasCredentialPort;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.database.extension.mssql.MSSQLServer;
@@ -70,8 +68,6 @@ import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
-import org.knime.node.parameters.updates.EffectPredicate;
-import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.credentials.Credentials;
 import org.knime.node.parameters.widget.message.TextMessage;
@@ -176,23 +172,6 @@ public class MSSQLDBConnectorNodeSettings extends UnauthenticatedServerDBConnect
         @Override
         protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
             return AvailableAuthenticationTypesProvider.class;
-        }
-
-        @Override
-        protected Optional<Class<? extends EffectPredicateProvider>> getRequiresCredentialsEffectProvider() {
-            return Optional.of(RequiresCredentialsEffectProvider.class);
-        }
-
-    }
-
-    static final class RequiresCredentialsEffectProvider implements EffectPredicateProvider {
-
-        @Override
-        public EffectPredicate init(final PredicateInitializer i) {
-            return and(//
-                i.getPredicate(AuthenticationTypeModification.getDefaultRequiresCredentialsEffectProvider()),
-                not(i.getPredicate(HasCredentialPortPredicate.class))//
-            );
         }
 
     }

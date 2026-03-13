@@ -533,25 +533,16 @@
           "rule" : {
             "effect" : "SHOW",
             "condition" : {
-              "type" : "AND",
-              "conditions" : [ {
-                "scope" : "#/properties/model/properties/authentication/properties/type",
-                "schema" : {
-                  "oneOf" : [ {
-                    "const" : "USER_PWD"
-                  }, {
-                    "const" : "PWD"
-                  }, {
-                    "const" : "USER"
-                  } ]
-                }
-              }, {
-                "schema" : {
-                  "not" : {
-                    "not" : { }
-                  }
-                }
-              } ]
+              "scope" : "#/properties/model/properties/authentication/properties/type",
+              "schema" : {
+                "oneOf" : [ {
+                  "const" : "USER_PWD"
+                }, {
+                  "const" : "PWD"
+                }, {
+                  "const" : "USER"
+                } ]
+              }
             }
           }
         } ]

@@ -165,23 +165,25 @@ public final class DBDriverRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverRegistry.class);
 
+    private static final String DEPRECATED_DATABASE_FEATURE_NAME = "KNIME Database Drivers (deprecated)";
+
     private static final DeprecatedDriverInfo[] DEPRECATED_DRIVERS = new DeprecatedDriverInfo[] {
-//        new DeprecatedDriverInfo("H2", "KNIME Database Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("built-in-h2-2.1.212", "KNIME Database Drivers (deprecated)"),
+        new DeprecatedDriverInfo("H2", DEPRECATED_DATABASE_FEATURE_NAME),
+        new DeprecatedDriverInfo("built-in-h2-2.1.212", DEPRECATED_DATABASE_FEATURE_NAME),
 //        new DeprecatedDriverInfo("impalaHive", "KNIME Big Data Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("msaccess", "KNIME Database Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("jTDS for Microsoft SQL Server", "KNIME Database Drivers (deprecated)"),
+        new DeprecatedDriverInfo("msaccess", DEPRECATED_DATABASE_FEATURE_NAME),
+        new DeprecatedDriverInfo("jTDS for Microsoft SQL Server", DEPRECATED_DATABASE_FEATURE_NAME),
 //        new DeprecatedDriverInfo("Official Driver for Microsoft SQL Server",
 //            "KNIME Microsoft SQL Server Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("MySQL 5", "KNIME Database Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("MySQL 8", "KNIME Database Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("PostgreSQL", "KNIME Database Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("built-in-postgres-42.3.5", "KNIME Database Drivers (deprecated)"),
+        new DeprecatedDriverInfo("MySQL 5", DEPRECATED_DATABASE_FEATURE_NAME),
+        new DeprecatedDriverInfo("MySQL 8", DEPRECATED_DATABASE_FEATURE_NAME),
+        new DeprecatedDriverInfo("PostgreSQL", DEPRECATED_DATABASE_FEATURE_NAME),
+        new DeprecatedDriverInfo("built-in-postgres-42.3.5", DEPRECATED_DATABASE_FEATURE_NAME),
 //        new DeprecatedDriverInfo("Redshift", "KNIME Amazon Redshift Driver (deprecated)"),
 //        new DeprecatedDriverInfo("built-in-redshift-2.1.0.3", "KNIME Amazon Redshift Driver (deprecated)"),
         new DeprecatedDriverInfo("built-in-snowflake-3.13.4", "KNIME Snowflake Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("SQLite", "KNIME Database Drivers (deprecated)"),
-//        new DeprecatedDriverInfo("built-in-sqlite-3.36.0.3", "KNIME Database Drivers (deprecated)")
+        new DeprecatedDriverInfo("SQLite", DEPRECATED_DATABASE_FEATURE_NAME),
+        new DeprecatedDriverInfo("built-in-sqlite-3.36.0.3", DEPRECATED_DATABASE_FEATURE_NAME)
     };
 
     private static final URL[] EMPTY_URL_ARRAY = {};

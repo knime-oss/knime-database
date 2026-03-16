@@ -75,6 +75,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeModel;
+import org.knime.core.node.context.ModifiableNodeCreationConfiguration;
 import org.knime.core.node.port.MetaPortInfo;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortType;
@@ -159,7 +160,7 @@ public class WorkflowMigrationManager {
             // | s->d | or s->d  |
             // |      |    |     |
             // +------+    +-----+
-            return ((AbstractMigrationWorkflow)destinationWorkflow).getWorkflowManager();
+            return destinationWorkflow.getWorkflowManager();
         }
         final MigrationNode sourceNode = sourcePort.getMigrationNode();
         final MigrationWorkflow sourceWorkflow = sourceNode.getMigrationWorkflow();
@@ -170,28 +171,28 @@ public class WorkflowMigrationManager {
             // | s->d |
             // |      |
             // +------+
-            return ((AbstractMigrationWorkflow)sourceWorkflow).getWorkflowManager();
+            return sourceWorkflow.getWorkflowManager();
         } else if (sourceSubWorkflow == null || destinationSubWorkflow == sourceWorkflow) {
             // +-----+    +-----+
             // |     |    |     |
             // |  s->d +? |     s
             // |     |    |     |
             // +-----+    +-----+
-            return ((AbstractMigrationWorkflow)sourceWorkflow).getWorkflowManager();
+            return sourceWorkflow.getWorkflowManager();
         } else if (sourceSubWorkflow == destinationSubWorkflow && connectionType == ConnectionType.WFMTHROUGH) {
             // +-----+
             // |     |
             // s---->d
             // |     |
             // +-----+
-            return ((AbstractMigrationWorkflow)destinationSubWorkflow).getWorkflowManager();
+            return destinationSubWorkflow.getWorkflowManager();
         } else if (destinationWorkflow == sourceSubWorkflow) {
             // +-----+   +-----+
             // |     |   |     |
             // s->d  | + d     |
             // |     |   |     |
             // +-----+   +-----+
-            return ((AbstractMigrationWorkflow)destinationWorkflow).getWorkflowManager();
+            return destinationWorkflow.getWorkflowManager();
         } else {
             throw new IllegalArgumentException(
                 "No common (sub-)workflow found for the two ports and the connection type.");
@@ -201,7 +202,7 @@ public class WorkflowMigrationManager {
     private static void changeMetanodeInputPorts(final MigrationNode migrationNode,
         final List<MetaPortInfo> metaportInfo) {
         final WorkflowManager workflowManager =
-            ((AbstractMigrationWorkflow)migrationNode.getMigrationWorkflow()).getWorkflowManager();
+            migrationNode.getMigrationWorkflow().getWorkflowManager();
         if (migrationNode.isOriginalMetanode()) {
             workflowManager.changeMetaNodeInputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(EMPTY_METAPORT_INFO_ARRAY));
@@ -214,7 +215,7 @@ public class WorkflowMigrationManager {
     private static void changeMetanodeOutputPorts(final MigrationNode migrationNode,
         final List<MetaPortInfo> metaportInfo) {
         final WorkflowManager workflowManager =
-            ((AbstractMigrationWorkflow)migrationNode.getMigrationWorkflow()).getWorkflowManager();
+            migrationNode.getMigrationWorkflow().getWorkflowManager();
         if (migrationNode.isOriginalMetanode()) {
             workflowManager.changeMetaNodeOutputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(EMPTY_METAPORT_INFO_ARRAY));
@@ -925,14 +926,19 @@ public class WorkflowMigrationManager {
             final boolean toBeReplacedWithMany = nodeStatus == MigrationNode.Status.TO_BE_REPLACED_WITH_MANY;
             if (toBeReplacedWithMany || nodeStatus == MigrationNode.Status.TO_BE_REPLACED) {
                 final WorkflowManager workflowManager =
-                    ((AbstractMigrationWorkflow)node.getMigrationWorkflow()).getWorkflowManager();
+                    node.getMigrationWorkflow().getWorkflowManager();
                 final NodeContainer newNode;
                 final NodeContainer originalNode = workflow.getOriginalNodeContainer(node);
                 if (toBeReplacedWithMany) {
                     newNode = workflowManager.createAndAddSubWorkflow(NO_PORTS, NO_PORTS, originalNode.getName() + '*');
                 } else {
-                    final NodeID newNodeId = workflowManager.createAndAddNode(getNodeFactory(
-                        node.getMigrationRule().getReplacementNodeFactoryClass(node, node.getMatchResult())));
+                    final ModifiableNodeCreationConfiguration creationConfig =
+                        node.getMigrationRule().getReplacementNodeCreationConfig(node, node.getMatchResult());
+                    final var replacementNodeFactoryClass = node.getMigrationRule()
+                            .getReplacementNodeFactoryClass(node, node.getMatchResult());
+                    final var replacementNodeFactory = getNodeFactory(replacementNodeFactoryClass);
+                    final NodeID newNodeId = workflowManager
+                            .addNodeAndApplyContext(replacementNodeFactory, creationConfig, -1);
                     newNode = workflowManager.getNodeContainer(newNodeId);
                 }
                 newNode.setCustomDescription(originalNode.getCustomDescription());
@@ -1094,7 +1100,7 @@ public class WorkflowMigrationManager {
             final MigrationNode.Status nodeStatus = node.getStatus();
             if (nodeStatus == MigrationNode.Status.TO_BE_REPLACED
                 || nodeStatus == MigrationNode.Status.TO_BE_REPLACED_WITH_MANY) {
-                ((AbstractMigrationWorkflow)node.getMigrationWorkflow()).getWorkflowManager()
+                node.getMigrationWorkflow().getWorkflowManager()
                     .removeNode(node.getOriginalNodeId());
             }
             return true;

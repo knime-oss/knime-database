@@ -59,6 +59,7 @@ import java.util.Set;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.context.ModifiableNodeCreationConfiguration;
 import org.knime.workflow.migration.model.MigrationNode;
 import org.knime.workflow.migration.model.MigrationNodePort;
 import org.knime.workflow.migration.model.MigrationSubWorkflowBuilder;
@@ -463,6 +464,22 @@ public abstract class NodeMigrationRule {
      */
     protected abstract Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(MigrationNode migrationNode,
         MigrationNodeMatchResult matchResult);
+
+    /**
+     * Gets the node creation configuration to use when creating the replacement node. Override this method to supply a
+     * custom {@link ModifiableNodeCreationConfiguration}, e.g. to add optional ports based on the connectivity of the
+     * original node. By default, returns {@code null}, which causes the factory's default creation configuration to be
+     * used (i.e. all optional ports absent).
+     *
+     * @param migrationNode the model of both the original and replacement node within the migration workflow.
+     * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
+     * @return a {@link ModifiableNodeCreationConfiguration}, or {@code null} to use the factory default.
+     * @since 5.12
+     */
+    protected ModifiableNodeCreationConfiguration getReplacementNodeCreationConfig(final MigrationNode migrationNode,
+        final MigrationNodeMatchResult matchResult) {
+        return null;
+    }
 
     /**
      * Gets a sub-workflow builder for a node.

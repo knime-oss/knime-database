@@ -157,12 +157,24 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
         // Ports
-        associateEveryOriginalPortWithNew(migrationNode);
+        associatePorts(migrationNode);
         // Settings
         final var pair = performMigration(migrationNode);
         final var newModelSettings = getNewNodeModelSettings(migrationNode);
         NodeParametersUtil.saveSettings(pair.getFirst().getClass(), pair.getFirst(), newModelSettings);
         pair.getSecond().copyTo(getNewNodeVariableSettings(migrationNode));
+    }
+
+    /**
+     * Associates every original port with the new one. Per default, map old to new ports one to one. Override this
+     * method if the port association is more complex, e.g. some ports need to be left unconnected or connected
+     * differently.
+     *
+     * @param migrationNode the migration node for which the ports should be associated
+     * @since 5.12
+     */
+    protected void associatePorts(final MigrationNode migrationNode) {
+        associateEveryOriginalPortWithNew(migrationNode);
     }
 
     /**

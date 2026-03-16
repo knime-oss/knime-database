@@ -2,14 +2,16 @@ import { ref } from "vue";
 
 import type { NodeKey, TreeNodeOptions } from "@knime/virtual-tree";
 
-import type { DBBrowserTreeAPI, ErrorResult, Result } from "../backend";
+import type { DBBrowserTreeAPI, ErrorResult, Result, Table } from "../backend";
 
-import type { ResolveResultToChildren } from "./treeNodes";
-import { useCatalogs } from "./treeNodes/useCatalogs";
-import { useColumns } from "./treeNodes/useColumns";
-import { useErrors } from "./treeNodes/useErrors";
-import { getSchemaKey, useSchemas } from "./treeNodes/useSchemas";
-import { useTables } from "./treeNodes/useTables";
+import {
+  catalogsToChildren,
+  columnsToChildren,
+  getSchemaKey,
+  schemasToChildren,
+  tablesToChildren,
+} from "./treeNodes";
+import { useErrors } from "./useErrors";
 import { useFetchAll } from "./useFetchAll";
 import { useTreeState } from "./useTreeState";
 
@@ -57,49 +59,64 @@ export const useBrowserBackend = ({
     refreshAllState,
   } = useTreeState();
 
-  const resolveResult = <T, R extends TreeNodeOptions>(
-    result: Result<T>,
-    dataToNodes: (data: T) => R[],
-    emptyLabel: string,
-  ) => ({
-    forNodeKey: (nodeKey: NodeKey) => {
-      const { children, timestamp } = resultToChildrenAndTimestamp(
-        result,
-        dataToNodes,
-        emptyLabel,
-      );
-      setStateForNode(nodeKey, children, timestamp);
-      return children;
-    },
-  });
+  const getSchemaNodes = async (
+    catalog: string | null,
+    forceReload: boolean,
+    nodeKey: string | symbol,
+  ) => {
+    const { children, timestamp } = resultToChildrenAndTimestamp(
+      await backend.getSchemas(catalog, forceReload),
+      (schemas) => schemasToChildren(catalog, schemas),
+      "No schemas",
+    );
+    setStateForNode(nodeKey, children, timestamp);
+    return children;
+  };
 
-  /**
-   * Workaround for the ts-limitation that higher kinded types cannot be expressed.
-   * By having a getter method, the correct generic types are inferred when passing
-   * the resolveResult function to the child composables, while still allowing those
-   * composables to call it with different type parameters.
-   */
-  const castResolveResult = <
-    T,
-    R extends TreeNodeOptions,
-  >(): ResolveResultToChildren<T, R> => resolveResult as never;
+  const resolveTableResult = (
+    catalog: string | null,
+    schema: string,
+    result: Result<Table[]>,
+    nodeKey: string | symbol,
+  ) => {
+    const { children, timestamp } = resultToChildrenAndTimestamp(
+      result,
+      (tablesAndViews) => tablesToChildren(catalog, schema, tablesAndViews),
+      "No tables or views",
+    );
+    setStateForNode(nodeKey, children, timestamp);
+    return children;
+  };
 
-  const { getCatalogs, catalogsToChildren } = useCatalogs({ backend });
+  const getTableNodes = async (
+    catalog: string | null,
+    schema: string,
+    allowViews: boolean,
+    forceReload: boolean,
+    nodeKey: string | symbol,
+  ) =>
+    resolveTableResult(
+      catalog,
+      schema,
+      await backend.getTables(catalog, schema, allowViews, forceReload),
+      nodeKey,
+    );
 
-  const { getSchemaNodes } = useSchemas({
-    backend,
-    resolveResult: castResolveResult(),
-  });
-
-  const { getTableNodes, resolveTableResult } = useTables({
-    backend,
-    resolveResult: castResolveResult(),
-  });
-
-  const { getColumnNodes } = useColumns({
-    backend,
-    resolveResult: castResolveResult(),
-  });
+  const getColumnNodes = async (
+    catalog: string | null,
+    schema: string,
+    table: string,
+    forceReload: boolean,
+    nodeKey: string | symbol,
+  ) => {
+    const { children, timestamp } = resultToChildrenAndTimestamp(
+      await backend.getColumns(catalog, schema, table, forceReload),
+      (columns) => columnsToChildren(catalog, schema, table, columns),
+      "No columns",
+    );
+    setStateForNode(nodeKey, children, timestamp);
+    return children;
+  };
 
   const getChildrenForNode = (node: {
     level: number;
@@ -108,18 +125,18 @@ export const useBrowserBackend = ({
     nodeKey?: NodeKey;
   }) => {
     const levelsForCatalog = supportsCatalogs.value ? 1 : 0;
-    const force = consumeForceReload(
-      node.nodeKey ? (node.nodeKey as string) : ROOT_KEY,
-    );
+    const nodeKey = node.nodeKey ? (node.nodeKey as string) : ROOT_KEY;
+    const force = consumeForceReload(nodeKey);
 
     if (supportsCatalogs.value && node.level === 0) {
-      return getSchemaNodes(node.name, force);
+      return getSchemaNodes(node.name, force, nodeKey);
     } else if (node.level === 0 + levelsForCatalog) {
       return getTableNodes(
         node.origin.catalogName as string | null,
         node.name,
         allowViews,
         force,
+        nodeKey,
       );
     } else if (node.level === 2 + levelsForCatalog) {
       return getColumnNodes(
@@ -127,6 +144,7 @@ export const useBrowserBackend = ({
         node.origin.schemaName as string,
         node.name,
         force,
+        nodeKey,
       );
     }
     throw new Error(`Unexpected node level: ${node.level}`);
@@ -138,7 +156,7 @@ export const useBrowserBackend = ({
     const force = consumeForceReload(ROOT_KEY);
     loadingState.value = "loading";
 
-    const result = await getCatalogs(force);
+    const result = await backend.getCatalogs(force);
 
     if (isError(result)) {
       emitError(result);
@@ -152,7 +170,7 @@ export const useBrowserBackend = ({
       );
     } else {
       supportsCatalogs.value = false;
-      (await getSchemaNodes(null, force)).forNodeKey(ROOT_KEY);
+      await getSchemaNodes(null, force, ROOT_KEY);
     }
 
     loadingState.value = "loaded";

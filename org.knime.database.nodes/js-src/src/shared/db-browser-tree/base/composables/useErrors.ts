@@ -1,5 +1,5 @@
-import type { DBTreeNodeOptions } from "../../DBBrowserNode.vue";
-import type { ErrorResult, Result } from "../../backend";
+import type { DBTreeNodeOptions } from "../DBBrowserNode.vue";
+import type { ErrorResult, Result } from "../backend";
 
 type ErrorNode = DBTreeNodeOptions & {
   hasChildren: false;

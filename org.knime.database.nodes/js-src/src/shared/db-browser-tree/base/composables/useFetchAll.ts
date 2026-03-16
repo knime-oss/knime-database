@@ -32,16 +32,14 @@ export const useFetchAll = ({
   getSchemaNodes: (
     catalog: string | null,
     forceReload: boolean,
-  ) => Promise<{
-    forNodeKey: (nodeKey: string) => void;
-  }>;
+    nodeKey: string | symbol,
+  ) => unknown;
   resolveTableResult: (
     catalog: string | null,
     schema: string,
     result: Result<Table[]>,
-  ) => {
-    forNodeKey: (nodeKey: string) => void;
-  };
+    nodeKey: string | symbol,
+  ) => unknown;
   getSchemaKey: (catalog: string | null, schema: string) => string;
   isError: <T>(result: Result<T>) => result is ErrorResult;
   emitError: (errorResult: ErrorResult) => void;
@@ -75,8 +73,11 @@ export const useFetchAll = ({
       if (nodeIsLoaded(catalogNode.nodeKey as string)) {
         continue;
       }
-      const schema = await getSchemaNodes(catalogNode.name, false);
-      schema.forNodeKey(catalogNode.nodeKey as string);
+      await getSchemaNodes(
+        catalogNode.name,
+        false,
+        catalogNode.nodeKey as string,
+      );
     }
   };
 
@@ -105,12 +106,17 @@ export const useFetchAll = ({
           status.schemas.data.forEach((schema) => {
             const catalog = schema.catalog;
             const schemaName = schema.schema;
-            resolveTableResult(catalog, schemaName, {
-              data: schema.tables,
-              errorMessage: null,
-              errorDetail: null,
-              fetchedAt: schema.fetchedAt,
-            }).forNodeKey(getSchemaKey(catalog, schemaName));
+            resolveTableResult(
+              catalog,
+              schemaName,
+              {
+                data: schema.tables,
+                errorMessage: null,
+                errorDetail: null,
+                fetchedAt: schema.fetchedAt,
+              },
+              getSchemaKey(catalog, schemaName),
+            );
           });
           allTablesAreLoaded.value = true;
           resolveFetchAll();

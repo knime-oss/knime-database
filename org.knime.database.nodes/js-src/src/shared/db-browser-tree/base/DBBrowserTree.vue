@@ -193,13 +193,11 @@ const { searchQuery, clearQuery, onExpandChange, handleSearchAll } = useSearch({
 
 // ================================== DYNAMIC LOADING ==================================
 
-const loadChildrenForNode = async (node: BaseTreeNode) =>
-  (
-    await getChildrenForNode({
-      ...node,
-      nodeKey: node.key,
-    })
-  ).forNodeKey(node.key as string);
+const loadChildrenForNode = (node: BaseTreeNode) =>
+  getChildrenForNode({
+    ...node,
+    nodeKey: node.key,
+  });
 
 /** Called by the tree when a node is expanded to load its children. */
 const loadData: LoadDataFunc = async (node, callback) =>

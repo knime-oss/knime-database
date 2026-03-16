@@ -61,6 +61,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.TestResources;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.deprecated.mysql.driver.MySQL5DriverLocator;
 import org.knime.database.extension.deprecated.mysql.driver.MySQL8DriverLocator;
@@ -151,7 +152,14 @@ public final class DatabaseRegistry {
             if (Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.5.").orElse("false"))) {
                 addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL5DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
-            if (Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.").orElse("false"))) {
+            final boolean mysql8Enabled = Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.").orElse("false"));
+            final String mysql8DriverId = DBDriverRegistry.getInstance().getLatestDriver(MySQL.DB_TYPE).getDriverDefinition().getId();
+            if (mysql8Enabled) {
+                addDatabaseIfEnabled(MySQL.DB_TYPE, mysql8DriverId, builderRegistry, databases, errorDescriptions);
+            }
+            final boolean mysql8DeprecatedEnabled = Boolean.parseBoolean(
+                DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.deprecated.").orElse("false"));
+            if (mysql8DeprecatedEnabled) {
                 addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL8DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
             addDatabaseIfEnabled(Oracle.DB_TYPE, builderRegistry, databases, errorDescriptions);

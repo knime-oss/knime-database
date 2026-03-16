@@ -49,6 +49,15 @@ buildConfigurations = [
       port: [3306],
     )
   },
+  Mysql8Deprecated: {
+    dbTest(
+      dbName: 'mysql.8.deprecated',
+      genericName: 'mysql',
+      containerImage: ecrPrefix + 'knime/mysql8',
+      envArgs: [ 'MYSQL_ROOT_PASSWORD=root', 'MYSQL_DATABASE=knime01', 'MYSQL_USER=knime01', 'MYSQL_PASSWORD=password' ],
+      port: [3306],
+    )
+  },
 ]
 
 try {
@@ -104,7 +113,7 @@ try {
   // finally: run sonarqube
   stage('Sonarqube analysis') {
     env.lastStage = env.STAGE_NAME
-    configs = workflowTests.ALL_CONFIGURATIONS.collect() + ['mysql.5', 'mysql.8', 'postgres', 'in-memory-dbs']
+    configs = workflowTests.ALL_CONFIGURATIONS.collect() + ['mysql.5', 'mysql.8', 'mysql.8.deprecated', 'postgres', 'in-memory-dbs']
     workflowTests.runSonar(stashes: configs, withOutNode: false)
   }
 } catch (ex) {

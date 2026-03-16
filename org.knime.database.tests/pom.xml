@@ -26,6 +26,7 @@
         <!-- Driver selection for mysql -->
         <knime.mysql.5.enable>false</knime.mysql.5.enable>
         <knime.mysql.8.enable>false</knime.mysql.8.enable>
+        <knime.mysql.8.deprecated.enable>false</knime.mysql.8.deprecated.enable>
 
         <knime.postgres.enable>false</knime.postgres.enable>
         <knime.postgres.host>localhost</knime.postgres.host>
@@ -75,6 +76,7 @@
                                 <knime.database.mysql.enable>${knime.mysql.enable}</knime.database.mysql.enable>
                                 <knime.database.mysql.5.enable>${knime.mysql.5.enable}</knime.database.mysql.5.enable>
                                 <knime.database.mysql.8.enable>${knime.mysql.8.enable}</knime.database.mysql.8.enable>
+                                <knime.database.mysql.8.deprecated.enable>${knime.mysql.8.deprecated.enable}</knime.database.mysql.8.deprecated.enable>
                                 <knime.database.mysql.host>${knime.mysql.host}</knime.database.mysql.host>
                                 <knime.database.postgres.enable>${knime.postgres.enable}</knime.database.postgres.enable>
                                 <knime.database.postgres.host>${knime.postgres.host}</knime.database.postgres.host>

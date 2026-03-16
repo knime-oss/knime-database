@@ -8,6 +8,7 @@
       <Database builder="org.knime.database.testing.framework.db.MSSQLServerjTDSBuilderFactory" />
       <Database builder="org.knime.database.testing.framework.db.MySQL5BuilderFactory" />
       <Database builder="org.knime.database.testing.framework.db.MySQL8BuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.MySQL8DeprecatedBuilderFactory" />
       <Database builder="org.knime.database.testing.framework.db.PostgreSQLDatabase$PostgreSQLBuilderFactory" />
       <Database builder="org.knime.database.testing.framework.db.SQLiteDatabase$SQLiteBuilderFactory" />
    </extension>>

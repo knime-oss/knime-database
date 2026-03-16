@@ -169,6 +169,8 @@ public final class DBDriverRegistry {
 
     private static final String DEPRECATED_SNOWFLAKE_FEATURE_NAME = "KNIME Snowflake Drivers (deprecated)";
 
+    private static final String DEPRECATED_DATABRICKS_FEATURE_NAME = "KNIME Databricks Drivers (deprecated)";
+
     private static final DeprecatedDriverInfo[] DEPRECATED_DRIVERS = new DeprecatedDriverInfo[] {
         // knime-database (KNIME Database Drivers (deprecated))
         new DeprecatedDriverInfo("H2", DEPRECATED_DATABASE_FEATURE_NAME),
@@ -185,6 +187,11 @@ public final class DBDriverRegistry {
 //        new DeprecatedDriverInfo("built-in-redshift-2.1.0.3", "KNIME Amazon Redshift Driver (deprecated)"),
         new DeprecatedDriverInfo("SQLite", DEPRECATED_DATABASE_FEATURE_NAME),
         new DeprecatedDriverInfo("built-in-sqlite-3.36.0.3", DEPRECATED_DATABASE_FEATURE_NAME),
+
+        // knime-bigdata (KNIME Databricks Drivers (deprecated))
+        new DeprecatedDriverInfo("built-in-databricks-2.6.34", DEPRECATED_DATABRICKS_FEATURE_NAME),
+        new DeprecatedDriverInfo("built-in-databricks-2.7.3", DEPRECATED_DATABRICKS_FEATURE_NAME),
+//        new DeprecatedDriverInfo("impalaHive", "KNIME Big Data Drivers (deprecated)"),
 
         // knime-snowflake (KNIME Snowflake Drivers (deprecated))
         new DeprecatedDriverInfo("built-in-snowflake-3.13.4", DEPRECATED_SNOWFLAKE_FEATURE_NAME),

@@ -31,7 +31,7 @@ describe("useFetchAll", () => {
         containingCatalog: "",
       },
     ];
-    const resolveTableResult = vi.fn();
+    const setTableNodes = vi.fn();
 
     const backend: Pick<
       DBBrowserTreeAPI,
@@ -60,7 +60,7 @@ describe("useFetchAll", () => {
       allowViews: true,
       supportsCatalogs: ref(false),
       getSchemaNodes: vi.fn(),
-      resolveTableResult,
+      setTableNodes,
       getSchemaKey: (catalog, schema) => `${catalog ?? ""}_${schema}`,
       isError: (result) => result.errorMessage !== null,
       emitError: vi.fn(),
@@ -79,7 +79,7 @@ describe("useFetchAll", () => {
     await flushPromises();
     await fetchAllPromise;
 
-    expect(resolveTableResult).toHaveBeenCalledWith(
+    expect(setTableNodes).toHaveBeenCalledWith(
       null,
       "schema1",
       expect.objectContaining({ data: tables }),

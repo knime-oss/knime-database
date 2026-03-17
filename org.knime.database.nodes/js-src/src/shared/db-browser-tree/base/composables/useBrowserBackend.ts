@@ -73,7 +73,7 @@ export const useBrowserBackend = ({
     return children;
   };
 
-  const resolveTableResult = (
+  const setTableNodes = (
     catalog: string | null,
     schema: string,
     result: Result<Table[]>,
@@ -95,7 +95,7 @@ export const useBrowserBackend = ({
     forceReload: boolean,
     nodeKey: string | symbol,
   ) =>
-    resolveTableResult(
+    setTableNodes(
       catalog,
       schema,
       await backend.getTables(catalog, schema, allowViews, forceReload),
@@ -225,7 +225,7 @@ export const useBrowserBackend = ({
     allowViews,
     supportsCatalogs,
     getSchemaNodes,
-    resolveTableResult,
+    setTableNodes,
     getSchemaKey,
     isError,
     emitError,

@@ -18,7 +18,7 @@ export const useFetchAll = ({
   supportsCatalogs,
   getRootIsError,
   getSchemaNodes,
-  resolveTableResult,
+  setTableNodes,
   getSchemaKey,
   isError,
   emitError,
@@ -34,7 +34,7 @@ export const useFetchAll = ({
     forceReload: boolean,
     nodeKey: string | symbol,
   ) => unknown;
-  resolveTableResult: (
+  setTableNodes: (
     catalog: string | null,
     schema: string,
     result: Result<Table[]>,
@@ -106,7 +106,7 @@ export const useFetchAll = ({
           status.schemas.data.forEach((schema) => {
             const catalog = schema.catalog;
             const schemaName = schema.schema;
-            resolveTableResult(
+            setTableNodes(
               catalog,
               schemaName,
               {

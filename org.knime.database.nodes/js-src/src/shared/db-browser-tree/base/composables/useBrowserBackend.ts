@@ -122,10 +122,10 @@ export const useBrowserBackend = ({
     level: number;
     name: string;
     origin: Record<string, unknown>;
-    nodeKey?: NodeKey;
+    key: NodeKey;
   }) => {
     const levelsForCatalog = supportsCatalogs.value ? 1 : 0;
-    const nodeKey = node.nodeKey ? (node.nodeKey as string) : ROOT_KEY;
+    const nodeKey = node.key ? (node.key as string) : ROOT_KEY;
     const force = consumeForceReload(nodeKey);
 
     if (supportsCatalogs.value && node.level === 0) {

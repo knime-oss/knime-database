@@ -183,7 +183,7 @@ const setNewTreeNodes = (newNodes: TreeNodeOptions[]) => {
 
 // ================================== SEARCH ==================================
 
-const { searchQuery, clearQuery, onExpandChange, handleSearchAll } = useSearch({
+const { searchQuery, clearQuery, onExpandChange, refreshSearch } = useSearch({
   handleFetchAll,
   stopFetchAll,
   getAllTreeNodes: getTreeNodes,
@@ -214,26 +214,32 @@ const clearNodesAndTimestamps = (node: BaseTreeNode) => {
 };
 
 const reloadRoot = async () => {
+  allTablesAreLoaded.value = false;
   treeNodes.value = await refreshAll();
   if (searchQuery.value) {
-    await handleSearchAll();
+    await refreshSearch();
   }
 };
 
-/** Trigger a forceReload of the given node */
-const reloadNode = async (node: BaseTreeNode) => {
+/** Trigger a forceReload of the given catalog or schema node */
+const reloadCatalogOrSchemaNode = async (node: BaseTreeNode) => {
+  allTablesAreLoaded.value = false;
   clearNodesAndTimestamps(node);
   forceReloadOnNextFetch(node.key as string);
-  if (
-    searchQuery.value &&
-    (node.origin as DBTreeNodeOptions).continueSearchForChildren
-  ) {
+  if (searchQuery.value) {
     // load children forcing reload
     await getChildrenForNode(node);
-    await handleSearchAll();
+    await refreshSearch();
   } else {
     treeRef.value?.loadChildren(node.key);
   }
+};
+
+/** Trigger a forceReload of the given table node */
+const reloadTableNode = (node: BaseTreeNode) => {
+  clearNodesAndTimestamps(node);
+  forceReloadOnNextFetch(node.key as string);
+  treeRef.value?.loadChildren(node.key);
 };
 
 /**
@@ -387,7 +393,7 @@ defineExpose({ treeNodes, loadingState, ..._internal });
             :node="treeNode"
             :search-query
             :timestamp="getTimestampForNode(treeNode.key as string)"
-            @reload="reloadNode(treeNode)"
+            @reload="reloadCatalogOrSchemaNode(treeNode)"
             @highlight-range="setHighlightRange"
           />
         </template>
@@ -406,7 +412,7 @@ defineExpose({ treeNodes, loadingState, ..._internal });
             :draggable="interactionMode === 'drag-drop'"
             @click.stop="onTableNodeClick(treeNode, $event)"
             @dragstart="onNodeDragStart(treeNode, $event)"
-            @reload="reloadNode(treeNode)"
+            @reload="reloadTableNode(treeNode)"
             @highlight-range="setHighlightRange"
           />
         </template>

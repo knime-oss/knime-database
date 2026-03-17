@@ -48,11 +48,7 @@ export const useSearch = ({
   setNewTreeNodes,
   expandTree,
 }: {
-  handleFetchAll: ({
-    checkAllNodesLoaded,
-  }?: {
-    checkAllNodesLoaded?: boolean;
-  }) => Promise<void>;
+  handleFetchAll: () => Promise<void>;
   stopFetchAll: () => void;
   getAllTreeNodes: () => Promise<TreeNodeOptions[]>;
   /**
@@ -87,8 +83,8 @@ export const useSearch = ({
     SEARCH_DEBOUNCE_MS,
   );
 
-  const handleSearchAll = async () => {
-    await handleFetchAll({ checkAllNodesLoaded: true });
+  const refreshSearch = async () => {
+    await handleFetchAll();
     await filterAndUpdateTree();
   };
 
@@ -124,5 +120,5 @@ export const useSearch = ({
     }
   };
 
-  return { searchQuery, clearQuery, onExpandChange, handleSearchAll };
+  return { searchQuery, clearQuery, onExpandChange, refreshSearch };
 };

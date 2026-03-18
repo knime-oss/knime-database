@@ -401,68 +401,62 @@
    <extension point="org.knime.workbench.repository.nodes">
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory2">
       </node>
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeFactory2">
       </node>
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeFactory2">
       </node>
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeFactory2">
       </node>
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeFactory2">
       </node>
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory2">
       </node>
    </extension>

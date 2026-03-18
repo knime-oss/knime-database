@@ -68,7 +68,7 @@ public class SQLiteDBConnectorNodeFactory2 extends WebUINodeFactory<SQLiteDBConn
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("SQLite Connector (Labs)") //
+        .name("SQLite Connector") //
         .icon("sqlite_connector.png") //
         .shortDescription("Create a database connection to SQLite.") //
         .fullDescription("""

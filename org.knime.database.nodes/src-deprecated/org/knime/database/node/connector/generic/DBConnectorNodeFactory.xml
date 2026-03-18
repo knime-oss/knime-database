@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="db_jdbc_connector.png" type="Source"
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd"
+deprecated="true">
+    <name>DB Connector</name>
+    <shortDescription>
+        Create a database connection to any JDBC database.
+    </shortDescription>
+
+    <fullDescription>
+        <intro>
+            This node creates a connection to an arbitrary JDBC database.
+            You need to select an appropriate driver and provide the JDBC URL of the database (which is 
+            database specific). New database drivers are registered via the KNIME preferences page.
+            Login credentials can either be provided directly in the configuration or via credential variables. 
+            For more details see the 
+            <a href="https://docs.knime.com/ap/latest/db_extension_guide/#connecting-to-a-database">database documentation</a>.
+        </intro>
+        <tab name="Connection settings">
+            <option name="Database Type">
+                This option allows you to explicitly define the type of database the
+                node connects to. Depending on the database type the SQL dialect, the supported data types and
+                statement such as insert, update, delete or drop as well as the aggregation functions might
+                differ.
+            </option>
+            <option name="Database Dialect">
+                Choose the registered database dialect here.
+            </option>
+            <option name="Database Driver">
+                <p>
+                Choose the <a href="https://en.wikipedia.org/wiki/JDBC_driver">JDBC driver</a> to connect to the 
+                database here. If you select "Use latest driver version available" upon execution the node will 
+                automatically use the driver with the latest (highest) driver version that is available for the 
+                current database type. This has the advantage that you do not need to touch the workflow after a 
+                driver update. However, the workflow might break in the rare case that the behavior of the driver 
+                e.g. type mapping changes with the newer version.
+                </p>
+                <p>
+                If this option is not enabled, you can select a specific version of the registered drivers via the 
+                drop-down list. Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases". For more details on how to register a new driver see the
+                <a href="https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers">database documentation</a>.
+                </p>        
+            </option>
+            <option name="Database URL">
+                Enter the database name here, for example
+                jdbc:mysql://host:port/database_name
+            </option>
+            <option name="None">
+                If checked, the authentication is not required.
+            </option>
+            <option name="Credentials">
+                If checked, the credentials (user and password)
+                are used as defined in the workflow. The credential name
+                links to the specified user and password.
+            </option>
+            <option name="Username">
+                Your log-in user name for the database.
+            </option>
+            <option name="Username &amp; password">
+                Your log-in user name and password for the
+                database. Note that the password is encrypted before storage 
+                and decrypted afterwards for being used internally.
+            </option>
+            <option name="Kerberos">
+                Uses an existing Kerberos ticket for authentication.
+                To configure the KNIME Kerberos settings open the preferences page and go to KNIME-Kerberos.
+                <br/>
+                Please refer to the documentation of the database you are connecting to for additional connection
+                parameter such as the Kerberos realm or service principal.
+                These parameters can be set in the <i>JDBC Parameters</i> tab. 
+            </option>
+        </tab>
+        <tab name="JDBC Parameters">
+             <description>
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
+                constant, variable, credential user, credential password or KNIME URL.
+             </description>
+             <option name="JDBC Parameters">
+                For more information about the supported driver properties see the documentation of the selected 
+                database.
+             </option>
+        </tab>
+        <tab name="Advanced">
+            <description>
+                This tab allows you to define KNIME framework properties such as connection handling,
+                advanced SQL dialect settings or logging options. The available properties depend on the selected
+                database type and driver.
+            </description>
+            <option name="Advanced Parameters">
+                For more information about the supported parameters see the 
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced-tab">KNIME Database Extension Guide.</a>
+            </option>
+        </tab>
+        <tab name="Input Type Mapping">
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped
+                to the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
+            </option>
+        </tab>
+        <tab name="Output Type Mapping">
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
+            </option>
+        </tab>
+    </fullDescription>
+
+    <ports>
+        <outPort index="0" name="DB Connection">DB Connection to the database.</outPort>
+    </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
+</knimeNode>

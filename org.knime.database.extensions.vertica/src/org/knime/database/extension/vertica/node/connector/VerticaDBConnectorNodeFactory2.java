@@ -68,7 +68,7 @@ public final class VerticaDBConnectorNodeFactory2 extends WebUINodeFactory<Verti
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("Vertica Connector (labs)") //
+        .name("Vertica Connector") //
         .icon("vertica_connector.png") //
         .shortDescription("Create a database connection to a Vertica Analytics Platform.") //
         .fullDescription("""

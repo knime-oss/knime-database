@@ -68,7 +68,7 @@ public class MySQLDBConnectorNodeFactory2 extends WebUINodeFactory<MySQLDBConnec
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("MySQL Connector (labs)") //
+        .name("MySQL Connector") //
         .icon("mysql_connector.png") //
         .shortDescription("Create a database connection to MySQL.") //
         .fullDescription("""

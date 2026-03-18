@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="access_connector.png" type="Source"
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd"
+deprecated="true">
+    <name>Microsoft Access Connector</name>
+    <shortDescription>Create a database connection to Microsoft Access.</shortDescription>
+    <fullDescription>
+        <intro>
+            <p>
+            This node creates a connection to a Microsoft Access database file via
+            its JDBC driver. You need to provide the path to the database file.
+            No username and password are required for MS-Access databases.
+            </p>
+            <p>
+            This node uses the selected driver's 
+            <a href="https://docs.knime.com/latest/db_extension_guide/index.html#url_template">JDBC URL template</a> 
+            to create the concrete database URL. Field validation in the dialog depends on whether the (included) 
+            tokens referencing them are mandatory or optional in the template. 
+            </p>
+        </intro>
+        <tab name="Connection settings">
+            <option name="Database Dialect">
+                Choose the registered database dialect here.
+            </option>
+            <option name="Database Driver">
+                <p>
+                Choose the <a href="https://en.wikipedia.org/wiki/JDBC_driver">JDBC driver</a> to connect to the 
+                database here. If you select "Use latest driver version available" upon execution the node will 
+                automatically use the driver with the latest (highest) driver version that is available for the 
+                current database type. This has the advantage that you do not need to touch the workflow after a 
+                driver update. However, the workflow might break in the rare case that the behavior of the driver 
+                e.g. type mapping changes with the newer version.
+                </p>
+                <p>
+                If this option is not enabled, you can select a specific version of the registered drivers via the 
+                drop-down list. Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases". For more details on how to register a new driver see the
+                <a href="https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers">database documentation</a>.
+                </p>        
+            </option>
+            <option name="Location">
+                The path to the MSAccess database file. The corresponding driver URL template variable is <tt>file</tt>.
+            </option>
+            
+        </tab>
+        <tab name="JDBC Parameters">
+            <description>
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
+                constant, variable, credential user, credential password or KNIME URL.
+                <i>When dealing with large databases it is necessary to set the JDBC "memory" property to "false".
+                </i>
+             </description>
+             <option name="JDBC Parameters">
+                For more information about the supported driver properties see the 
+                <a href="http://ucanaccess.sourceforge.net/site.html">UCanAccess JDBC driver documentation</a>.
+             </option>
+        </tab>
+        <tab name="Advanced">
+            <description>
+                This tab allows you to define KNIME framework properties such as connection handling,
+                advanced SQL dialect settings or logging options.
+            </description>
+            <option name="Advanced Parameters">
+                For more information about the supported parameters see the 
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced-tab">KNIME Database Extension Guide.</a>
+            </option>
+        </tab>
+        <tab name="Input Type Mapping">
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped
+                to the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
+            </option>
+        </tab>
+        <tab name="Output Type Mapping">
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
+            </option>
+        </tab>
+    </fullDescription>
+    <ports>
+        <outPort index="0" name="DB Connection">Microsoft Access DB Connection.</outPort>
+    </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
+</knimeNode>

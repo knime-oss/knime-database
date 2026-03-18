@@ -175,13 +175,12 @@
          point="org.knime.workbench.repository.nodes">
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeFactory2">
       </node>
    </extension>

@@ -68,7 +68,7 @@ public class H2DBConnectorNodeFactory2 extends WebUINodeFactory<H2DBConnectorNod
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("H2 Connector (Labs)") //
+        .name("H2 Connector") //
         .icon("h2_connector.png") //
         .shortDescription("Create a database connection to H2.") //
         .fullDescription("""

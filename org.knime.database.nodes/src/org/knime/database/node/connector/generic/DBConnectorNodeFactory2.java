@@ -69,7 +69,7 @@ public final class DBConnectorNodeFactory2 extends WebUINodeFactory<DBConnectorN
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("DB Connector (labs)") //
+        .name("DB Connector") //
         .icon("db_jdbc_connector.png") //
         .shortDescription("Create a database connection to any JDBC database.") //
         .fullDescription("""

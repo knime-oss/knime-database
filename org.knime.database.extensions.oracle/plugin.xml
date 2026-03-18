@@ -249,13 +249,12 @@
          point="org.knime.workbench.repository.nodes">
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory2">
       </node>
    </extension>

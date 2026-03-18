@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database.extensions.oracle" version="2">
+    <resource path="src-deprecated/org/knime/database/extension/oracle/node/connector/OracleDBConnectorNodeDialog.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeDialog">
+        <filter id="305365105">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeDialog"/>
+                <message_argument value="org.knime.database.extensions.oracle_5.11.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src-deprecated/org/knime/database/extension/oracle/node/connector/OracleDBConnectorNodeFactory.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory">
+        <filter id="305365105">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory"/>
+                <message_argument value="org.knime.database.extensions.oracle_5.11.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src-deprecated/org/knime/database/extension/oracle/node/connector/OracleDBConnectorNodeMigrationRule.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeMigrationRule">
+        <filter id="305365105">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeMigrationRule"/>
+                <message_argument value="org.knime.database.extensions.oracle_5.11.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src-deprecated/org/knime/database/extension/oracle/node/connector/OracleDBConnectorNodeModel.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeModel">
+        <filter id="305365105">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeModel"/>
+                <message_argument value="org.knime.database.extensions.oracle_5.11.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src-deprecated/org/knime/database/extension/oracle/node/connector/OracleDBConnectorSettings.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorSettings">
+        <filter id="305365105">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorSettings"/>
+                <message_argument value="org.knime.database.extensions.oracle_5.11.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

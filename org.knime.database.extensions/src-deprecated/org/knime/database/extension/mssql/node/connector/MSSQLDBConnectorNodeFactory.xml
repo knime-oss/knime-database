@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="mssql_server_connector.png" type="Source"
+    xmlns="http://knime.org/node/v4.1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd"
+    deprecated="true">
+    <name>Microsoft SQL Server Connector</name>
+    <shortDescription>Create a database connection to Microsoft SQL Server.</shortDescription>
+    <fullDescription>
+        <intro>
+            This node creates a connection to a Microsoft SQL Server,  an Azure SQL Database or Azure Synapse SQL pool 
+            via its JDBC driver. You need to provide the server's hostname (or IP address), the port, and a database 
+            name. Login credentials can either be provided directly in the configuration, via credential variables or 
+            via the dynamic input port. 
+            Please see the <a href="https://docs.knime.com/latest/db_extension_guide/index.html#connecting_to_ms_sqlserver">KNIME Database Extension Guide</a>
+            for detailed setup examples.
+            <p>
+            In order to use the official driver from Microsoft you either need to install the 
+            <a href="https://kni.me/e/6c3CcsbPRtVz3Rzf">KNIME Microsoft JDBC Driver For SQL Server</a> extension
+            or manually register it due to license restrictions.
+            </p>
+            <p>
+            This node uses the selected driver's 
+            <a href="https://docs.knime.com/latest/db_extension_guide/index.html#url_template">JDBC URL template</a> 
+            to create the concrete database URL. Field validation in the dialog depends on whether the (included) 
+            tokens referencing them are mandatory or optional in the template.
+            </p>
+        </intro>
+        <tab name="Connection settings">
+            <option name="Database Dialect">
+                Choose the registered database dialect here.
+            </option>
+            <option name="Database Driver">
+                <p>
+                Choose the <a href="https://en.wikipedia.org/wiki/JDBC_driver">JDBC driver</a> to connect to the 
+                database here. If you select "Use latest driver version available" upon execution the node will 
+                automatically use the driver with the latest (highest) driver version that is available for the 
+                current database type. This has the advantage that you do not need to touch the workflow after a 
+                driver update. However, the workflow might break in the rare case that the behavior of the driver 
+                e.g. type mapping changes with the newer version.
+                </p>
+                <p>
+                If this option is not enabled, you can select a specific version of the registered drivers via the 
+                drop-down list. Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases". For more details on how to register a new driver see the
+                <a href="https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers">database documentation</a>.
+                </p>        
+            </option>
+            <option name="Hostname">
+                The hostname (or IP address) of a Microsoft SQL Server. The corresponding driver URL template variable
+                is <tt>host</tt>.
+            </option>
+            <option name="Port">
+                The port on which the Microsoft SQL Server is listening. The default port
+                is 1,433. The corresponding driver URL template variable is <tt>port</tt>.
+            </option>
+            <option name="Database name">
+                The name of the database you want to connect to. The corresponding driver URL template variable is
+                <tt>database</tt>.
+            </option>
+            <option name="None/native authentication">
+                <p>
+                If checked the node uses <a href="https://docs.microsoft.com/en-us/dotnet/framework/data/adonet/sql/authentication-in-sql-server">Windows native authentication</a> 
+                to connect to the Microsoft SQL Server.
+                </p>
+                <p>
+                To use this mode with the provided <a href="https://kni.me/e/6c3CcsbPRtVz3Rzf"><b>Official driver for Microsoft SQL Server</b></a> 
+                KNIME Analytics Platform needs to run on a Windows machine and you need to be logged in a Windows 
+                domain that is accepted by the Microsoft SQL Server you are connecting to.
+                <b>In addition you need to specify the following entry in the JDBC Parameters tab:</b> 
+                <i>integratedSecurity</i><b> with value</b><i>true</i>.
+                <br/>
+                For more details see the 
+                <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/using-kerberos-integrated-authentication-to-connect-to-sql-server">Microsoft documentation</a>.
+                </p>
+                <p>
+                If you are using the provided <b>jTDS for Microsoft SQL Server</b> driver and KNIME Analytics Platform
+                runs on a Windows machine that is logged into a Windows domain that is accepted by the 
+                Microsoft SQL Server you are connecting to you do not need to specify any JDBC parameters.
+                <br/>
+                If KNIME Analytics Platform runs on a non-Windows machine you need to provide the user name and 
+                password of the Windows domain user you want to use for authentication. To do so please select either
+                the "Credentials" option or the "Username &amp; password" option.
+                <b>In addition you need to specify the following entry in the JDBC Parameters tab:</b> 
+                <i>domain</i><b> with the</b> <i>Windows domain name</i> <b>as value</b>.
+                <br/>
+                For more details see the description of the domain property in the 
+                <a href="http://jtds.sourceforge.net/faq.html">jTDS FAQ</a> or see the 
+                <a href="https://github.com/milesibastos/jTDS/blob/master/README.SSO">README.sso</a>.
+                </p>
+                <p>
+                All necessary files such as the sqljdbc_auth.dll or the ntlmauth.dll are part of the provided drivers. 
+                However if you want to use your own driver you need to copy all required native libraries 
+                e.g. DLLs into a single folder and then register this folder via the <i>Add directory</i> button in 
+                addition to the JDBC driver jar file in the driver settings dialog.
+                <br/>
+                For more details see the
+                <a href="https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers">database documentation</a>.
+                </p> 
+            </option>
+            <option name="Credentials">
+                If checked, the credentials (user and password) are used as defined on
+                the workflow. The credential name links to the specified user and password.
+            </option>
+            <option name="Username &amp; password">
+                Your log-in user name and password for the database. Note that the password 
+                is encrypted before storage and decrypted afterwards for being used internally.
+            </option>
+            <option name="Kerberos">
+                Uses an existing Kerberos ticket for authentication. 
+                For more details on how to configure and use Kerberos in KNIME Analytics Platform see the
+                <a href="https://docs.knime.com/latest/analytics_platform_kerberos_user_guide/index.html">Kerberos User Guide.</a>
+                <br/> 
+                <b>For the official Microsoft driver you need to specify the following entries in the JDBC Parameters tab:</b>
+                <ul>
+                    <li><i>integratedSecurity</i> with value <i>true</i></li>
+                    <li><i>authenticationScheme</i> with value <i>JavaKerberos</i></li>
+                </ul>
+                For more details on the additional parameters see the 
+                <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/using-kerberos-integrated-authentication-to-connect-to-sql-server">Microsoft documentation.</a>
+            </option>
+        </tab>
+        <tab name="JDBC Parameters">
+             <description>
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
+                constant, variable, credential user, credential password or KNIME URL. 
+                Please see the <a href="https://docs.knime.com/latest/db_extension_guide/index.html#connecting_to_ms_sqlserver">KNIME Database Extension Guide</a>
+                for detailed setup examples.
+             </description>
+             <option name="JDBC Parameters">
+                For more information about the supported driver properties see the 
+                <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties">Microsoft SQL Server documentation.</a>
+             </option>
+        </tab>
+        <tab name="Advanced">
+            <description>
+                This tab allows you to define KNIME framework properties such as connection handling,
+                advanced SQL dialect settings or logging options.
+                If you want to connect to a 
+                <a href="https://docs.microsoft.com/en-us/azure/synapse-analytics/sql/on-demand-workspace-overview">serverless SQL pool in Azure Synapse Analytics</a> 
+                you have to disable the transaction support. To do so uncheck the <i>Enable</i> option in the 
+                <i>Transaction</i> section.
+            </description>
+            <option name="Advanced Parameters">
+                For more information about the supported parameters see the 
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced-tab">KNIME Database Extension Guide.</a>
+            </option>
+        </tab>
+        <tab name="Input Type Mapping">
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped
+                to the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
+            </option>
+        </tab>
+        <tab name="Output Type Mapping">
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
+            </option>
+        </tab>
+    </fullDescription>
+
+    <ports>
+        <dynInPort insert-before="0" name="Credential (JWT)" group-identifier="Microsoft Authentication"> 
+            When available the node will set the
+            <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/connecting-using-azure-active-directory-authentication?view=sql-server-ver15#connecting-using-access-token"><i>accessToken</i></a> 
+            JDBC parameter automatically based on the information from the connected Microsoft Authenticator node.
+            Depending on your database setup you might need to specify additional JDBC parameters which are described in the 
+            <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties?view=sql-server-ver15">Microsoft documentation.</a>
+        </dynInPort>
+        <outPort index="0" name="DB Connection">Microsoft SQL Server DB Connection.</outPort>
+    </ports>
+    <keywords>
+        <keyword>database</keyword>
+        <keyword>db</keyword>
+    </keywords>
+</knimeNode>

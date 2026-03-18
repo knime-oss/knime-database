@@ -68,7 +68,7 @@ public class MSAccessConnectorNodeFactory2 extends WebUINodeFactory<MSAccessConn
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("Microsoft Access Connector (Labs)") //
+        .name("Microsoft Access Connector") //
         .icon("access_connector.png") //
         .shortDescription("Create a database connection to Microsoft Access.") //
         .fullDescription("""

@@ -68,7 +68,7 @@ public class OracleDBConnectorNodeFactory2 extends WebUINodeFactory<OracleDBConn
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("Oracle Connector (labs)") //
+        .name("Oracle Connector") //
         .icon("oracle_connector.png") //
         .shortDescription("Create a database connection to Oracle.") //
         .fullDescription("""

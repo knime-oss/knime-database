@@ -80,7 +80,7 @@ public class MSSQLDBConnectorNodeFactory2 extends ConfigurableNodeFactory<MSSQLD
     private static final String INPUT_PORT = "Credential (JWT)";
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("Microsoft SQL Server Connector (labs)") //
+        .name("Microsoft SQL Server Connector") //
         .icon("mssql_server_connector.png") //
         .shortDescription("Create a database connection to Microsoft SQL Server.") //
         .fullDescription("""

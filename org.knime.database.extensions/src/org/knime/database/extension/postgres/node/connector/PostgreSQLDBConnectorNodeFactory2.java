@@ -68,7 +68,7 @@ public class PostgreSQLDBConnectorNodeFactory2 extends WebUINodeFactory<PostgreS
     }
 
     private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
-        .name("PostgreSQL Connector (labs)") //
+        .name("PostgreSQL Connector") //
         .icon("postgresql_connector.png") //
         .shortDescription("Create a database connection to PostgreSQL.") //
         .fullDescription("""

@@ -21,13 +21,12 @@
       </node>
       <node
             category-path="/db/connector"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory">
       </node>
       <node
             category-path="/db/connector"
             deprecated="false"
-            hidden="true"
             factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory2">
       </node>
       <node

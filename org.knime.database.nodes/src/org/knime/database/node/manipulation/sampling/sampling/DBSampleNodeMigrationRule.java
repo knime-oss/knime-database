@@ -64,7 +64,7 @@ import org.knime.workflow.migration.model.MigrationNode;
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
-final class DBSampleNodeMigrationRule extends NodeMigrationRule {
+public final class DBSampleNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,

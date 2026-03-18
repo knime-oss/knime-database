@@ -62,6 +62,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBDataNodeModel;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -126,11 +127,16 @@ final class DBSQLQueryNodeModel extends DBDataNodeModel implements FlowVariableP
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final String query = settings.getString(CFG_SQL_STATEMENT);
-        if (query != null && !query.contains(TABLE_PLACEHOLDER)) {
-            throw new InvalidSettingsException(
-                "Database view place holder (" + TABLE_PLACEHOLDER + ") must not be replaced.");
+        settings.getString(CFG_SQL_STATEMENT);
+    }
+
+    @Override
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+        if (!m_query.contains(TABLE_PLACEHOLDER)) {
+            throw new InvalidSettingsException("Database view placeholder (" + TABLE_PLACEHOLDER
+                + ") is missing and the incoming table will not be injected.");
         }
+        return super.configure(portSpec);
     }
 
     @Override

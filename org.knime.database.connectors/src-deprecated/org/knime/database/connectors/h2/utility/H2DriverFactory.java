@@ -53,7 +53,6 @@ import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.extension.deprecated.h2.H2DriverLocator;
 
 /**
  * Factory for the built-in H2 driver.
@@ -76,7 +75,10 @@ class H2DriverFactory extends DefaultDBDriverFactory {
      */
     @Override
     public Driver getDriver(final DatabaseConnectionSettings settings) throws Exception {
-        return DBDriverRegistry.getInstance().getDriver(H2DriverLocator.DRIVER_ID).map(DBDriverWrapper::getDriver)
+        // should be org.knime.database.extension.deprecated.h2.H2DriverLocator.DRIVER_ID
+        // but omitted here to break the dependency to enable "leaner" test builds.
+        final String h2DriverId = "H2";
+        return DBDriverRegistry.getInstance().getDriver(h2DriverId).map(DBDriverWrapper::getDriver)
             .orElseThrow(() -> new IllegalStateException("Legacy H2 driver not found in registry."));
     }
 }

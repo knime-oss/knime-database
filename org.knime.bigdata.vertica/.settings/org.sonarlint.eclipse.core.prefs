@@ -2,5 +2,5 @@ autoEnabled=true
 bindingSuggestionsDisabled=false
 eclipse.preferences.version=1
 indexingBasedOnEclipsePlugIns=true
-projectKey=KNIME_knime-database
+projectKey=knime_knime-database
 serverId=SonarCloud

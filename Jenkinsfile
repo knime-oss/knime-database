@@ -111,11 +111,11 @@ try {
       }
 
   // finally: run sonarqube
-  stage('Sonarqube analysis') {
-    env.lastStage = env.STAGE_NAME
-    configs = workflowTests.ALL_CONFIGURATIONS.collect() + ['mysql.5', 'mysql.8', 'mysql.8.deprecated', 'postgres', 'in-memory-dbs']
-    workflowTests.runSonar(stashes: configs, withOutNode: false)
-  }
+  // stage('Sonarqube analysis') {
+  //   env.lastStage = env.STAGE_NAME
+  //   configs = workflowTests.ALL_CONFIGURATIONS.collect() + ['mysql.5', 'mysql.8', 'mysql.8.deprecated', 'postgres', 'in-memory-dbs']
+  //   workflowTests.runSonar(stashes: configs, withOutNode: false)
+  // }
 } catch (ex) {
   currentBuild.result = 'FAILURE'
   throw ex

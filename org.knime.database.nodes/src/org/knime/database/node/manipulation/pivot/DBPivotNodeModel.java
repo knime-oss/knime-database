@@ -70,6 +70,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
+import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
@@ -84,6 +86,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.InvalidAggregationFunction;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
+import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -304,9 +307,76 @@ final class DBPivotNodeModel extends DBDataNodeModel {
         }
     }
 
+    /**
+     * Config key for a feature flag to validate that columns chosen for manual aggregation are neither group-by nor
+     * pivot columns. This was made possible with the introduction of {@link DBPivotNodeParameters}.
+     */
+    static final String CFG_VALIDATE_AGGREGATION_COLUMNS = "validateAggregationColumns";
+
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
+        if (settings.getBoolean(CFG_VALIDATE_AGGREGATION_COLUMNS, false)) {
+            // This validation was previously only done in the Swing dialog
+            validateAggregationColumnsNotGroupedOrPivoted(settings);
+            validatePivotColumnNamingConstraints(settings);
+        }
+    }
+
+    /**
+     * Validates constraints between the column naming option and the aggregation functions.
+     */
+    private void validatePivotColumnNamingConstraints(final NodeSettingsRO settings) throws InvalidSettingsException {
+        if (!settings.containsKey(CFG_AGGREGATION_FUNCTIONS)) {
+            return;
+        }
+        final var aggSettings = settings.getNodeSettings(CFG_AGGREGATION_FUNCTIONS);
+        final int numAggregators = aggSettings.keySet().size();
+
+        final var colNamePolicy = ColNameOption.getEnum(m_config.getColumnNamePolicy()
+            .<SettingsModelString> createCloneWithValidatedValue(settings).getStringValue());
+        if (colNamePolicy == ColNameOption.PIV_ONLY && numAggregators > 1) {
+            throw new InvalidSettingsException("The '" + ColNameOption.PIV_ONLY
+                + "' column naming option solely supports the selection of a single aggregation method.");
+        }
+
+        final var aggNamePolicy = ColumnNamePolicy.getPolicy4Label(m_config.getAggregationNamePolicy()
+            .<SettingsModelString> createCloneWithValidatedValue(settings).getStringValue());
+        if (aggNamePolicy == ColumnNamePolicy.KEEP_ORIGINAL_NAME) {
+            final var columnNames = new HashSet<String>();
+            for (final var key : aggSettings.keySet()) {
+                final var colName = aggSettings.getNodeSettings(key).getString("columnName");
+                if (!columnNames.add(colName)) {
+                    throw new InvalidSettingsException("The '" + ColumnNamePolicy.KEEP_ORIGINAL_NAME.getLabel()
+                        + "' aggregation naming option solely supports the selection of distinct aggregation columns.");
+                }
+            }
+        }
+    }
+
+    private void validateAggregationColumnsNotGroupedOrPivoted(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
+        // First validate that aggregation columns are not also used as group-by columns
+        final SettingsModelFilterString groupByClone =
+            m_config.getGroupByCols().createCloneWithValidatedValue(settings);
+        final List<String> groupByColumns = groupByClone.getIncludeList();
+
+        ManualAggregatorsArrayPersistor.validateManualColumnAggregators(settings, () -> groupByColumns);
+
+        // Then validate that aggregation columns are not also used as pivot columns
+        final SettingsModelFilterString pivotClone =
+            m_config.getPivotCols().createCloneWithValidatedValue(settings);
+        final List<String> pivotColumns = pivotClone.getIncludeList();
+
+        try {
+            ManualAggregatorsArrayPersistor.validateManualColumnAggregators(settings, () -> pivotColumns);
+        } catch (final InvalidSettingsException e) {
+            String msg = e.getMessage();
+            if (msg != null && msg.contains("group-by column")) {
+                msg = msg.replace("group-by column", "pivot column");
+            }
+            throw new InvalidSettingsException(msg, e);
+        }
     }
 
     @Override

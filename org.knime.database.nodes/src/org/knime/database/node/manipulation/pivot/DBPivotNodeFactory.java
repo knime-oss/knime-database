@@ -46,16 +46,39 @@
 
 package org.knime.database.node.manipulation.pivot;
 
+import java.io.IOException;
+import java.util.List;
+
+import org.apache.xmlbeans.XmlException;
+import org.knime.core.node.NodeDescription;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.dialog.NodeDialog;
+import org.knime.core.webui.node.dialog.NodeDialogFactory;
+import org.knime.core.webui.node.dialog.NodeDialogManager;
+import org.knime.core.webui.node.dialog.SettingsType;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
+import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
+import org.knime.node.impl.description.PortDescription;
+import org.xml.sax.SAXException;
 
 /**
  * Factory class for the database pivot node.
  *
  * @author Mor Kalla
+ * @author Paul Baernreuther, KNIME GmbH, Germany
  */
-public final class DBPivotNodeFactory extends NodeFactory<DBPivotNodeModel> {
+@SuppressWarnings("restriction")
+public final class DBPivotNodeFactory extends NodeFactory<DBPivotNodeModel> implements NodeDialogFactory {
+
+    private static final String SYSPROP_KEY = "org.knime.database.node.manipulation.pivot.dialog";
+
+    private static final boolean SYSPROP_WEBUI_DIALOG_AP = "js".equals(System.getProperty(SYSPROP_KEY));
+
+    private static final boolean SYSPROP_HEADLESS = Boolean.getBoolean("java.awt.headless");
+
+    private static final boolean HAS_WEBUI_DIALOG = SYSPROP_HEADLESS || SYSPROP_WEBUI_DIALOG_AP;
 
     @Override
     public DBPivotNodeModel createNodeModel() {
@@ -77,8 +100,59 @@ public final class DBPivotNodeFactory extends NodeFactory<DBPivotNodeModel> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @deprecated
+     */
     @Override
+    @Deprecated(since = "5.12")
     public NodeDialogPane createNodeDialogPane() {
+        if (HAS_WEBUI_DIALOG) {
+            return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
+        }
         return new DBPivotNodeDialog();
+    }
+
+    @Override
+    protected NodeDescription createNodeDescription() throws SAXException, IOException, XmlException {
+        if (!HAS_WEBUI_DIALOG) {
+            return super.createNodeDescription();
+        }
+        return DefaultNodeDescriptionUtil.createNodeDescription(
+            "DB Pivot", "db_pivot-icon.png",
+            List.of(PortDescription.fixedPort("DB Data", "DB Data to apply pivoting.")),
+            List.of(PortDescription.fixedPort("Pivoted DB Data", "DB Data with pivoted rows.")),
+            "The DB Pivot node allows to pivot and group the input DB Data table by the selected columns"
+                + " for pivoting and grouping; enhanced by column aggregations.",
+            """
+            <p>
+            This node pivots the input DB Data table using the selected columns for grouping and pivoting.
+            The group columns will result into unique rows, whereby the pivot values turned into columns for
+            each unique set of column combinations together with each aggregation method.
+            </p>
+            """,
+            /*external resources*/List.of(),
+            DBPivotNodeParameters.class,
+            /*view descriptions*/List.of(),
+            NodeType.Manipulator,
+            List.of("database", "db"),
+            /*since version -> existing node*/null
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 5.12
+     */
+    @Override
+    public boolean hasNodeDialog() {
+        return HAS_WEBUI_DIALOG;
+    }
+
+    @Override
+    public NodeDialog createNodeDialog() {
+        return new DefaultNodeDialog(SettingsType.MODEL, DBPivotNodeParameters.class);
     }
 }

@@ -1,0 +1,538 @@
+{
+  "data" : {
+    "model" : {
+      "groupByColumns" : {
+        "keepAllColumnsSelected" : false,
+        "twinList" : {
+          "inclList" : [ ],
+          "exclList" : [ ]
+        }
+      },
+      "pivotColumns" : {
+        "keepAllColumnsSelected" : false,
+        "twinList" : {
+          "inclList" : [ ],
+          "exclList" : [ ]
+        }
+      },
+      "manualAggregators" : [ ],
+      "validateAggregationColumns" : true,
+      "colNameOption" : "PIV_FIRST_AGG_LAST",
+      "aggregationNamePolicy" : "AGGREGATION_METHOD_COLUMN_NAME"
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "aggregationNamePolicy" : {
+            "oneOf" : [ {
+              "const" : "KEEP_ORIGINAL_NAME",
+              "title" : "Keep original name(s)"
+            }, {
+              "const" : "AGGREGATION_METHOD_COLUMN_NAME",
+              "title" : "Aggregation method (column name)"
+            }, {
+              "const" : "COLUMN_NAME_AGGREGATION_METHOD",
+              "title" : "Column name (aggregation method)"
+            } ],
+            "title" : "Aggregation name",
+            "description" : "The name of the resulting aggregation column(s) depends on the selected naming schema.\n\n<ul>\n<li><b>Keep original name(s)</b>: Keeps the original column names. Note that you can use all aggregation columns only once with this column naming option to prevent duplicate column names.</li>\n<li><b>Aggregation method (column name)</b>: Uses the aggregation method first and appends the column name in brackets.</li>\n<li><b>Column name (aggregation method)</b>: Uses the column name first and appends aggregation method in brackets.</li>\n</ul>",
+            "default" : "AGGREGATION_METHOD_COLUMN_NAME"
+          },
+          "colNameOption" : {
+            "oneOf" : [ {
+              "const" : "PIV_FIRST_AGG_LAST",
+              "title" : "Pivot name+Aggregation name"
+            }, {
+              "const" : "AGG_FIRST_PIV_LAST",
+              "title" : "Aggregation name+Pivot name"
+            }, {
+              "const" : "PIV_ONLY",
+              "title" : "Pivot name"
+            } ],
+            "title" : "Column name",
+            "description" : "The name of the resulting pivot column(s) depends on the selected naming schema.\n\n<ul>\n<li><b>Pivot name+Aggregation name</b>: Uses the pivot name first and the aggregation name second joint by a '+' character. Keeps the original column names. Note that you can use all aggregation columns only once with this column naming option to prevent duplicate column names.</li>\n<li><b>Aggregation name+Pivot name</b>: Uses the aggregation name first and the pivot name second joint by a '+' character.</li>\n<li><b>Pivot name</b>: Uses solely the pivot name. Note that this option solely supports the selection of a single aggregation method to ensure uniqueness of the column names.</li>\n</ul>",
+            "default" : "PIV_FIRST_AGG_LAST"
+          },
+          "groupByColumns" : {
+            "type" : "object",
+            "properties" : {
+              "keepAllColumnsSelected" : {
+                "type" : "boolean",
+                "default" : false
+              },
+              "twinList" : {
+                "type" : "object",
+                "properties" : {
+                  "exclList" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "default" : [ ]
+                  },
+                  "inclList" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "title" : "Group columns",
+                    "description" : "Select one or more columns according to which the group rows are created.\n",
+                    "default" : [ ]
+                  }
+                },
+                "default" : {
+                  "inclList" : [ ],
+                  "exclList" : [ ]
+                }
+              }
+            },
+            "default" : {
+              "keepAllColumnsSelected" : false,
+              "twinList" : {
+                "inclList" : [ ],
+                "exclList" : [ ]
+              }
+            }
+          },
+          "manualAggregators" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "aggregationMethod" : {
+                  "type" : "string",
+                  "title" : "Aggregation",
+                  "description" : "The aggregation method to use"
+                },
+                "columnName" : {
+                  "type" : "string",
+                  "title" : "Column",
+                  "description" : "The column to aggregate",
+                  "default" : "a"
+                },
+                "columnType" : {
+                  "type" : "string"
+                },
+                "parameters" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "title" : "Aggregation",
+            "description" : "Select one or more columns for aggregation from the available\ncolumns list. Change the aggregation method in the Aggregation\ncolumn of the table. You can add the same column multiple\ntimes.\n",
+            "default" : [ ]
+          },
+          "noDBSessionMessage" : {
+            "type" : "object"
+          },
+          "pivotColumns" : {
+            "type" : "object",
+            "properties" : {
+              "keepAllColumnsSelected" : {
+                "type" : "boolean",
+                "default" : false
+              },
+              "twinList" : {
+                "type" : "object",
+                "properties" : {
+                  "exclList" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "default" : [ ]
+                  },
+                  "inclList" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "title" : "Pivot columns",
+                    "description" : "Select one or more columns according to which the pivot columns are created.\n",
+                    "default" : [ ]
+                  }
+                },
+                "default" : {
+                  "inclList" : [ ],
+                  "exclList" : [ ]
+                }
+              }
+            },
+            "default" : {
+              "keepAllColumnsSelected" : false,
+              "twinList" : {
+                "inclList" : [ ],
+                "exclList" : [ ]
+              }
+            }
+          },
+          "validateAggregationColumns" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "id" : "#/properties/model/properties/noDBSessionMessage",
+      "options" : {
+        "format" : "textMessage"
+      },
+      "providedOptions" : [ "message" ]
+    }, {
+      "label" : "Groups",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/inclList",
+        "options" : {
+          "format" : "twinList",
+          "includedLabel" : "Group columns",
+          "excludedLabel" : "Available columns"
+        },
+        "providedOptions" : [ "possibleValues" ],
+        "rule" : {
+          "effect" : "DISABLE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/pivotColumns/properties/keepAllColumnsSelected",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "Pivots",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/pivotColumns/properties/twinList/properties/inclList",
+        "options" : {
+          "format" : "twinList",
+          "includedLabel" : "Pivot columns",
+          "excludedLabel" : "Available columns"
+        },
+        "providedOptions" : [ "possibleValues" ],
+        "rule" : {
+          "effect" : "DISABLE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/pivotColumns/properties/keepAllColumnsSelected",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "Aggregation",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/manualAggregators",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/columnName",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "ControlWithSubParameters",
+            "elements" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/parameters",
+              "options" : {
+                "format" : "dynamicInput"
+              },
+              "providedOptions" : [ "dynamicSettings" ]
+            } ],
+            "control" : {
+              "providedOptions" : [ "showSubParameters", "possibleValues" ],
+              "type" : "Control",
+              "scope" : "#/properties/aggregationMethod",
+              "options" : {
+                "format" : "dropDown"
+              }
+            }
+          } ],
+          "addButtonText" : "Add aggregation",
+          "arrayElementTitle" : "Manual Aggregator"
+        },
+        "providedOptions" : [ "elementDefaultValue" ]
+      } ]
+    }, {
+      "label" : "Output",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/colNameOption"
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/aggregationNamePolicy"
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "noDBSessionMessage" : { },
+          "groupByColumns" : {
+            "type" : "object",
+            "properties" : {
+              "keepAllColumnsSelected" : {
+                "configKey" : "keep_all_columns_selected"
+              },
+              "twinList" : {
+                "type" : "object",
+                "properties" : {
+                  "inclList" : {
+                    "configPaths" : [ [ "InclList" ], [ "ExclList" ] ]
+                  },
+                  "exclList" : {
+                    "configKey" : "ExclList"
+                  }
+                },
+                "propertiesRoute" : [ ".." ]
+              }
+            },
+            "configKey" : "groupByColumns"
+          },
+          "pivotColumns" : {
+            "type" : "object",
+            "properties" : {
+              "keepAllColumnsSelected" : {
+                "configKey" : "keep_all_columns_selected"
+              },
+              "twinList" : {
+                "type" : "object",
+                "properties" : {
+                  "inclList" : {
+                    "configPaths" : [ [ "InclList" ], [ "ExclList" ] ]
+                  },
+                  "exclList" : {
+                    "configKey" : "ExclList"
+                  }
+                },
+                "propertiesRoute" : [ ".." ]
+              }
+            },
+            "configKey" : "pivotColumns"
+          },
+          "manualAggregators" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "columnName" : {
+                  "route" : [ "..", ".." ],
+                  "configPaths" : [ [ "manualAggregationFunctions", "f_${array_index}", "columnName" ] ]
+                },
+                "columnType" : {
+                  "route" : [ "..", ".." ],
+                  "configPaths" : [ [ "manualAggregationFunctions", "f_${array_index}", "columnType" ] ]
+                },
+                "aggregationMethod" : {
+                  "route" : [ "..", ".." ],
+                  "configPaths" : [ [ "manualAggregationFunctions", "f_${array_index}", "aggregationFunction" ] ]
+                },
+                "parameters" : {
+                  "route" : [ "..", ".." ],
+                  "configPaths" : [ ]
+                }
+              }
+            }
+          },
+          "validateAggregationColumns" : {
+            "configKey" : "validateAggregationColumns"
+          },
+          "colNameOption" : {
+            "configPaths" : [ [ "columnNamePolicy" ] ]
+          },
+          "aggregationNamePolicy" : {
+            "configPaths" : [ [ "aggregationNamePolicy" ] ]
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/exclList",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ "a", "b", "c", "d" ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/inclList",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "a",
+        "text" : "a",
+        "type" : {
+          "id" : "org.knime.core.data.IntValue",
+          "text" : "Number (Integer)"
+        }
+      }, {
+        "id" : "b",
+        "text" : "b",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      }, {
+        "id" : "c",
+        "text" : "c",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      }, {
+        "id" : "d",
+        "text" : "d",
+        "type" : {
+          "id" : "org.knime.core.data.BooleanValue",
+          "text" : "Boolean"
+        }
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/manualAggregators/items/properties/columnName",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "a",
+        "text" : "a",
+        "type" : {
+          "id" : "org.knime.core.data.IntValue",
+          "text" : "Number (Integer)"
+        }
+      }, {
+        "id" : "b",
+        "text" : "b",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      }, {
+        "id" : "c",
+        "text" : "c",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      }, {
+        "id" : "d",
+        "text" : "d",
+        "type" : {
+          "id" : "org.knime.core.data.BooleanValue",
+          "text" : "Boolean"
+        }
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/manualAggregators",
+    "providedOptionName" : "elementDefaultValue",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "columnName" : "a"
+      }
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/pivotColumns/properties/twinList/properties/exclList",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ "a", "b", "c", "d" ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/pivotColumns/properties/twinList/properties/inclList",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "a",
+        "text" : "a",
+        "type" : {
+          "id" : "org.knime.core.data.IntValue",
+          "text" : "Number (Integer)"
+        }
+      }, {
+        "id" : "b",
+        "text" : "b",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      }, {
+        "id" : "c",
+        "text" : "c",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      }, {
+        "id" : "d",
+        "text" : "d",
+        "type" : {
+          "id" : "org.knime.core.data.BooleanValue",
+          "text" : "Boolean"
+        }
+      } ]
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "after-open-dialog"
+    },
+    "triggerInitially" : true,
+    "dependencies" : [ "#/properties/model/properties/groupByColumns", "#/properties/model/properties/pivotColumns" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/groupByColumns"
+    },
+    "dependencies" : [ "#/properties/model/properties/groupByColumns", "#/properties/model/properties/pivotColumns" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/inclList"
+    },
+    "dependencies" : [ "#/properties/model/properties/groupByColumns/properties/twinList/properties/inclList" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/manualAggregators/items/properties/aggregationMethod"
+    },
+    "dependencies" : [ "#/properties/model/properties/manualAggregators/items/properties/aggregationMethod", "#/properties/model/properties/manualAggregators/items/properties/parameters" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/manualAggregators/items/properties/columnName"
+    },
+    "dependencies" : [ "#/properties/model/properties/manualAggregators/items/properties/columnName" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/manualAggregators/items/properties/columnType"
+    },
+    "dependencies" : [ "#/properties/model/properties/manualAggregators/items/properties/aggregationMethod", "#/properties/model/properties/manualAggregators/items/properties/columnType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/pivotColumns"
+    },
+    "dependencies" : [ "#/properties/model/properties/groupByColumns", "#/properties/model/properties/pivotColumns" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/pivotColumns/properties/twinList/properties/inclList"
+    },
+    "dependencies" : [ "#/properties/model/properties/pivotColumns/properties/twinList/properties/inclList" ]
+  } ]
+}

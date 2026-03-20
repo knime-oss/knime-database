@@ -110,7 +110,7 @@ final class DBGroupByNodeParameters implements NodeParameters {
             super(false, "Group columns", """
                     Select one or more column(s) according to which the group(s)
                     is/are created.
-                    """, "Group column(s)", "Available column(s)", AllDBColumnsProvider.class, ExclListProvider.class);
+                    """, "Group columns", "Available columns", AllDBColumnsProvider.class, ExclListProvider.class);
         }
     }
 

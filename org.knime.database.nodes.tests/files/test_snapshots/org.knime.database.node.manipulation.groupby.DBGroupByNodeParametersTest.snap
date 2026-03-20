@@ -254,8 +254,8 @@
       "scope" : "#/properties/model/properties/groupByColumns/properties/twinList/properties/inclList",
       "options" : {
         "format" : "twinList",
-        "includedLabel" : "Group column(s)",
-        "excludedLabel" : "Available column(s)"
+        "includedLabel" : "Group columns",
+        "excludedLabel" : "Available columns"
       },
       "providedOptions" : [ "possibleValues" ],
       "rule" : {

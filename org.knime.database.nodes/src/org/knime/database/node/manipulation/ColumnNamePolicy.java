@@ -46,6 +46,8 @@
 
 package org.knime.database.node.manipulation;
 
+import org.knime.node.parameters.widget.choices.Label;
+
 /**
  * This enum defines the different aggregation column name versions.
  *
@@ -54,10 +56,18 @@ package org.knime.database.node.manipulation;
 public enum ColumnNamePolicy {
 
         /** Keeps the original column name. */
+        @Label(value = "Keep original name(s)",
+            description = "Keeps the original column names. "
+                + "Note that you can use all aggregation columns only once with this column "
+                + "naming option to prevent duplicate column names.")
         KEEP_ORIGINAL_NAME("Keep original name(s)"),
         /** Combines the aggregation method with the column name e.g. Avg(col1). */
+        @Label(value = "Aggregation method (column name)",
+            description = "Uses the aggregation method first and appends the column name in brackets.")
         AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
         /** Combines the column name with the aggregation method e.g. col1(Avg). */
+        @Label(value = "Column name (aggregation method)",
+            description = "Uses the column name first and appends aggregation method in brackets.")
         COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
 
     private final String m_label;

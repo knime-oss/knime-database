@@ -40,7 +40,7 @@ describe("DBEvaluateButton", () => {
     const wrapper = doMount();
     const button = wrapper.find("button");
 
-    expect(button.text()).toContain("Running ...");
+    expect(button.text()).toContain("Running…");
   });
 
   it("should show cancel text if evaluation is running and mouse is over button", async () => {
@@ -72,11 +72,9 @@ describe("DBEvaluateButton", () => {
     const wrapper = doMount();
     const button = wrapper.find("button");
 
-    // Trigger mouseleave event
     await button.trigger("mouseleave");
 
-    // Should now show "Cancel" instead of "Running ..."
-    expect(button.text()).toContain("Running ...");
+    expect(button.text()).toContain("Running…");
   });
 
   it("should enable button if session is active", () => {

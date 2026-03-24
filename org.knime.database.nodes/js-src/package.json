@@ -29,8 +29,8 @@
   },
   "dependencies": {
     "@knime/jsonforms": "1.18.12",
-    "@knime/kds-components": "0.13.2",
-    "@knime/kds-styles": "0.13.2",
+    "@knime/kds-components": "0.19.0",
+    "@knime/kds-styles": "0.19.0",
     "@knime/scripting-editor": "0.0.123",
     "@knime/styles": "1.13.0",
     "@knime/ui-extension-service": "2.6.0",

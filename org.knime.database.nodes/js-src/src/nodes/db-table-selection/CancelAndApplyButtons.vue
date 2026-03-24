@@ -1,5 +1,5 @@
 <script setup generic="Item" lang="ts">
-import { Button } from "@knime/components";
+import { KdsButton } from "@knime/kds-components";
 
 const { applyItem, applyText = "Apply" } = defineProps<{
   applyItem: Item | undefined;
@@ -14,14 +14,13 @@ const emit = defineEmits<{
 
 <template>
   <div class="flex-row">
-    <Button with-border compact @click="emit('cancel')">Cancel</Button>
-    <Button
-      compact
-      primary
+    <KdsButton variant="outlined" label="Cancel" @click="emit('cancel')" />
+    <KdsButton
+      variant="filled"
       :disabled="!applyItem"
+      :label="applyText"
       @click="emit('apply', applyItem!)"
-      >{{ applyText }}</Button
-    >
+    />
   </div>
 </template>
 

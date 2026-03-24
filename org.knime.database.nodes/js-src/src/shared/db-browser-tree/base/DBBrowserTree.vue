@@ -370,7 +370,7 @@ defineExpose({ treeNodes, loadingState, ..._internal });
       <KdsSearchInput v-model="searchQuery" class="search-input" />
       <ReloadButton
         v-if="loadingState === 'loaded' && getRootTimestamp() !== undefined"
-        variant="outlined"
+        icon="db-fetch"
         :timestamp="getRootTimestamp()!"
         @click="reloadRoot"
       />

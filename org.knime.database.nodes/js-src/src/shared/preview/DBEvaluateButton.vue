@@ -50,7 +50,7 @@ const buttonText = computed(() => {
   }
 
   if (isRunning.value) {
-    return mouseOverEvaluate.value ? "Cancel" : "Running ...";
+    return mouseOverEvaluate.value ? "Cancel" : "Running…";
   } else {
     return "Evaluate";
   }

@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, inject, ref } from "vue";
 
-import { Button, InlineMessage } from "@knime/components";
 import {
   FieldControl,
   SettingsSubPanel,
   type VueControlProps,
 } from "@knime/jsonforms";
-import SelectTableIcon from "@knime/styles/img/icons/browse-db-table.svg";
+import { KdsButton, KdsInlineMessage } from "@knime/kds-components";
 
 import {
   DBBrowserTree,
@@ -52,10 +51,10 @@ const selectedTable = ref<DBTableSelection | undefined>();
 
 <template>
   <div class="flex-column">
-    <InlineMessage
+    <KdsInlineMessage
       v-if="dbConnectionError"
       variant="info"
-      title="Database not connected"
+      headline="Database not connected"
       :description="dbConnectionError"
     />
 
@@ -71,18 +70,15 @@ const selectedTable = ref<DBTableSelection | undefined>();
       :background-color-override="'var(--knime-porcelain)'"
     >
       <template #expand-button="{ expand }">
-        <Button
-          primary
-          compact
+        <KdsButton
+          variant="filled"
+          size="small"
           :disabled="!isDbConnected"
           class="expand-button"
+          label="Browse"
+          leading-icon="db-browse"
           @click="expand"
-        >
-          <span class="icon">
-            <SelectTableIcon />
-          </span>
-          <span class="label">Browse</span>
-        </Button>
+        />
       </template>
       <template #default>
         <DBBrowserTree
@@ -105,11 +101,6 @@ const selectedTable = ref<DBTableSelection | undefined>();
     </SettingsSubPanel>
   </div>
 </template>
-
-<style lang="postcss">
-@import url("@knime/kds-styles/kds-variables.css");
-@import url("@knime/kds-styles/kds-legacy-theme.css");
-</style>
 
 <style lang="postcss" scoped>
 .flex-column {

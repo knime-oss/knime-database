@@ -16,7 +16,8 @@ export default {};
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { Button, LoadingIcon } from "@knime/components";
+import { LoadingIcon } from "@knime/components";
+import { KdsButton } from "@knime/kds-components";
 import {
   OutputTablePreview,
   getScriptingService,
@@ -73,11 +74,14 @@ getScriptingService().registerEventHandler(
       </div>
 
       <div>
-        <Button compact with-border @click="toggleLimitedQuery">
-          {{
-            showLimitedQuery ? "Hide parsed statement" : "View parsed statement"
-          }}
-        </Button>
+        <KdsButton
+          variant="outlined"
+          size="small"
+          :label="
+            showLimitedQuery ? 'Hide parsed statement' : 'View parsed statement'
+          "
+          @click="toggleLimitedQuery"
+        />
       </div>
 
       <!-- Limited Query Display using DBLimitQuery Component -->

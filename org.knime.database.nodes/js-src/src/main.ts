@@ -8,6 +8,10 @@ import { LoadingApp } from "@knime/scripting-editor/loading";
 import { DB_NODES_CONFIG } from "@/nodes-config";
 import { getDBInitialData } from "@/shared/db-initial-data";
 
+import "@knime/styles/css/index.css";
+import "@knime/kds-styles/kds-variables.css";
+import "@knime/kds-styles/kds-legacy-theme.css";
+
 // Setup global consola instance
 window.consola = createConsola({
   level: import.meta.env.DEV ? LogLevels.trace : LogLevels.error,

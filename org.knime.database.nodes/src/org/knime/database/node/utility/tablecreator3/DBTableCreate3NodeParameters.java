@@ -101,7 +101,8 @@ import org.knime.node.parameters.widget.choices.RadioButtonsWidget;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 import org.knime.node.parameters.widget.message.TextMessage;
 import org.knime.node.parameters.widget.message.TextMessage.MessageType;
-import org.knime.node.parameters.widget.text.TextAreaWidget;
+import org.knime.node.parameters.widget.text.CodeEditorWidget;
+import org.knime.node.parameters.widget.text.CodeEditorWidgetLanguage;
 
 /**
  * Node Parameters for the DB Table Structure Creator node.
@@ -271,7 +272,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
             statement and executed as a single statement.
             """)
     @Layout(AdditionalOptionsSection.class)
-    @TextAreaWidget
+    @CodeEditorWidget(language =  CodeEditorWidgetLanguage.SQL)
     String m_additionalSQL = "";
 
     @ValueProvider(DynamicAvailabilityProvider.class)

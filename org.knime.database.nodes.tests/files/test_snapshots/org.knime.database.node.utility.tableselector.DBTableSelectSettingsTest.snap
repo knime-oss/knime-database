@@ -138,8 +138,11 @@
       "type" : "Control",
       "scope" : "#/properties/model/properties/customQuery",
       "options" : {
-        "rows" : 4,
-        "format" : "textArea",
+        "fileType" : "SQL",
+        "language" : "sql",
+        "maxRows" : 15,
+        "minRows" : 3,
+        "format" : "codeEditor",
         "hideOnNull" : true
       },
       "providedOptions" : [ "default" ]

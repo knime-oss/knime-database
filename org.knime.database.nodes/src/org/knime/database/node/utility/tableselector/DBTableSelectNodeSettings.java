@@ -63,7 +63,8 @@ import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
 import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.widget.OptionalWidget;
-import org.knime.node.parameters.widget.text.TextAreaWidget;
+import org.knime.node.parameters.widget.text.CodeEditorWidget;
+import org.knime.node.parameters.widget.text.CodeEditorWidgetLanguage;
 
 /**
  * Settings for the DB table selector node.
@@ -88,7 +89,7 @@ final class DBTableSelectNodeSettings implements NodeParameters {
             placeholder can be used to refer to the table or view selected above.
             """)
     @OptionalWidget(defaultProvider = DefaultQueryProvider.class)
-    @TextAreaWidget
+    @CodeEditorWidget(language = CodeEditorWidgetLanguage.SQL)
     Optional<String> m_customQuery = Optional.empty();
 
     static final class DefaultQueryProvider implements OptionalWidget.DefaultValueProvider<String> {

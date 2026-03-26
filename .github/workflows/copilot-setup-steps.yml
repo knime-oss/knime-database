@@ -28,7 +28,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: org.knime.database.nodes/js-src/package.json
+          node-version-file: org.knime.database.nodes/js-src/package.json
           cache: npm
           cache-dependency-path: org.knime.database.nodes/js-src/package-lock.json
 

@@ -77,7 +77,7 @@ public class PostgreSQLDBConnectorNodeFactory2 extends WebUINodeFactory<PostgreS
                 provided directly in the configuration or via credential variables.
                 """) //
         .modelSettingsClass(PostgreSQLDBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "PostgreSQL DB Connection.") //

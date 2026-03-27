@@ -77,7 +77,7 @@ public final class VerticaDBConnectorNodeFactory2 extends WebUINodeFactory<Verti
                 credentials can either be provided directly in the configuration or via credential variables.
                 """) //
         .modelSettingsClass(VerticaDBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "Vertica DB Connection.") //

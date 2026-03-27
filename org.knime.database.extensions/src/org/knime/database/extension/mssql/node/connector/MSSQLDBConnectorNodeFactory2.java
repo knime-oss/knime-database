@@ -90,7 +90,7 @@ public class MSSQLDBConnectorNodeFactory2 extends ConfigurableNodeFactory<MSSQLD
                 credential variables or via the dynamic input port.
                 """) //
         .modelSettingsClass(MSSQLDBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addInputPort(INPUT_PORT, CredentialPortObject.TYPE, """

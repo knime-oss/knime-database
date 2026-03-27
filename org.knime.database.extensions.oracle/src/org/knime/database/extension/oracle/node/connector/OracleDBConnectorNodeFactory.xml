@@ -9,7 +9,7 @@ xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
             This node creates a connection to an Oracle server via an Oracle JDBC driver. Due to license restrictions
             the Oracle JDBC driver is not part of the KNIME Analytics Platform and needs to be downloaded and 
             registered separately. For more details on where to download and how to register the Oracle driver see the
-            <a href="https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc">database documentation</a>. 
+            <a href="https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers">database documentation</a>. 
             <br/>
             You need to provide the server's
             hostname (or IP address), the port, and a database name. Login credentials can either be provided directly 
@@ -38,7 +38,7 @@ xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
                 If this option is not enabled, you can select a specific version of the registered drivers via the 
                 drop-down list. Additional drivers can be registered via KNIME's preference 
                 page "KNIME -> Databases". For more details on how to register a new driver see the
-                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc">database documentation</a>.
+                <a href="https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers">database documentation</a>.
                 </p>        
             </option>
             <option name="Hostname">

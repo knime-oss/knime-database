@@ -77,7 +77,7 @@ public class MySQLDBConnectorNodeFactory2 extends WebUINodeFactory<MySQLDBConnec
                 provided directly in the configuration or via credential variables.
                 """) //
         .modelSettingsClass(MySQLDBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "MySQL DB Connection.") //

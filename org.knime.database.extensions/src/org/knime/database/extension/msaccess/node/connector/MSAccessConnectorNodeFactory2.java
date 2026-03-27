@@ -77,7 +77,7 @@ public class MSAccessConnectorNodeFactory2 extends WebUINodeFactory<MSAccessConn
                 databases.
                 """) //
         .modelSettingsClass(MSAccessConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "Microsoft Access DB Connection.") //

@@ -77,7 +77,7 @@ public class SQLiteDBConnectorNodeFactory2 extends WebUINodeFactory<SQLiteDBConn
                 required for SQLite databases.
                 """) //
         .modelSettingsClass(SQLiteDBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "SQLite DB Connection.") //

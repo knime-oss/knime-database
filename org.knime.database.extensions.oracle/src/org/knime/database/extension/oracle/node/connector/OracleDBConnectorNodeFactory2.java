@@ -77,7 +77,7 @@ public class OracleDBConnectorNodeFactory2 extends WebUINodeFactory<OracleDBConn
                 downloaded and registered separately.
                 """) //
         .modelSettingsClass(OracleDBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#register-your-own-jdbc-drivers",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "Oracle DB Connection.") //

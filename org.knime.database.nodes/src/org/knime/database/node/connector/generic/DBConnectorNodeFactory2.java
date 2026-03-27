@@ -79,7 +79,7 @@ public final class DBConnectorNodeFactory2 extends WebUINodeFactory<DBConnectorN
                 directly in the configuration or via credential variables.
                 """) //
         .modelSettingsClass(DBConnectorNodeSettings.class) //
-        .addExternalResource("https://docs.knime.com/latest/db_extension_guide/index.html#connector_generic",
+        .addExternalResource("https://docs.knime.com/ap/latest/db_extension_guide/#connecting-to-a-database",
             "Database documentation")
         .nodeType(NodeType.Source) //
         .addOutputPort("DB Connection", DBSessionPortObject.TYPE, "DB Connection to the database.") //

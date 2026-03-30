@@ -172,6 +172,15 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
             """)
     @TextInputWidget(patternValidation = IsNotBlankValidation.class)
     @Layout(LocationSection.class)
+    @Modification.WidgetReference(DatabaseNameRef.class)
     public String m_databaseName;
+
+    /**
+     * Reference interface for the database name field. Can be used in a {@link Modification.Modifier} to hide
+     * or modify the database name widget, for database types where a database name is not applicable.
+     * @since 5.12
+     */
+    protected interface DatabaseNameRef extends Modification.Reference {
+    }
 
 }

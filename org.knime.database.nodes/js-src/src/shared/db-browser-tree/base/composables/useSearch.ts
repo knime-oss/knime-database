@@ -1,5 +1,5 @@
 import { nextTick, ref, watch } from "vue";
-import { useDebounceFn } from "@vueuse/core";
+import { useThrottleFn } from "@vueuse/core";
 
 import type {
   BaseTreeNode,
@@ -39,7 +39,7 @@ const filterTreeNodes = (
   return nodes.map(filterNode).filter((n): n is TreeNodeOptions => n !== null);
 };
 
-const SEARCH_DEBOUNCE_MS = 200;
+const SEARCH_THROTTLE_MS = 200;
 
 export const useSearch = ({
   handleFetchAll,
@@ -78,25 +78,27 @@ export const useSearch = ({
     }
   };
 
-  const debouncedFilterAndUpdateTree = useDebounceFn(
-    filterAndUpdateTree,
-    SEARCH_DEBOUNCE_MS,
-  );
-
   const refreshSearch = async () => {
     await handleFetchAll();
     await filterAndUpdateTree();
   };
 
-  watch(searchQuery, async (newQuery, oldQuery) => {
-    if (newQuery) {
-      await handleFetchAll();
-      debouncedFilterAndUpdateTree();
-    } else if (oldQuery) {
-      stopFetchAll();
-      filterAndUpdateTree();
-    }
-  });
+  watch(
+    searchQuery,
+    useThrottleFn(
+      async (newQuery, oldQuery) => {
+        if (newQuery) {
+          await handleFetchAll();
+        } else if (oldQuery) {
+          stopFetchAll();
+        }
+        filterAndUpdateTree();
+      },
+      SEARCH_THROTTLE_MS,
+      true, // trailing
+      true, // leading
+    ),
+  );
 
   const clearQuery = () => {
     searchQuery.value = "";

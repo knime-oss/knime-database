@@ -1372,8 +1372,6 @@ describe("DBBrowserTree", () => {
         await searchInput.setValue("orders");
         await vi.advanceTimersByTimeAsync(1000); // poll
         await flushPromises();
-        await vi.advanceTimersByTimeAsync(200); // debounce
-        await flushPromises();
 
         // Simulate the VirtualTree emitting expand-change for a schema node (continueSearchForChildren: true)
         const treeComponent = wrapper.findComponent(Tree);

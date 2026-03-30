@@ -123,7 +123,7 @@ describe("useSearch", () => {
       expect(expandTree).toHaveBeenCalledOnce();
     });
 
-    it("debounces the filter — only fires once for rapid typing", async () => {
+    it("throttles the filter — fires immediately and once more after the interval", async () => {
       const { searchQuery, setNewTreeNodes } = setup();
 
       searchQuery.value = "c";
@@ -133,12 +133,12 @@ describe("useSearch", () => {
       searchQuery.value = "cus";
       await flushPromises();
 
+      expect(setNewTreeNodes).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(200);
       await flushPromises();
-
-      // setNewTreeNodes is called once (the debounced call)
-      expect(setNewTreeNodes).toHaveBeenCalledOnce();
-      const filtered = setNewTreeNodes.mock.calls[0][0] as TreeNodeOptions[];
+      // Leading fires on "c", trailing fires with final value "cus"
+      expect(setNewTreeNodes).toHaveBeenCalledTimes(2);
+      const filtered = setNewTreeNodes.mock.calls[1][0] as TreeNodeOptions[];
       // "cus" matches "customers" and "customer_summary"
       expect(filtered).toHaveLength(1);
       expect(filtered[0].name).toBe("schema1");
@@ -268,6 +268,7 @@ describe("useSearch", () => {
 
       // Clear the search
       searchQuery.value = "";
+      await vi.advanceTimersByTimeAsync(200);
       await flushPromises();
 
       expect(stopFetchAll).toHaveBeenCalledOnce();

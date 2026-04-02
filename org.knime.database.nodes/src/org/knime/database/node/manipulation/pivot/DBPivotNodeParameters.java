@@ -86,6 +86,7 @@ import org.knime.node.parameters.persistence.legacy.LegacyStringFilter.ColumnBas
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.util.BooleanReference;
 import org.knime.node.parameters.widget.choices.ChoicesStateProvider;
 import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
 import org.knime.node.parameters.widget.choices.TypedStringChoice;
@@ -141,12 +142,15 @@ final class DBPivotNodeParameters implements NodeParameters {
         }
     }
 
+    static final class GroupByAlwaysIncludeAllColumnsRef implements BooleanReference {
+    }
+
     static final class GroupByColumnsModification extends LegacyStringFilter.LegacyStringFilterModification {
         GroupByColumnsModification() {
             super(false, "Group columns", """
                     Select one or more columns according to which the group rows are created.
-                    """, "Group columns", "Available columns", AllDBColumnsProvider.class,
-                AllDBColumnsExclListProvider.class);
+                    """, "Group columns", "Available columns", AllDBColumnsProvider.class, null,
+                AllDBColumnsExclListProvider.class, GroupByAlwaysIncludeAllColumnsRef.class, null);
         }
     }
 
@@ -158,7 +162,7 @@ final class DBPivotNodeParameters implements NodeParameters {
     @Layout(PivotsSection.class)
     LegacyStringFilter m_pivotColumns = new LegacyStringFilter(new String[0], new String[0]);
 
-    interface PivotInclListRef extends ParameterReference<String[]> {
+    static final class PivotInclListRef implements ParameterReference<String[]> {
     }
 
     static final class PivotExclListProvider extends AllDBColumnsExclListProvider {

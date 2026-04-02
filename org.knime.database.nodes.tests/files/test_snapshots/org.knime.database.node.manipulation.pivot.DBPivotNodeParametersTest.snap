@@ -201,7 +201,7 @@
         "rule" : {
           "effect" : "DISABLE",
           "condition" : {
-            "scope" : "#/properties/model/properties/pivotColumns/properties/keepAllColumnsSelected",
+            "scope" : "#/properties/model/properties/groupByColumns/properties/keepAllColumnsSelected",
             "schema" : {
               "const" : true
             }

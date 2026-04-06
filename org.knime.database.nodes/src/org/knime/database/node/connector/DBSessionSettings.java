@@ -69,6 +69,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.message.Message;
 import org.knime.core.node.message.MessageBuilder;
+import org.knime.core.node.util.CheckUtils;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
@@ -102,23 +103,58 @@ public abstract class DBSessionSettings {
 
     private static final String KEY_LATEST_DB_DRIVER = "db_driver_latest";
 
-    private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId,
-        final boolean useLatestDriver)
-        throws InvalidSettingsException {
+    /**
+     * Structural pre-load check: verifies that required ID fields are non-blank, without consulting any registry.
+     * <p>
+     * Intentionally kept lightweight so that {@link #validateSettings(NodeSettingsRO)} always passes for
+     * structurally valid settings. This ensures {@code loadModelSettingsFrom} is not skipped during workflow
+     * loading even when an extension that provides a driver is not installed. Whether the referenced
+     * type/dialect/driver are actually installed is checked separately in
+     * {@link #validatePrimaryIdsInstalled(String, String, String, boolean)}, which is called at configuration
+     * time via {@link #validate(VariableContext)}.
+     * </p>
+     * <p>
+     * See AP-22158: loading an executed node whose driver has been moved to an optional extension used to leave
+     * the node model with default settings because the full registry check threw before
+     * {@code loadModelSettingsFrom} could run.
+     * </p>
+     */
+    private static void validatePrimaryIdsNonEmpty(final String dbTypeId, final String dialectId,
+        final String driverId, final boolean useLatestDriver) throws InvalidSettingsException {
+        CheckUtils.checkSetting(StringUtils.isNotBlank(dbTypeId), DATABASE_TYPE_IS_NOT_FOUND, dbTypeId);
+        CheckUtils.checkSetting(StringUtils.isNotBlank(dialectId), DATABASE_DIALECT_IS_NOT_FOUND, dialectId);
+        CheckUtils.checkSetting(useLatestDriver || StringUtils.isNotBlank(driverId), DATABASE_DRIVER_IS_NOT_FOUND,
+            driverId);
+    }
+
+    /**
+     * Full configuration-time check: verifies that the given type, dialect, and driver IDs are registered and
+     * mutually compatible, and emits an actionable error when a deprecated driver extension is missing.
+     * <p>
+     * Called from {@link #validate(VariableContext)}, which is invoked during node configuration. Keeping these
+     * registry lookups out of {@link #validateSettings(NodeSettingsRO)} (which uses
+     * {@link #validatePrimaryIdsNonEmpty} instead) prevents a missing driver from blocking settings load and
+     * ensures the informative "install extension X" message appears at configuration time rather than silently
+     * leaving the node model with default values.
+     * </p>
+     * <p>
+     * See AP-22158.
+     * </p>
+     */
+    private static void validatePrimaryIdsInstalled(final String dbTypeId, final String dialectId,
+        final String driverId, final boolean useLatestDriver) throws InvalidSettingsException {
         final DBType dbType = (StringUtils.isEmpty(dbTypeId) ? Optional.<DBType> empty()
             : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId))
                 .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId)));
 
-        if (isBlank(dialectId) || !DBSQLDialectRegistry.getInstance().getFactory(dbType, dialectId).isPresent()) {
-            throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialectId));
-        }
+        final boolean isDialectValid =
+            !isBlank(dialectId) && DBSQLDialectRegistry.getInstance().getFactory(dbType, dialectId).isPresent();
+        CheckUtils.checkSetting(isDialectValid, DATABASE_DIALECT_IS_NOT_FOUND, dialectId);
 
         final var driverRegistry = DBDriverRegistry.getInstance();
         if (useLatestDriver) {
             final DBDriverWrapper driver = driverRegistry.getLatestDriver(dbType);
-            if (driver == null) {
-                throw new InvalidSettingsException(String.format(DATABASE_DRIVER_NONE_REGISTERED, dbType.getName()));
-            }
+            CheckUtils.checkSettingNotNull(driver, DATABASE_DRIVER_NONE_REGISTERED, dbType.getName());
         } else {
             if (isBlank(driverId) || !driverRegistry.getDriver(driverId).isPresent()) {
                 final Optional<DeprecatedDriverInfo> deprecatedDriverInfo =
@@ -138,10 +174,9 @@ public abstract class DBSessionSettings {
             final DBDriverWrapper driverWrapper = driverRegistry.getDriver(driverId)
                 .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
             final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-            if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
-                throw new InvalidSettingsException(
-                    String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName()));
-            }
+            final boolean isDBTypeCompatible =
+                    DBType.DEFAULT.equals(dbType) || dbType.equals(driverDefinition.getDBType());
+            CheckUtils.checkSetting(isDBTypeCompatible, DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName());
         }
     }
 
@@ -319,7 +354,7 @@ public abstract class DBSessionSettings {
         final String dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         final String driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
         final boolean useLatestDriver = sessionInfoSettings.getBoolean(KEY_LATEST_DB_DRIVER, false);
-        validatePrimaryIds(dbType, dialect, driver, useLatestDriver);
+        validatePrimaryIdsNonEmpty(dbType, dialect, driver, useLatestDriver);
         validateSessionInfoSettings(sessionInfoSettings);
         if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
             final Map<String, Serializable> attributeValues = new HashMap<>();
@@ -335,7 +370,7 @@ public abstract class DBSessionSettings {
      * @throws InvalidSettingsException if the database settings are invalid
      */
     public void validate(final VariableContext variableContext) throws InvalidSettingsException {
-        validatePrimaryIds(m_dbType, m_dialect, m_driver, m_useLatestDriver);
+        validatePrimaryIdsInstalled(m_dbType, m_dialect, m_driver, m_useLatestDriver);
         Attributes.validate(m_attributeValues, variableContext, m_dbType, m_driver, m_dialect);
     }
 

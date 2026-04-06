@@ -94,10 +94,11 @@ public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         // Call first to initialize the input/output type mappings even if an exception is thrown later.
         initializeTypeMapping();
+        final PortObjectSpec[] specs = super.configure(inSpecs); // NOSONAR -- FIRST validate drivers and dialects
         if (isBlank(getSettings().getDBUrl())) {
             throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
-        return super.configure(inSpecs);
+        return specs;
     }
 
     @Override

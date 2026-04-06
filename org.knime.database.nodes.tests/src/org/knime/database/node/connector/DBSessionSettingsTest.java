@@ -49,6 +49,7 @@ package org.knime.database.node.connector;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
@@ -197,8 +198,13 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // when
-        assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
+        // validateSettings passes: "invalid db type" is non-blank; registry checks deferred to configure time (AP-22158)
+        assertDoesNotThrow(() -> sessionSettings.validateSettings(nodeSettings),
+            "validateSettings should pass for non-blank DB type ID");
+        // validate(VariableContext) fails at configure time: "invalid db type" is not a registered DB type
+        assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT),
+            "validate should fail when DB type is not registered");
     }
 
     @Test
@@ -230,11 +236,13 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // when
-        InvalidSettingsException exception =
-            assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
-
-        // then
+        // validateSettings passes: "driver ID is invalid" is non-blank; registry checks deferred to configure time (AP-22158)
+        assertDoesNotThrow(() -> sessionSettings.validateSettings(nodeSettings),
+            "validateSettings should pass for non-blank driver ID");
+        // validate(VariableContext) fails at configure time: driver ID is not found in the registry
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT),
+            "validate should fail when driver ID is not registered");
         assertEquals("Could not find the [driver ID is invalid] database driver.", exception.getMessage(),
             "Should have the correct exception message");
     }
@@ -273,11 +281,13 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // when
-        InvalidSettingsException exception =
-            assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
-
-        // then
+        // validateSettings passes: sqliteDriverId is non-blank; compatibility checks deferred to configure time (AP-22158)
+        assertDoesNotThrow(() -> sessionSettings.validateSettings(nodeSettings),
+            "validateSettings should pass for non-blank driver ID");
+        // validate(VariableContext) fails at configure time: SQLite driver is incompatible with H2 DB type
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT),
+            "validate should fail when driver is incompatible with DB type");
         assertEquals(
             String.format("The [%s] database driver is not compatible with the [H2] database type.", sqliteDriverId),
             exception.getMessage(), "Should have the correct exception message");

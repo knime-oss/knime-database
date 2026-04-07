@@ -124,6 +124,7 @@ public class PatternAggregatorElement implements NodeParameters {
         implements ParameterReference<AggregationOperatorParameters> {
     } //
 
+    @ValueProvider(PatternAggregationParametersOnLoadTransformer.class)
     @DynamicParameters(value = PatternAggregationOperatorParametersProvider.class,
         widgetAppearingInNodeDescription = @Widget(title = "Operator settings", description = """
                 Additional parameters for the selected aggregation method.
@@ -169,6 +170,20 @@ public class PatternAggregatorElement implements NodeParameters {
 
         @Override
         protected Class<? extends ParameterReference<AggregationOperatorParameters>> getParameterRefClass() {
+            return PatternOperatorParametersRef.class;
+        }
+
+        @Override
+        protected Class<? extends AggregationMethodRef> getMethodParameterRefClass() {
+            return PatternAggregationRef.class;
+        }
+    }
+
+    static final class PatternAggregationParametersOnLoadTransformer
+        extends DBAggregationParametersOnLoadTransformer {
+
+        @Override
+        protected Class<? extends ParameterReference<? extends AggregationOperatorParameters>> getParameterRefClass() {
             return PatternOperatorParametersRef.class;
         }
 

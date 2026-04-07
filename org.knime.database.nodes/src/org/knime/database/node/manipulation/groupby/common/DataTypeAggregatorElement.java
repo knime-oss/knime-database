@@ -148,6 +148,7 @@ final class DataTypeAggregatorElement implements NodeParameters {
         ParameterReference<AggregationOperatorParameters> {
     } //
 
+    @ValueProvider(DataTypeAggregationParametersOnLoadTransformer.class)
     @DynamicParameters(value = DataTypeAggregationOperatorParametersProvider.class,
         widgetAppearingInNodeDescription = @Widget(title = "Operator settings", description = """
                 Additional parameters for the selected aggregation method.
@@ -177,6 +178,20 @@ final class DataTypeAggregatorElement implements NodeParameters {
 
     private static final class DataTypeAggregationOperatorParametersProvider
         extends DBAggregationFunctionParametersProvider {
+
+        @Override
+        protected Class<? extends ParameterReference<? extends AggregationOperatorParameters>> getParameterRefClass() {
+            return DataTypeOperatorParametersRef.class;
+        }
+
+        @Override
+        protected Class<? extends AggregationMethodRef> getMethodParameterRefClass() {
+            return DataTypeAggregationRef.class;
+        }
+    }
+
+    static final class DataTypeAggregationParametersOnLoadTransformer
+        extends DBAggregationParametersOnLoadTransformer {
 
         @Override
         protected Class<? extends ParameterReference<? extends AggregationOperatorParameters>> getParameterRefClass() {

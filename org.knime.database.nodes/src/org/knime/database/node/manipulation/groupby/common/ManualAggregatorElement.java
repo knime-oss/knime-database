@@ -129,6 +129,7 @@ public class ManualAggregatorElement implements NodeParameters {
         implements ParameterReference<AggregationOperatorParameters> {
     }
 
+    @ValueProvider(ColumnAggregationParametersOnLoadTransformer.class)
     @DynamicParameters(value = ColumnAggregationOperatorParametersProvider.class,
         widgetAppearingInNodeDescription = @Widget(title = "Operator settings", description = """
                 Additional parameters for the selected aggregation method.
@@ -251,6 +252,20 @@ public class ManualAggregatorElement implements NodeParameters {
 
         @Override
         protected Class<? extends ParameterReference<AggregationOperatorParameters>> getParameterRefClass() {
+            return ColumnAggregationOperatorParametersRef.class;
+        }
+
+        @Override
+        protected Class<? extends AggregationMethodRef> getMethodParameterRefClass() {
+            return ColumnAggregationMethodRef.class;
+        }
+    }
+
+    static final class ColumnAggregationParametersOnLoadTransformer
+        extends DBAggregationParametersOnLoadTransformer {
+
+        @Override
+        protected Class<? extends ParameterReference<? extends AggregationOperatorParameters>> getParameterRefClass() {
             return ColumnAggregationOperatorParametersRef.class;
         }
 

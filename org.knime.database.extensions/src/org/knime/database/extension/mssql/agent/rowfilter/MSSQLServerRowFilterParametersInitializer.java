@@ -50,8 +50,8 @@ package org.knime.database.extension.mssql.agent.rowfilter;
 
 import org.knime.core.data.def.BooleanCell;
 import org.knime.database.extension.mssql.MSSQLServer;
-import org.knime.database.node.manipulation.filter.row2.DBFilterOperatorRegistry;
-import org.knime.database.node.manipulation.filter.row2.operators.FilterOperators;
+import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
+import org.knime.database.node.manipulation.filter.operators.FilterOperators;
 
 /**
  * Registers WebUI parameter class overrides for the MS SQL Server DB Row Filter.

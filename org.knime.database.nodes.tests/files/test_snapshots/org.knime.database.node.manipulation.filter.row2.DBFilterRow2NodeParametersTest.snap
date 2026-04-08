@@ -8,7 +8,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "EQ",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
           "value" : ""
         }
       } ]
@@ -79,7 +79,7 @@
               "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
               "operator" : "EQ",
               "parameters" : {
-                "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+                "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
                 "value" : ""
               }
             } ]
@@ -246,7 +246,7 @@
     "values" : [ {
       "indices" : [ 0 ],
       "value" : {
-        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+        "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
         "value" : ""
       }
     } ]
@@ -257,7 +257,7 @@
       "indices" : [ 0 ],
       "value" : {
         "data" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
           "value" : ""
         },
         "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"title\":\"Value\",\"description\":\"The string value to compare to.\",\"default\":\"\"}}}",
@@ -278,7 +278,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "EQ",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
           "value" : ""
         }
       }

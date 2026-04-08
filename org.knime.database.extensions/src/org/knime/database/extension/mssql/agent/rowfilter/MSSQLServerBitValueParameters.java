@@ -48,7 +48,7 @@
  */
 package org.knime.database.extension.mssql.agent.rowfilter;
 
-import org.knime.database.node.manipulation.filter.row2.parameters.BooleanValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.BooleanValueParameters;
 
 /**
  * Boolean value parameter for equality operators (=, !=) on MS SQL Server BIT columns.

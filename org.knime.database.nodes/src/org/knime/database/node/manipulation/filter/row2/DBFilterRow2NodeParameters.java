@@ -48,37 +48,24 @@
  */
 package org.knime.database.node.manipulation.filter.row2;
 
-import java.lang.reflect.InvocationTargetException;
-import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
 
-import org.apache.commons.lang3.StringUtils;
-import org.knime.base.data.filter.row.dialog.model.Operator;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.node.parameters.experimental.dynamic.ClassIdStrategy;
-import org.knime.node.parameters.experimental.dynamic.DefaultClassIdStrategy;
-import org.knime.node.parameters.experimental.dynamic.DynamicParameters;
-import org.knime.node.parameters.experimental.dynamic.DynamicParameters.DynamicParametersProvider;
-import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.EqualsOperator;
-import org.knime.node.parameters.experimental.persistence.booleanhelpers.DoNotPersistBoolean;
-import org.knime.node.parameters.updates.StateComputationAbortException;
-import org.knime.database.DBType;
-import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.node.manipulation.common.NoLiveDBSessionMessageProvider;
-import org.knime.database.node.manipulation.filter.row2.parameters.DBFilterValueParameters;
+import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
+import org.knime.database.node.manipulation.filter.operators.FilterOperators;
+import org.knime.database.node.manipulation.filter.parameters.DBFilterValueParameters;
 import org.knime.database.node.util.AllDBColumnsProvider;
-import org.knime.database.node.util.PortObjectSpecHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.session.DBSessionSummary;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.experimental.dynamic.DynamicParameters;
+import org.knime.node.parameters.experimental.persistence.booleanhelpers.DoNotPersistBoolean;
+import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.HorizontalLayout;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.persistence.Persistor;
@@ -90,15 +77,10 @@ import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
-import org.knime.node.parameters.updates.internal.StateProviderInitializerInternal;
-import org.knime.node.parameters.updates.util.BooleanReference;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;
 import org.knime.node.parameters.widget.choices.Label;
-import org.knime.node.parameters.widget.choices.StringChoice;
-import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 import org.knime.node.parameters.widget.message.TextMessage;
-import org.knime.node.parameters.widget.message.TextMessage.MessageType;
 
 /**
  * Node parameters for the DB Row Filter.
@@ -132,8 +114,10 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
     }
 
     enum Criteria {
+            /** Match row if all criteria are satisfied. */
             @Label("All criteria")
             AND, //
+            /** Match row if any criterion is satisfied. */
             @Label("Any criterion")
             OR;
 
@@ -155,73 +139,26 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
     @ValueSwitchWidget
     Criteria m_matchCriteria = Criteria.AND;
 
-    static class FilterCriterion implements NodeParameters {
+    static class FilterCriterion implements NodeParameters, DBRowFilterUtil.DBFilterCriterionSpec {
 
-        interface Conditions {
-            /** Section for column+operator. */
-            @HorizontalLayout
-            interface ColumnOperator {
-                /** Section for column. */
-                interface Column {
-                }
+        /** Section for column+operator. */
+        @HorizontalLayout
+        interface ColumnOperator {
+        }
 
-                /** Section for operator. */
-                interface Operator {
-                }
-            }
-
-            /** Any modifiers to the operator go here, e.g. case-sensitivity. */
-            interface Modifier {
-            }
-
-            /** Actual value input. */
-            interface ValueInput {
-            }
+        /** Actual value input. */
+        @After(ColumnOperator.class)
+        interface ValueInput {
         }
 
         @TextMessage(TypeMismatchMessageProvider.class)
-        @Effect(predicate = TypeMismatchDismissed.class, type = EffectType.HIDE)
+        @Effect(predicate = DBRowFilterUtil.TypeMismatchDismissed.class, type = EffectType.HIDE)
         Void m_typeMismatchMessage;
 
-        /**
-         * Shows an error when the configured criterion's column type differs from what the connected database currently
-         * exposes. For example, when a database does not support DATE and maps the column to TIMESTAMP instead.
-         *
-         * The message is only relevant while the dialog still edits the same configured column. Once the user picks a
-         * different column manually, the mismatch is considered dismissed for the remainder of that dialog session and
-         * must no longer be shown as an error for later selections.
-         */
-        static final class TypeMismatchMessageProvider implements StateProvider<Optional<TextMessage.Message>> {
-
-            private Supplier<String> m_selectedColumn;
-
-            private Supplier<DataType> m_configuredColumnTypeAtOpen;
-
+        static final class TypeMismatchMessageProvider extends DBRowFilterUtil.AbstractTypeMismatchMessageProvider {
             @Override
-            public void init(final StateProviderInitializer initializer) {
-                initializer.computeBeforeOpenDialog();
-                m_selectedColumn = initializer.getValueSupplier(SelectedColumnRef.class);
-                m_configuredColumnTypeAtOpen = initializer.getValueSupplier(ColumnDataTypeRef.class);
-            }
-
-            @Override
-            public Optional<TextMessage.Message> computeState(final NodeParametersInput context) {
-                final var selectedColumn = m_selectedColumn.get();
-                if (selectedColumn == null) {
-                    return Optional.empty();
-                }
-                final var configuredColumnType = m_configuredColumnTypeAtOpen.get();
-                if (configuredColumnType == null) {
-                    return Optional.empty();
-                }
-                return DataTypeProvider.columnToDataType(context, selectedColumn) //
-                    .filter(liveType -> !liveType.equals(configuredColumnType)) //
-                    .map(liveType -> new TextMessage.Message( //
-                        "Column type has changed", //
-                        ("Column \"%s\" was configured for type \"%s\", but the connected database provides it as "
-                            + "\"%s\". Reconfigure the filter value based on the new type, or select a different "
-                            + "column.").formatted(selectedColumn, configuredColumnType.getName(), liveType.getName()),
-                        MessageType.ERROR));
+            protected Optional<DataType> resolveColumnType(final NodeParametersInput context, final String column) {
+                return DataTypeProvider.columnToDataType(context, column);
             }
         }
 
@@ -229,38 +166,14 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
                 The column on which to apply the filter.
                 """)
         @ChoicesProvider(AllDBColumnsProvider.class)
-        @Layout(Conditions.ColumnOperator.Column.class)
-        @ValueReference(SelectedColumnRef.class)
+        @Layout(ColumnOperator.class)
+        @ValueReference(DBRowFilterUtil.SelectedColumnRef.class)
         String m_column; // only columns, no RowID or RowNumber possible
 
-        static final class SelectedColumnRef implements ParameterReference<String> {
-        }
-
-        @ValueProvider(TypeMismatchDismissedProvider.class)
+        @ValueProvider(DBRowFilterUtil.TypeMismatchDismissedProvider.class)
         @Persistor(DoNotPersistBoolean.class)
-        @ValueReference(TypeMismatchDismissed.class)
+        @ValueReference(DBRowFilterUtil.TypeMismatchDismissed.class)
         boolean m_typeMismatchDismissed;
-
-        static final class TypeMismatchDismissed implements BooleanReference {
-        }
-
-        /**
-         * Once the user manually changes the column selection, the type-mismatch warning is considered dismissed for
-         * the remainder of the dialog session.
-         */
-        static final class TypeMismatchDismissedProvider implements StateProvider<Boolean> {
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                initializer.computeOnValueChange(SelectedColumnRef.class);
-                ((StateProviderInitializerInternal)initializer).computeAfterApplyDialog();
-            }
-
-            @Override
-            public Boolean computeState(final NodeParametersInput context) {
-                return Boolean.TRUE;
-            }
-        }
 
         /**
          * The type of the currently selected column when in a dialog, otherwise the type of the selected column the
@@ -268,34 +181,14 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
          * the dialog is opened.
          */
         @ValueProvider(DataTypeProvider.class)
-        @ValueReference(ColumnDataTypeRef.class) // Only used as a fallback in case of missing columns
+        @ValueReference(DBRowFilterUtil.ColumnDataTypeRef.class) // Only used as a fallback in case of missing columns
         DataType m_columnType;
 
-        static final class ColumnDataTypeRef implements ParameterReference<DataType> {
-        }
-
-        static final class DataTypeProvider implements StateProvider<DataType> {
-
-            /**
-             * Supplier for nullable selected column, e.g. when created without connected input port or missing input
-             * spec (DB session).
-             */
-            private Supplier<String> m_selectedColumn;
+        static final class DataTypeProvider extends DBRowFilterUtil.AbstractDataTypeProvider {
 
             @Override
-            public void init(final StateProviderInitializer initializer) {
-                initializer.computeBeforeOpenDialog();
-                m_selectedColumn = initializer.computeFromValueSupplier(SelectedColumnRef.class);
-            }
-
-            @Override
-            public DataType computeState(final NodeParametersInput context) throws StateComputationAbortException {
-                final var selectedColumn = m_selectedColumn.get();
-                return DataTypeProvider.columnToDataType(context, selectedColumn)
-                    // setting `null` would clear the previously known data type
-                    // (from the last time the dialog was applied successfully)
-                    // by throwing the exception, we abort updating the data type, keeping the previous value
-                    .orElseThrow(StateComputationAbortException::new);
+            protected Optional<DataType> resolveColumnType(final NodeParametersInput context, final String column) {
+                return columnToDataType(context, column);
             }
 
             /**
@@ -313,7 +206,8 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
              * @param selectedColumn {@code null}-able selected column name
              * @return data type for selected column, or {@link Optional#empty()} if unavailable
              */
-            static Optional<DataType> columnToDataType(final NodeParametersInput context, final String selectedColumn) {
+            static Optional<DataType> columnToDataType(final NodeParametersInput context,
+                final String selectedColumn) {
                 return context.getInPortSpec(0) //
                     .flatMap(spec -> spec instanceof DBDataPortObjectSpec dbSpec
                         ? Optional.of(dbSpec.getData().getKNIMETableSpec()) : Optional.empty()) //
@@ -322,113 +216,48 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
             }
         }
 
-        static final class OperatorsProvider implements StringChoicesProvider {
-
-            private Supplier<String> m_selectedColumn;
-
-            private Supplier<DataType> m_previousDataType;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                initializer.computeBeforeOpenDialog();
-                m_selectedColumn = initializer.computeFromValueSupplier(SelectedColumnRef.class);
-                m_previousDataType = initializer.getValueSupplier(ColumnDataTypeRef.class);
-            }
-
-            @Override
-            public List<StringChoice> computeState(final NodeParametersInput context) {
-                final var selectedColumn = m_selectedColumn.get();
-                final var dataType = DataTypeProvider.columnToDataType(context, selectedColumn)
-                    .orElseGet(m_previousDataType::get);
-                if (dataType == null) {
-                    return List.of();
-                }
-                return getOperatorsForDataType(dataType, context) //
-                    .map(op -> DBFilterOperatorRegistry.toParamId(op)
-                        .map(uiId -> new StringChoice(uiId, op.getName())))
-                    .flatMap(Optional::stream) //
-                    // will also be empty if session unavailable
-                    .toList();
-            }
-
-            /**
-             * Gets the operators applicable for the given data type using the DB operator registry for the connected DB
-             * type. Uses the serialized session summary so this works even for stale sessions. Returns an empty stream
-             * when no DB port spec or session summary is available.
-             *
-             * @param dataType {@code null}able data type to get operators for
-             * @param context node parameters input context providing access to the DB spec
-             * @return stream of operators filtered by appropriateness for the data type, or empty if unavailable
-             */
-            private static Stream<Operator> getOperatorsForDataType(final DataType dataType,
-                final NodeParametersInput context) {
-                return context.getInPortSpec(0).flatMap(spec -> getDBDataPortObjectSpec(spec, false))
-                    .flatMap(dbSpec -> dbSpec.getSessionSummary().map(DBSessionSummary::getDBType)) //
-                    .map(DBOperatorRegistry::getInstance) //
-                    .map(registry -> registry.findRegisteredOperators(dataType).stream()) //
-                    .orElseGet(Stream::of);
-            }
-
-            /**
-             * Gets the {@link DBDataPortObjectSpec} from a {@link PortObjectSpec}.
-             *
-             * @param spec the port object spec
-             * @param requireDBSession whether a valid DB session is required
-             *
-             * @return the DB data port object spec, or empty if not available
-             */
-            private static Optional<DBDataPortObjectSpec> getDBDataPortObjectSpec(final PortObjectSpec spec,
-                final boolean requireDBSession) {
-                try {
-                    // this throws if requireDBSession is true and no valid session is available, or if spec is null
-                    return Optional.of(PortObjectSpecHelper.asDBDataPortObjectSpec(spec, true, requireDBSession));
-                } catch (final InvalidSettingsException ex) { // NOSONAR we want to map to empty
-                    return Optional.empty(); // map to empty
-                }
-            }
-        }
-
         // We explicitly do not "reset" the current operator to one applicable for the current column data type,
         // in order to allow the user to switch between columns without resetting their operator selection.
         @ChoicesProvider(OperatorsProvider.class)
         @Widget(title = "Operator", description = "Select the filter operator to apply.")
-        @Layout(Conditions.ColumnOperator.Operator.class)
-        @ValueReference(OperatorIdRef.class)
-        String m_operator = EqualsOperator.ID;
+        @Layout(ColumnOperator.class)
+        @ValueReference(DBRowFilterUtil.OperatorIdRef.class)
+        String m_operator = FilterOperators.EQUALS.id();
 
-        static class OperatorIdRef implements ParameterReference<String> {
+        static final class OperatorsProvider extends DBRowFilterUtil.AbstractOperatorsProvider {
+            @Override
+            protected Optional<DataType> resolveColumnType(final NodeParametersInput context, final String column) {
+                return DataTypeProvider.columnToDataType(context, column);
+            }
         }
 
         @Override
         public void validate() throws InvalidSettingsException {
-            if (StringUtils.isBlank(m_column)) {
-                throw new InvalidSettingsException("Filter column must not be empty.");
-            }
-            if (m_columnType == null) {
-                throw new InvalidSettingsException("Missing column \"%s\" of unknown type. ".formatted(m_column)
-                    + "Execute predecessor node(s) first or choose a different column.");
-            }
-            final var operator = DBFilterOperatorRegistry.getOperator(m_operator, m_columnType, null);
-            if (operator.isEmpty()) {
-                throw new InvalidSettingsException("Unknown filter operator \"%s\".".formatted(m_operator));
-            }
-            if (operator.get().parameterResolution() instanceof DBFilterOperatorRegistry.Unsupported) {
-                throw new InvalidSettingsException(
-                    "Filter operator \"%s\" is not supported for column \"%s\" of type \"%s\".".formatted(m_operator,
-                        m_column, m_columnType.getName()));
-            }
-            if (m_parameters != null) {
-                m_parameters.validate();
-            } else {
-                if (operator.get().parameterResolution() instanceof DBFilterOperatorRegistry.Parameterized) {
-                    throw new InvalidSettingsException("Filter value is missing for operator \"%s\" on column \"%s\"."
-                        .formatted(m_operator, m_column));
-                }
-            }
+            DBRowFilterUtil.validateCriterion(this);
         }
 
         FilterCriterion() {
             // no-arg constructor for persistence
+        }
+
+        @Override
+        public String column() {
+            return m_column;
+        }
+
+        @Override
+        public DataType columnType() {
+            return m_columnType;
+        }
+
+        @Override
+        public String operatorId() {
+            return m_operator;
+        }
+
+        @Override
+        public DBFilterValueParameters parameters() {
+            return m_parameters;
         }
 
         FilterCriterion(final NodeParametersInput ctx) {
@@ -446,21 +275,21 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
             m_column = lastColumn.getName();
             m_columnType = lastColumn.getType();
 
-            final var validOperatorIds = OperatorsProvider.getOperatorsForDataType(m_columnType, ctx)
+            final var validOperatorIds = DBRowFilterUtil.getOperatorsForDataType(m_columnType, ctx)
                 .map(DBFilterOperatorRegistry::toParamId) //
                 .flatMap(Optional::stream) //
                 .toList();
-            if (!validOperatorIds.contains(EqualsOperator.ID) && !validOperatorIds.isEmpty()) {
+            if (!validOperatorIds.contains(FilterOperators.EQUALS.id()) && !validOperatorIds.isEmpty()) {
                 m_operator = validOperatorIds.get(0);
             }
 
-            final var dbType = FilterValueParametersProvider.extractDbType(ctx);
+            final var dbType = DBRowFilterUtil.extractDbType(ctx);
             m_parameters =
-                FilterValueParametersProvider.toNewParameters(m_operator, m_columnType, /*curr params*/null, dbType);
+                DBRowFilterUtil.toFilterValueParameters(m_operator, m_columnType, /*curr params*/null, dbType);
         }
 
-        @Layout(Conditions.ValueInput.class)
-        @ValueReference(CurrentFilterValueParametersRef.class)
+        @Layout(ValueInput.class)
+        @ValueReference(DBRowFilterUtil.CurrentFilterValueParametersRef.class)
         @DynamicParameters(value = FilterValueParametersProvider.class,
             widgetAppearingInNodeDescription = @Widget(title = "Filter value", description = """
                     The value to compare the column against. \
@@ -468,113 +297,13 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
                     """))
         DBFilterValueParameters m_parameters;
 
-        static final class CurrentFilterValueParametersRef implements ParameterReference<DBFilterValueParameters> {
-        }
-
         /**
          * Provider for dynamic filter value parameters based on operator and column type.
          */
-        static final class FilterValueParametersProvider implements DynamicParametersProvider<DBFilterValueParameters> {
-
-            private Supplier<String> m_currentOperatorId;
-
-            private Supplier<DBFilterValueParameters> m_currentValue;
-
-            private Supplier<String> m_selectedColumn;
-
-            private Supplier<DataType> m_storedOrPreviousType;
-
+        static final class FilterValueParametersProvider extends DBRowFilterUtil.AbstractFilterValueParametersProvider {
             @Override
-            public void init(final StateProviderInitializer initializer) {
-                initializer.computeBeforeOpenDialog();
-                m_currentOperatorId = initializer.computeFromValueSupplier(OperatorIdRef.class);
-                m_currentValue = initializer.getValueSupplier(CurrentFilterValueParametersRef.class);
-                // Re-compute the parameters whenever the column selection changes.
-                m_selectedColumn = initializer.computeFromValueSupplier(SelectedColumnRef.class);
-                // The stored/previous type acts as a fallback when the column cannot be resolved from the live
-                // spec (e.g. no active DB session or column no longer in the schema).
-                m_storedOrPreviousType = initializer.getValueSupplier(ColumnDataTypeRef.class);
-            }
-
-            @Override
-            public ClassIdStrategy<DBFilterValueParameters> getClassIdStrategy() {
-                return new DefaultClassIdStrategy<>(DBFilterOperatorRegistry.getAllParameterClasses());
-            }
-
-            @Override
-            public DBFilterValueParameters computeParameters(final NodeParametersInput input)
-                throws StateComputationAbortException {
-                final var dbType = extractDbType(input);
-                if (dbType == null) {
-                    // No live DB session: abort computation to preserve the stored parameters.
-                    // Without a session we cannot determine dialect-specific parameter class overrides,
-                    // so returning a freshly computed result might silently drop dialect-specific configuration.
-                    throw new StateComputationAbortException();
-                }
-                // Always prefer the live column type from the input spec so that a type change (e.g. a database
-                // that maps DATE to TIMESTAMP) is reflected immediately when the dialog opens. Fall back to the
-                // stored type when the column cannot be resolved (no live session, column removed, etc.).
-                final var dataType = DataTypeProvider.columnToDataType(input, m_selectedColumn.get())
-                    .orElseGet(m_storedOrPreviousType::get);
-                if (dataType == null) {
-                    throw new StateComputationAbortException();
-                }
-                final var currentOperatorId = m_currentOperatorId.get();
-                final var currentParameters = m_currentValue.get();
-                return toNewParameters(currentOperatorId, dataType, currentParameters, dbType);
-            }
-
-            /**
-             * Extracts the {@link DBType} from the input port spec, or {@code null} if unavailable. Uses the serialized
-             * session summary so this works even for stale sessions.
-             */
-            static DBType extractDbType(final NodeParametersInput input) {
-                return input.getInPortSpec(0) //
-                    .flatMap(spec -> spec instanceof DBDataPortObjectSpec dbSpec
-                        ? dbSpec.getSessionSummary().map(DBSessionSummary::getDBType) : Optional.empty()) //
-                    .orElse(null);
-            }
-
-            /**
-             * Computes filter value parameters for the given operator, data type, and current value.
-             *
-             * @param currentOperatorId the current operator UI ID
-             * @param dataType the data type
-             * @param currentValue the current filter value parameters, may be {@code null}
-             * @param dbType the database type for dialect-specific parameter class overrides, may be {@code null}
-             * @return the computed filter value parameters, or {@code null} if the operator is parameterless,
-             *         unsupported for the type, or unknown
-             * @throws StateComputationAbortException if the data type is {@code null} and the operator requires
-             *             parameters
-             */
-            static DBFilterValueParameters toNewParameters(final String currentOperatorId, final DataType dataType,
-                final DBFilterValueParameters currentValue, final DBType dbType) {
-                final var operator = DBFilterOperatorRegistry.getOperator(currentOperatorId, dataType, dbType);
-                if (operator.isEmpty()) {
-                    return null;
-                }
-                if (!(operator.get().parameterResolution() //
-                        instanceof DBFilterOperatorRegistry.Parameterized parameterized)) {
-                    return null;
-                }
-                final var targetClass = parameterized.nodeParameterClass();
-                if (currentValue != null && currentValue.getClass().equals(targetClass)) {
-                    return currentValue;
-                }
-                DBFilterValueParameters newInstance;
-                try {
-                    final var constructor = targetClass.getDeclaredConstructor();
-                    constructor.setAccessible(true); // NOSONAR
-                    newInstance = constructor.newInstance();
-                } catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException
-                        | IllegalArgumentException | InvocationTargetException e) {
-                    throw new IllegalStateException(
-                        "Could not instantiate DBFilterValueParameters of type " + targetClass, e);
-                }
-                if (currentValue != null) {
-                    newInstance.applyStash(currentValue.stash());
-                }
-                return newInstance;
+            protected Optional<DataType> resolveColumnType(final NodeParametersInput context, final String column) {
+                return DataTypeProvider.columnToDataType(context, column);
             }
         }
 
@@ -585,14 +314,14 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
 
     static final class HasMultipleFilterConditions implements EffectPredicateProvider {
         @Override
-        public EffectPredicate init(final PredicateInitializer i) {
+        public EffectPredicate init(final EffectPredicateProvider.PredicateInitializer i) {
             return i.getArray(PredicatesRef.class).hasMultipleItems();
         }
     }
 
     static final class DefaultFilterCriterionProvider implements StateProvider<FilterCriterion> {
         @Override
-        public void init(final StateProviderInitializer initializer) {
+        public void init(final StateProvider.StateProviderInitializer initializer) {
             initializer.computeBeforeOpenDialog();
         }
 

@@ -49,12 +49,7 @@ package org.knime.database.node.manipulation.filter.row2;
 import java.sql.SQLException;
 import java.util.Optional;
 
-import org.knime.base.data.filter.row.dialog.component.DefaultGroupTypes;
-import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
-import org.knime.base.data.filter.row.dialog.model.Condition;
-import org.knime.base.data.filter.row.dialog.model.Group;
 import org.knime.base.data.filter.row.dialog.model.Node;
-import org.knime.base.data.filter.row.dialog.model.Operation;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -72,6 +67,7 @@ import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionSummary;
+import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.DefaultModel.ConfigureInput;
 import org.knime.node.DefaultModel.ConfigureOutput;
@@ -258,32 +254,6 @@ public final class DBFilterRow2NodeFactory extends DefaultNodeFactory {
     static Node convertToLegacyNode(final DBFilterRow2NodeParameters settings) throws InvalidSettingsException {
         CheckUtils.checkArgument(settings.m_predicates != null && settings.m_predicates.length > 0,
             "No filter criteria specified"); // already checked by execute earlier
-        if (settings.m_predicates.length == 1) {
-            return new Node(convertToLegacyCondition(settings.m_predicates[0], 1));
-        }
-
-        final var group = new Group(0);
-        final var groupType = settings.m_matchCriteria.isAnd() ? DefaultGroupTypes.AND : DefaultGroupTypes.OR;
-        group.setType(groupType);
-        final var groupNode = new Node(group);
-        var conditionId = 1;
-        for (final var criterion : settings.m_predicates) {
-            final var conditionNode = new Node(convertToLegacyCondition(criterion, conditionId));
-            conditionId++;
-            groupNode.addChild(conditionNode);
-        }
-        return groupNode;
-    }
-
-    private static Condition convertToLegacyCondition(final DBFilterRow2NodeParameters.FilterCriterion criterion,
-        final int id) throws InvalidSettingsException {
-        final var condition = new Condition(id);
-        condition.setColumnSpec(new ColumnSpec(criterion.m_column, criterion.m_columnType));
-        final var operator = DBFilterOperatorRegistry.toDBOperator(criterion.m_operator).orElseThrow(
-            () -> new InvalidSettingsException(String.format("Unknown filter operator \"%s\"", criterion.m_operator)));
-        condition.setOperation(new Operation(operator,
-            // stringify the parameters for the legacy condition in order to produce SQL code
-            criterion.m_parameters == null ? new String[0] : criterion.m_parameters.toStringValues()));
-        return condition;
+        return DBRowFilterUtil.convertToLegacyNode(settings.m_predicates, settings.m_matchCriteria.isAnd());
     }
 }

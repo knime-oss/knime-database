@@ -61,6 +61,8 @@ import org.knime.node.parameters.migration.ConfigMigration;
 import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.migration.NodeParametersMigration;
 import org.knime.node.parameters.persistence.Persistable;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.ValueReference;
 
 /**
  * A setting that represents a particular table from a database chosen by the user.
@@ -94,6 +96,7 @@ public final class DBTableSelection implements Persistable, WidgetGroup {
             the default schema of the database will be used.
             """)
     @Modification.WidgetReference(SchemaNameRef.class)
+    @ValueReference(SchemaNameValueRef.class)
     @Migration(LoadNullAsEmptyStringMigration.class)
     String m_schemaName; // null means default schema
 
@@ -125,6 +128,12 @@ public final class DBTableSelection implements Persistable, WidgetGroup {
     }
 
     /**
+     * Reference for subscribing to schema name changes via {@link ValueReference}.
+     */
+    public interface SchemaNameValueRef extends ParameterReference<String> {
+    }
+
+    /**
      * The name of the table to use.
      */
     @Widget(title = "Table name", description = """
@@ -132,6 +141,7 @@ public final class DBTableSelection implements Persistable, WidgetGroup {
             table name as it appears in the selected schema.
             """)
     @Modification.WidgetReference(TableNameRef.class)
+    @ValueReference(TableNameValueRef.class)
     String m_tableName = "";
 
     /**
@@ -144,6 +154,12 @@ public final class DBTableSelection implements Persistable, WidgetGroup {
     }
 
     interface TableNameRef extends Modification.Reference {
+    }
+
+    /**
+     * Reference for subscribing to table name changes via {@link ValueReference}.
+     */
+    public interface TableNameValueRef extends ParameterReference<String> {
     }
 
     /**

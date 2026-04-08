@@ -1,0 +1,385 @@
+{
+  "data" : {
+    "model" : {
+      "tableSelection" : {
+        "catalogName" : "",
+        "tableName" : ""
+      },
+      "matchCriteria" : "AND",
+      "predicates" : [ ],
+      "appendStatus" : true,
+      "statusColumn" : "Delete Status",
+      "appendError" : true,
+      "errorColumn" : "Delete Error"
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "appendError" : {
+            "type" : "boolean",
+            "title" : "Append error column (to KNIME table)",
+            "description" : "If selected, it adds an extra column to the output table. The error column shows a warning message, if any.\n",
+            "default" : true
+          },
+          "appendStatus" : {
+            "type" : "boolean",
+            "title" : "Append status column (to KNIME table)",
+            "description" : "If selected, it adds an extra column to the output table. The status column is the number of rows affected by the SQL statement. A number greater than or equal to zero indicates that the command was processed successfully and is an update count giving the number of rows in the database that were affected by the command's execution. A value of -2 indicates that the command was processed successfully but that the number of rows affected is unknown.\n",
+            "default" : true
+          },
+          "errorColumn" : {
+            "type" : "string",
+            "title" : "Error column name",
+            "description" : "The name of the error column.",
+            "default" : "Delete Error"
+          },
+          "matchCriteria" : {
+            "oneOf" : [ {
+              "const" : "AND",
+              "title" : "All criteria"
+            }, {
+              "const" : "OR",
+              "title" : "Any criterion"
+            } ],
+            "title" : "Match row if matched by",
+            "description" : "Match the row if all or any criteria match:\n<ul>\n    <li><b>All criteria</b>: a row is matched if <i>all</i> of the criteria match\n    (intersection of matches)</li>\n    <li><b>Any criterion</b>: a row is matched if <i>at least one</i> of the\n    criteria matches (union of matches)</li>\n</ul>\n",
+            "default" : "AND"
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "column" : {
+                  "type" : "string",
+                  "title" : "Filter column",
+                  "description" : "The column on which to apply the filter."
+                },
+                "columnType" : {
+                  "type" : "string"
+                },
+                "dataTypeFetchErrorMessage" : {
+                  "type" : "object"
+                },
+                "dismissMismatchHelperState" : {
+                  "type" : "object",
+                  "properties" : {
+                    "lastDismissedTableCounter" : {
+                      "type" : "integer",
+                      "format" : "int32",
+                      "default" : -1
+                    },
+                    "tableChangedCounter" : {
+                      "type" : "integer",
+                      "format" : "int32",
+                      "default" : 0
+                    },
+                    "typeMismatchDismissed" : {
+                      "type" : "boolean",
+                      "default" : false
+                    }
+                  },
+                  "default" : {
+                    "tableChangedCounter" : 0,
+                    "lastDismissedTableCounter" : -1,
+                    "typeMismatchDismissed" : false
+                  }
+                },
+                "operator" : {
+                  "type" : "string",
+                  "title" : "Operator",
+                  "description" : "Select the filter operator to apply.",
+                  "default" : "EQ"
+                },
+                "parameters" : {
+                  "type" : "object"
+                },
+                "typeMismatchMessage" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "title" : "Filter criteria",
+            "description" : "The list of criteria to filter on before deleting rows.",
+            "default" : [ ]
+          },
+          "statusColumn" : {
+            "type" : "string",
+            "title" : "Status column name",
+            "description" : "Name of the new status column.",
+            "default" : "Delete Status"
+          },
+          "tableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : {
+                "type" : "string",
+                "title" : "Database name",
+                "description" : "The name of the database (or catalogue) to use.",
+                "default" : ""
+              },
+              "schemaName" : {
+                "type" : "string",
+                "title" : "Schema name",
+                "description" : "The database schema to read the table from. If not provided, the default schema of the database will be used.\n"
+              },
+              "tableName" : {
+                "type" : "string",
+                "title" : "Table name",
+                "description" : "Name of the database table to read data from. Must match the table name as it appears in the selected schema.\n",
+                "default" : ""
+              }
+            },
+            "default" : {
+              "catalogName" : "",
+              "tableName" : ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Database Table",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/tableSelection",
+        "options" : {
+          "widgetResource" : "org.knime.database.node.webui.dbtableselection.DBTableSelectionWidgetExtension.js",
+          "rpcServiceName" : "orgknimedatabasenodewebuidbtableselectionDBTableSelectionWidgetExtension",
+          "catalogsSupported" : false,
+          "format" : "custom"
+        }
+      } ]
+    }, {
+      "label" : "Delete",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/matchCriteria",
+        "options" : {
+          "format" : "valueSwitch"
+        },
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/predicates",
+            "schema" : {
+              "minItems" : 2
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/predicates",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "id" : "#/properties/typeMismatchMessage",
+            "options" : {
+              "format" : "textMessage"
+            },
+            "providedOptions" : [ "message" ],
+            "rule" : {
+              "effect" : "HIDE",
+              "condition" : {
+                "scope" : "#/properties/dismissMismatchHelperState/properties/typeMismatchDismissed",
+                "schema" : {
+                  "const" : true
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "id" : "#/properties/dataTypeFetchErrorMessage",
+            "options" : {
+              "format" : "textMessage"
+            },
+            "providedOptions" : [ "message" ]
+          }, {
+            "type" : "HorizontalLayout",
+            "elements" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/column",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/operator",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/parameters",
+            "options" : {
+              "format" : "dynamicInput"
+            },
+            "providedOptions" : [ "dynamicSettings" ]
+          } ],
+          "addButtonText" : "Add filter criterion",
+          "arrayElementTitle" : "Criterion",
+          "showSortButtons" : true
+        },
+        "providedOptions" : [ "elementDefaultValue" ]
+      } ]
+    }, {
+      "label" : "Output",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/appendStatus",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/statusColumn",
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/appendStatus",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/appendError",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/errorColumn",
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/appendError",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "tableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : { },
+              "schemaName" : {
+                "deprecatedConfigKeys" : [ {
+                  "deprecated" : [ ]
+                } ]
+              },
+              "tableName" : { }
+            }
+          },
+          "matchCriteria" : { },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "typeMismatchMessage" : { },
+                "dataTypeFetchErrorMessage" : { },
+                "column" : { },
+                "dismissMismatchHelperState" : {
+                  "configPaths" : [ ]
+                },
+                "columnType" : {
+                  "configPaths" : [ [ "columnType", "cell_class" ] ]
+                },
+                "operator" : { },
+                "parameters" : {
+                  "type" : "object",
+                  "properties" : { }
+                }
+              }
+            }
+          },
+          "appendStatus" : { },
+          "statusColumn" : { },
+          "appendError" : { },
+          "errorColumn" : { }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/predicates/items/properties/column",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/predicates",
+    "providedOptionName" : "elementDefaultValue",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "dismissMismatchHelperState" : {
+          "tableChangedCounter" : 0,
+          "lastDismissedTableCounter" : -1,
+          "typeMismatchDismissed" : false
+        },
+        "operator" : "EQ"
+      }
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "after-apply-dialog"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/predicates/items/properties/column"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/column", "#/properties/model/properties/predicates/items/properties/columnType", "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter", "#/properties/model/properties/predicates/items/properties/operator", "#/properties/model/properties/predicates/items/properties/parameters", "#/properties/model/properties/tableSelection/properties/schemaName", "#/properties/model/properties/tableSelection/properties/tableName" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/lastDismissedTableCounter"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/lastDismissedTableCounter", "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/lastDismissedTableCounter", "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/predicates/items/properties/operator"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/column", "#/properties/model/properties/predicates/items/properties/columnType", "#/properties/model/properties/predicates/items/properties/operator", "#/properties/model/properties/predicates/items/properties/parameters", "#/properties/model/properties/tableSelection/properties/schemaName", "#/properties/model/properties/tableSelection/properties/tableName" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/tableSelection/properties/schemaName"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/column", "#/properties/model/properties/predicates/items/properties/columnType", "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter", "#/properties/model/properties/predicates/items/properties/operator", "#/properties/model/properties/predicates/items/properties/parameters", "#/properties/model/properties/tableSelection/properties/schemaName", "#/properties/model/properties/tableSelection/properties/tableName" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/tableSelection/properties/tableName"
+    },
+    "dependencies" : [ "#/properties/model/properties/predicates/items/properties/column", "#/properties/model/properties/predicates/items/properties/columnType", "#/properties/model/properties/predicates/items/properties/dismissMismatchHelperState/properties/tableChangedCounter", "#/properties/model/properties/predicates/items/properties/operator", "#/properties/model/properties/predicates/items/properties/parameters", "#/properties/model/properties/tableSelection/properties/schemaName", "#/properties/model/properties/tableSelection/properties/tableName" ]
+  } ]
+}

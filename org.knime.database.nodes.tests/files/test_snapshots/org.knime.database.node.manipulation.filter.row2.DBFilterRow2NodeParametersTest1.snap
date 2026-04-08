@@ -8,7 +8,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "EQ",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
           "value" : "fooVal"
         }
       }, {
@@ -22,7 +22,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "BETWEEN",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.BetweenParameters$IntParameters",
           "lowerBound" : -1,
           "upperBound" : 1
         }
@@ -32,7 +32,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "GTE",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.DoubleValueParameters",
           "value" : 1.42
         }
       }, {
@@ -41,7 +41,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdate.LocalDateCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "BETWEEN",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateBetweenParameters",
           "lowerBound" : "2026-03-11",
           "upperBound" : "2026-03-12"
         }
@@ -51,7 +51,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdatetime.LocalDateTimeCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "LTE",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateTimeValueParameters",
           "value" : "2026-03-11T15:00:19.660641"
         }
       } ]
@@ -122,7 +122,7 @@
               "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
               "operator" : "EQ",
               "parameters" : {
-                "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+                "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
                 "value" : ""
               }
             } ]
@@ -424,7 +424,7 @@
     "values" : [ {
       "indices" : [ 0 ],
       "value" : {
-        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+        "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
         "value" : "fooVal"
       }
     }, {
@@ -433,27 +433,27 @@
     }, {
       "indices" : [ 2 ],
       "value" : {
-        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters",
+        "@class" : "org.knime.database.node.manipulation.filter.parameters.BetweenParameters$IntParameters",
         "lowerBound" : -1,
         "upperBound" : 1
       }
     }, {
       "indices" : [ 3 ],
       "value" : {
-        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters",
+        "@class" : "org.knime.database.node.manipulation.filter.parameters.DoubleValueParameters",
         "value" : 1.42
       }
     }, {
       "indices" : [ 4 ],
       "value" : {
-        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters",
+        "@class" : "org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateBetweenParameters",
         "lowerBound" : "2026-03-11",
         "upperBound" : "2026-03-12"
       }
     }, {
       "indices" : [ 5 ],
       "value" : {
-        "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters",
+        "@class" : "org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateTimeValueParameters",
         "value" : "2026-03-11T15:00:19.660641"
       }
     } ]
@@ -464,7 +464,7 @@
       "indices" : [ 0 ],
       "value" : {
         "data" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
           "value" : "fooVal"
         },
         "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"title\":\"Value\",\"description\":\"The string value to compare to.\",\"default\":\"\"}}}",
@@ -480,7 +480,7 @@
       "indices" : [ 2 ],
       "value" : {
         "data" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.BetweenParameters$IntParameters",
           "lowerBound" : -1,
           "upperBound" : 1
         },
@@ -494,7 +494,7 @@
       "indices" : [ 3 ],
       "value" : {
         "data" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.DoubleValueParameters",
           "value" : 1.42
         },
         "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"format\":\"double\",\"title\":\"Value\",\"description\":\"The numeric value to compare to.\",\"default\":0.0}}}",
@@ -507,7 +507,7 @@
       "indices" : [ 4 ],
       "value" : {
         "data" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateBetweenParameters",
           "lowerBound" : "2026-03-11",
           "upperBound" : "2026-03-12"
         },
@@ -521,7 +521,7 @@
       "indices" : [ 5 ],
       "value" : {
         "data" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateTimeValueParameters",
           "value" : "2026-03-11T15:00:19.660641"
         },
         "schema" : "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"format\":\"date-time\",\"title\":\"Value\",\"description\":\"The date-time value to compare to.\",\"default\":\"2025-01-01T00:00:00\"}}}",
@@ -542,7 +542,7 @@
         "columnType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
         "operator" : "EQ",
         "parameters" : {
-          "@class" : "org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters",
+          "@class" : "org.knime.database.node.manipulation.filter.parameters.StringValueParameters",
           "value" : ""
         }
       }

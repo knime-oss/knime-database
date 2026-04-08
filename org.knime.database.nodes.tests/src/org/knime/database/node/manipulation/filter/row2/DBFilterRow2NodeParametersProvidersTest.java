@@ -101,20 +101,21 @@ import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParamete
 import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParameters.FilterCriterion.OperatorsProvider;
 import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParameters.FilterCriterion.TypeMismatchMessageProvider;
 import org.knime.database.node.manipulation.common.NoLiveDBSessionMessageProvider;
-import org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.BooleanValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.DBFilterValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.LikeParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.LongValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.RLikeParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeBetweenParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateValueParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalTimeBetweenParameters;
-import org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalTimeValueParameters;
+import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
+import org.knime.database.node.manipulation.filter.parameters.BetweenParameters;
+import org.knime.database.node.manipulation.filter.parameters.BooleanValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.DBFilterValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.DoubleValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.LikeParameters;
+import org.knime.database.node.manipulation.filter.parameters.LongValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.RLikeParameters;
+import org.knime.database.node.manipulation.filter.parameters.StringValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateBetweenParameters;
+import org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateTimeBetweenParameters;
+import org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateTimeValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateValueParameters;
+import org.knime.database.node.manipulation.filter.parameters.datetime.LocalTimeBetweenParameters;
+import org.knime.database.node.manipulation.filter.parameters.datetime.LocalTimeValueParameters;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -191,7 +192,7 @@ class DBFilterRow2NodeParametersProvidersTest {
     @MethodSource("nullnessOperators")
     void testNullnessOperatorsAlwaysYieldNull(final String operatorId, final DataType type) {
         assertThat("nullness operators should not create value parameters",
-            FilterValueParametersProvider.toNewParameters(operatorId, type, null, null), nullValue());
+            DBRowFilterUtil.toFilterValueParameters(operatorId, type, null, null), nullValue());
     }
 
     // -------------------------------------------------------------------------
@@ -216,7 +217,7 @@ class DBFilterRow2NodeParametersProvidersTest {
     void testEqualsYieldsCorrectParametersClass(final DataType type,
         final Class<? extends DBFilterValueParameters> expectedClass) {
         assertThat("equals should resolve to the expected parameter class",
-            FilterValueParametersProvider.toNewParameters(EQUALS_ID, type, null, null), instanceOf(expectedClass));
+            DBRowFilterUtil.toFilterValueParameters(EQUALS_ID, type, null, null), instanceOf(expectedClass));
     }
 
     // -------------------------------------------------------------------------
@@ -233,7 +234,7 @@ class DBFilterRow2NodeParametersProvidersTest {
     void testStringPatternOperatorsYieldCorrectParametersClass(final String operatorId,
         final Class<? extends DBFilterValueParameters> expectedClass) {
         assertThat("string pattern operators should resolve to the expected parameter class",
-            FilterValueParametersProvider.toNewParameters(operatorId, StringCell.TYPE, null, null),
+            DBRowFilterUtil.toFilterValueParameters(operatorId, StringCell.TYPE, null, null),
             instanceOf(expectedClass));
     }
 
@@ -241,11 +242,11 @@ class DBFilterRow2NodeParametersProvidersTest {
     @MethodSource("nonStringTypes")
     void testLikeNonStringYieldsNull(final DataType type) {
         assertThat("LIKE should be unsupported for non-string types",
-            FilterValueParametersProvider.toNewParameters(LIKE_ID, type, null, null), nullValue());
+            DBRowFilterUtil.toFilterValueParameters(LIKE_ID, type, null, null), nullValue());
         assertThat("NOT LIKE should be unsupported for non-string types",
-            FilterValueParametersProvider.toNewParameters(NOT_LIKE_ID, type, null, null), nullValue());
+            DBRowFilterUtil.toFilterValueParameters(NOT_LIKE_ID, type, null, null), nullValue());
         assertThat("RLIKE should be unsupported for non-string types",
-            FilterValueParametersProvider.toNewParameters(RLIKE_ID, type, null, null), nullValue());
+            DBRowFilterUtil.toFilterValueParameters(RLIKE_ID, type, null, null), nullValue());
     }
 
     static Stream<DataType> nonStringTypes() {
@@ -273,7 +274,7 @@ class DBFilterRow2NodeParametersProvidersTest {
     void testBetweenYieldsCorrectParametersClass(final DataType type,
         final Class<? extends DBFilterValueParameters> expectedClass) {
         assertThat("BETWEEN should resolve to the expected parameter class",
-            FilterValueParametersProvider.toNewParameters(BETWEEN_ID, type, null, null), instanceOf(expectedClass));
+            DBRowFilterUtil.toFilterValueParameters(BETWEEN_ID, type, null, null), instanceOf(expectedClass));
     }
 
     static Stream<DataType> betweenUnsupportedTypes() {
@@ -284,7 +285,7 @@ class DBFilterRow2NodeParametersProvidersTest {
     @MethodSource("betweenUnsupportedTypes")
     void testBetweenUnsupportedTypeYieldsNull(final DataType type) {
         assertThat("BETWEEN should be unsupported for the given type",
-            FilterValueParametersProvider.toNewParameters(BETWEEN_ID, type, null, null), nullValue());
+            DBRowFilterUtil.toFilterValueParameters(BETWEEN_ID, type, null, null), nullValue());
     }
 
     // -------------------------------------------------------------------------
@@ -295,14 +296,14 @@ class DBFilterRow2NodeParametersProvidersTest {
     void testCurrentValueReusedWhenClassMatches() {
         final var existing = new StringValueParameters();
         assertThat("existing parameters should be reused when the class still matches",
-            FilterValueParametersProvider.toNewParameters(EQUALS_ID, StringCell.TYPE, existing, null), is(existing));
+            DBRowFilterUtil.toFilterValueParameters(EQUALS_ID, StringCell.TYPE, existing, null), is(existing));
     }
 
     @Test
     void testCurrentValueReplacedWhenClassMismatches() {
         final var existing = new StringValueParameters();
         assertThat("existing parameters should be replaced when the class no longer matches",
-            FilterValueParametersProvider.toNewParameters(EQUALS_ID, LongCell.TYPE, existing, null),
+            DBRowFilterUtil.toFilterValueParameters(EQUALS_ID, LongCell.TYPE, existing, null),
             instanceOf(LongValueParameters.class));
     }
 
@@ -311,7 +312,7 @@ class DBFilterRow2NodeParametersProvidersTest {
         // set a value in old StringValueParameters, switch to Long - new instance should have default, not stash
         final var existing = new StringValueParameters();
         existing.applyStash(new DataValue[]{new StringCell("hello")});
-        final var result = FilterValueParametersProvider.toNewParameters(EQUALS_ID, LongCell.TYPE, existing, null);
+        final var result = DBRowFilterUtil.toFilterValueParameters(EQUALS_ID, LongCell.TYPE, existing, null);
         // new type is Long - stash from String is incompatible; applyStash is called but LongValueParameters
         // ignores non-numeric stash gracefully
         assertThat("replacing string parameters with long parameters should yield LongValueParameters", result,
@@ -326,28 +327,28 @@ class DBFilterRow2NodeParametersProvidersTest {
     void testFilterValueParametersProviderInitWiresSuppliers() {
         final var initializer = mock(StateProviderInitializer.class);
         when(initializer.computeFromValueSupplier(any())).thenReturn(() -> EQUALS_ID);
-        when(initializer.getValueSupplier(FilterCriterion.CurrentFilterValueParametersRef.class))
+        when(initializer.getValueSupplier(DBRowFilterUtil.CurrentFilterValueParametersRef.class))
             .thenReturn(() -> null);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
 
         final var provider = new FilterValueParametersProvider();
         provider.init(initializer);
 
         verify(initializer).computeBeforeOpenDialog();
-        verify(initializer).computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class);
-        verify(initializer).getValueSupplier(FilterCriterion.ColumnDataTypeRef.class);
+        verify(initializer).computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class);
+        verify(initializer).getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class);
     }
 
     @Test
     void testFilterValueParametersProviderComputeParametersUsesLiveType() throws Exception {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.OperatorIdRef.class)).thenReturn(() -> EQUALS_ID);
-        when(initializer.getValueSupplier(FilterCriterion.CurrentFilterValueParametersRef.class))
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.OperatorIdRef.class)).thenReturn(() -> EQUALS_ID);
+        when(initializer.getValueSupplier(DBRowFilterUtil.CurrentFilterValueParametersRef.class))
             .thenReturn(() -> null);
         // selected column points to "str_col" (StringCell.TYPE in testSpec)
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
         // stored type is LocalDate - a mismatch with the live StringCell.TYPE
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class))
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class))
             .thenReturn(() -> LocalDateCellFactory.TYPE);
 
         final var provider = new FilterValueParametersProvider();
@@ -362,14 +363,14 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testFilterValueParametersProviderFallsBackToStoredTypeWhenColumnMissing() throws Exception {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.OperatorIdRef.class)).thenReturn(() -> EQUALS_ID);
-        when(initializer.getValueSupplier(FilterCriterion.CurrentFilterValueParametersRef.class))
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.OperatorIdRef.class)).thenReturn(() -> EQUALS_ID);
+        when(initializer.getValueSupplier(DBRowFilterUtil.CurrentFilterValueParametersRef.class))
             .thenReturn(() -> null);
         // column not in testSpec
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class))
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class))
             .thenReturn(() -> "missing_col");
         // stored type is LocalDate - used as fallback
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class))
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class))
             .thenReturn(() -> LocalDateCellFactory.TYPE);
 
         final var provider = new FilterValueParametersProvider();
@@ -387,7 +388,7 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testDataTypeProviderComputeStateFoundColumn() throws Exception {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> "myCol");
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> "myCol");
 
         final var provider = new DataTypeProvider();
         provider.init(initializer);
@@ -559,14 +560,14 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testOperatorsProviderInitWiresSuppliers() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> "col");
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> "col");
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
 
         new OperatorsProvider().init(initializer);
 
         verify(initializer).computeBeforeOpenDialog();
-        verify(initializer).computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class);
-        verify(initializer).getValueSupplier(FilterCriterion.ColumnDataTypeRef.class);
+        verify(initializer).computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class);
+        verify(initializer).getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class);
         // no getValueSupplier(OperatorIdRef) - stale session is handled by throwing, not by fallback
     }
 
@@ -577,8 +578,8 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testOperatorsProviderComputeStateNoSpecReturnsEmpty() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> null);
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> null);
 
         final var provider = new OperatorsProvider();
         provider.init(initializer);
@@ -590,8 +591,8 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testOperatorsProviderComputeStateWithSpecReturnsOperatorsForType() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> null);
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> null);
 
         final var provider = new OperatorsProvider();
         provider.init(initializer);
@@ -608,9 +609,9 @@ class DBFilterRow2NodeParametersProvidersTest {
     void testOperatorsProviderFallsBackToPreviousDataTypeWhenColumnMissing() {
         final var initializer = mock(StateProviderInitializer.class);
         // column no longer in spec
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class))
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class))
             .thenReturn(() -> "missing_col");
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)) //
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)) //
             .thenReturn(() -> StringCell.TYPE); // previousDataType from last apply
 
         final var provider = new OperatorsProvider();
@@ -625,9 +626,9 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testOperatorsProviderWithSpecAndPreviousTypeFavorsLiveType() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.computeFromValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> "int_col");
+        when(initializer.computeFromValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> "int_col");
         // stale previous type, should be overridden
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
 
         final var provider = new OperatorsProvider();
         provider.init(initializer);
@@ -722,21 +723,21 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testTypeMismatchMessageProviderInitWiresSuppliers() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.getValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
 
         new TypeMismatchMessageProvider().init(initializer);
 
         verify(initializer).computeBeforeOpenDialog();
-        verify(initializer).getValueSupplier(FilterCriterion.SelectedColumnRef.class);
-        verify(initializer).getValueSupplier(FilterCriterion.ColumnDataTypeRef.class);
+        verify(initializer).getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class);
+        verify(initializer).getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class);
     }
 
     @Test
     void testTypeMismatchMessageProviderNullColumnReturnsEmpty() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.getValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> null);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> null);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
 
         final var provider = new TypeMismatchMessageProvider();
         provider.init(initializer);
@@ -748,8 +749,8 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testTypeMismatchMessageProviderNullStoredTypeReturnsEmpty() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.getValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> null);
+        when(initializer.getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> null);
 
         final var provider = new TypeMismatchMessageProvider();
         provider.init(initializer);
@@ -761,8 +762,8 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testTypeMismatchMessageProviderMatchingTypesReturnsEmpty() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.getValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
 
         final var provider = new TypeMismatchMessageProvider();
         provider.init(initializer);
@@ -775,8 +776,8 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testTypeMismatchMessageProviderMismatchedTypesReturnsError() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.getValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class))
+        when(initializer.getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> STR_COL);
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class))
             .thenReturn(() -> LocalDateCellFactory.TYPE);
 
         final var provider = new TypeMismatchMessageProvider();
@@ -797,8 +798,8 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testTypeMismatchMessageProviderColumnNotInSpecReturnsEmpty() {
         final var initializer = mock(StateProviderInitializer.class);
-        when(initializer.getValueSupplier(FilterCriterion.SelectedColumnRef.class)).thenReturn(() -> "missing_col");
-        when(initializer.getValueSupplier(FilterCriterion.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
+        when(initializer.getValueSupplier(DBRowFilterUtil.SelectedColumnRef.class)).thenReturn(() -> "missing_col");
+        when(initializer.getValueSupplier(DBRowFilterUtil.ColumnDataTypeRef.class)).thenReturn(() -> StringCell.TYPE);
         final var provider = new TypeMismatchMessageProvider();
         provider.init(initializer);
 

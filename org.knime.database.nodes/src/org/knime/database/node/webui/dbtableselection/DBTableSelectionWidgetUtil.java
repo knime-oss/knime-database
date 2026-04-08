@@ -57,7 +57,14 @@ import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.node.parameters.NodeParametersInput;
 
-final class DBTableSelectionWidgetUtil {
+/**
+ * Utility methods for the {@link DBTableSelectionWidget} and related providers that need access to a live DB session
+ * from node parameters context or port object specs.
+ *
+ * @since 5.12
+ * @author KNIME GmbH, Konstanz, Germany
+ */
+public final class DBTableSelectionWidgetUtil {
 
     static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableSelectionWidgetUtil.class);
 
@@ -95,7 +102,7 @@ final class DBTableSelectionWidgetUtil {
      * @param inSpecs the array of PortObjectSpecs to search
      * @return an Optional containing the first DBPortObject found, or an empty Optional if none is found
      */
-    static Optional<DBPortObject> findDBInSpec(final PortObjectSpec[] inSpecs) {
+    public static Optional<DBPortObject> findDBInSpec(final PortObjectSpec[] inSpecs) {
         for (final var spec : inSpecs) {
             if (spec instanceof DBPortObject dbPortObject) {
                 return Optional.of(dbPortObject);

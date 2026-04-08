@@ -74,6 +74,7 @@ import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.database.DBType;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
+import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mssql.MSSQLServer;

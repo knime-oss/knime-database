@@ -10,7 +10,7 @@
             </config>
             <entry key="operator" type="xstring" value="EQ"/>
             <config key="parameters">
-                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.StringValueParameters"/>
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.parameters.StringValueParameters"/>
                 <entry key="value" type="xstring" value="fooVal"/>
             </config>
         </config>
@@ -33,7 +33,7 @@
             </config>
             <entry key="operator" type="xstring" value="BETWEEN"/>
             <config key="parameters">
-                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters$IntParameters"/>
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.parameters.BetweenParameters$IntParameters"/>
                 <entry key="lowerBound" type="xint" value="-1"/>
                 <entry key="upperBound" type="xint" value="1"/>
             </config>
@@ -46,7 +46,7 @@
             </config>
             <entry key="operator" type="xstring" value="GTE"/>
             <config key="parameters">
-                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.DoubleValueParameters"/>
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.parameters.DoubleValueParameters"/>
                 <entry key="value" type="xdouble" value="1.42"/>
             </config>
         </config>
@@ -58,7 +58,7 @@
             </config>
             <entry key="operator" type="xstring" value="BETWEEN"/>
             <config key="parameters">
-                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateBetweenParameters"/>
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateBetweenParameters"/>
                 <entry key="lowerBound" type="xstring" value="2026-03-11"/>
                 <entry key="upperBound" type="xstring" value="2026-03-12"/>
             </config>
@@ -71,7 +71,7 @@
             </config>
             <entry key="operator" type="xstring" value="LTE"/>
             <config key="parameters">
-                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.row2.parameters.datetime.LocalDateTimeValueParameters"/>
+                <entry key="@class" type="xstring" value="org.knime.database.node.manipulation.filter.parameters.datetime.LocalDateTimeValueParameters"/>
                 <entry key="value" type="xstring" value="2026-03-11T15:00:19.660641"/>
             </config>
         </config>

@@ -42,7 +42,7 @@ describe("DBSQLExecutorDialog", () => {
 
     // Check that flow variables tab exists
     const flowVariablesTab = tabBar
-      .findAll(".tab")
+      .findAll(".kds-tab")
       .find((tab) => tab.text() === "Flow variables");
     expect(flowVariablesTab).toBeDefined();
 

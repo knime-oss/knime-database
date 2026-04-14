@@ -22,6 +22,7 @@ import { NodeParametersPanel } from "@knime/scripting-editor/parameters";
 import LeftPaneWithTabs from "@/shared/LeftPaneWithTabs.vue";
 import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrowser.vue";
 import { getDBInitialData } from "@/shared/db-initial-data";
+import { leftPaneTabsWithInput } from "@/shared/tabsConfigsWithInput";
 import { useAutoCompletion } from "@/shared/useAutoCompletion";
 
 const initialData = getDBInitialData();
@@ -57,10 +58,7 @@ useAutoCompletion();
     >
       <template #left-pane>
         <LeftPaneWithTabs
-          :tabs="[
-            { value: 'input', label: 'Input' },
-            { value: 'db-browser', label: 'Database Browser' },
-          ]"
+          :tabs="leftPaneTabsWithInput"
           initial-active-tab="input"
         >
           <template #input>

@@ -22,6 +22,7 @@ const updateReloadTooltip = () => {
     variant="transparent"
     size="small"
     :leading-icon="icon"
+    ariaLabel="Reload"
     :title="reloadTooltip"
     @mouseover="updateReloadTooltip"
   />

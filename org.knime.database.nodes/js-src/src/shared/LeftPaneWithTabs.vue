@@ -1,21 +1,25 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { CompactTabBar } from "@knime/scripting-editor";
+import { KdsTabBar, type KdsTabBarItem } from "@knime/kds-components";
 
 const { tabs, initialActiveTab } = defineProps<{
-  tabs: { value: string; label: string }[];
+  tabs: KdsTabBarItem[];
   initialActiveTab: string;
 }>();
+
 const activeTab = ref(initialActiveTab);
 </script>
 
 <template>
   <div class="left-pane-container">
-    <CompactTabBar
+    <KdsTabBar
       v-model="activeTab"
+      class="left-pane-tab-bar"
       name="leftPaneTabBar"
-      :possible-values="tabs"
+      :tabs="tabs"
+      :full-width="true"
+      :disabled="false"
     />
     <template v-for="tab in tabs" :key="tab.value">
       <div v-show="activeTab === tab.value" class="tab-content">
@@ -30,6 +34,13 @@ const activeTab = ref(initialActiveTab);
   display: flex;
   flex-direction: column;
   height: 100%;
+  background-color: var(--kds-color-surface-default);
+}
+
+.left-pane-tab-bar {
+  margin-top: var(--kds-spacing-container-0-5x);
+  margin-right: var(--kds-spacing-container-0-5x);
+  margin-left: var(--kds-spacing-container-0-5x);
 }
 
 .tab-content {

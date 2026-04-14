@@ -25,6 +25,7 @@ import DBSQLEditorTreeBrowser from "@/shared/db-browser-tree/DBSQLEditorTreeBrow
 import { getDBInitialData } from "@/shared/db-initial-data";
 import DBEvaluateButton from "@/shared/preview/DBEvaluateButton.vue";
 import DBOutputPreview from "@/shared/preview/DBOutputPreview.vue";
+import { leftPaneTabsNoInput } from "@/shared/tabsConfigsNoInput";
 import { useAutoCompletion } from "@/shared/useAutoCompletion";
 
 const initialData = getDBInitialData();
@@ -63,10 +64,7 @@ useAutoCompletion();
     >
       <template #left-pane>
         <LeftPaneWithTabs
-          :tabs="[
-            { value: 'db-browser', label: 'Database Browser' },
-            { value: 'flow-variables', label: 'Flow variables' },
-          ]"
+          :tabs="leftPaneTabsNoInput"
           initial-active-tab="db-browser"
         >
           <template #db-browser>

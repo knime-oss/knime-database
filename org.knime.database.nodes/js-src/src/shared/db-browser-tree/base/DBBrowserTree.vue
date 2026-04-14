@@ -367,7 +367,11 @@ defineExpose({ treeNodes, loadingState, ..._internal });
 <template>
   <div class="db-browser-tree-wrapper">
     <div class="search-bar">
-      <KdsSearchInput v-model="searchQuery" class="search-input" />
+      <KdsSearchInput
+        v-model="searchQuery"
+        ariaLabel="Search database objects"
+        class="search-input"
+      />
       <ReloadButton
         v-if="loadingState === 'loaded' && getRootTimestamp() !== undefined"
         icon="db-fetch"

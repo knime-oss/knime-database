@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
 import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
 import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
-import org.knime.node.parameters.widget.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationTypeModification;
 import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;

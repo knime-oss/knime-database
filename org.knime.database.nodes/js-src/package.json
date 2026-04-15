@@ -34,7 +34,7 @@
     "@knime/styles": "1.13.0",
     "@knime/ui-extension-service": "2.6.0",
     "@knime/virtual-tree": "1.6.24",
-    "@vueuse/core": "13.8.0",
+    "@vueuse/core": "14.2.1",
     "consola": "3.4.2",
     "vue": "3.5.18",
     "@jsonforms/core": "3.4.0",

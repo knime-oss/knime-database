@@ -100,7 +100,7 @@ import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParamete
 import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParameters.FilterCriterion.FilterValueParametersProvider;
 import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParameters.FilterCriterion.OperatorsProvider;
 import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParameters.FilterCriterion.TypeMismatchMessageProvider;
-import org.knime.database.node.manipulation.filter.row2.DBFilterRow2NodeParameters.NoInputSpecMessageProvider;
+import org.knime.database.node.manipulation.common.NoLiveDBSessionMessageProvider;
 import org.knime.database.node.manipulation.filter.row2.parameters.BetweenParameters;
 import org.knime.database.node.manipulation.filter.row2.parameters.BooleanValueParameters;
 import org.knime.database.node.manipulation.filter.row2.parameters.DBFilterValueParameters;
@@ -695,13 +695,13 @@ class DBFilterRow2NodeParametersProvidersTest {
     @Test
     void testNoDBSessionMessageProviderInitCallsAfterOpenDialog() {
         final var initializer = mock(StateProviderInitializer.class);
-        new NoInputSpecMessageProvider().init(initializer);
+        new NoLiveDBSessionMessageProvider().init(initializer);
         verify(initializer).computeAfterOpenDialog();
     }
 
     @Test
     void testNoDBSessionMessageProviderNoSpecReturnsWarning() {
-        final var result = new NoInputSpecMessageProvider().computeState(contextWith(null));
+        final var result = new NoLiveDBSessionMessageProvider().computeState(contextWith(null));
         assertThat("missing input spec should produce a warning message", result.isPresent(), is(true));
         assertThat("missing input spec should produce a warning severity", result.orElseThrow().type(),
             is(TextMessage.MessageType.WARNING));
@@ -711,7 +711,7 @@ class DBFilterRow2NodeParametersProvidersTest {
 
     @Test
     void testNoDBSessionMessageProviderValidSessionReturnsEmpty() {
-        final var result = new NoInputSpecMessageProvider().computeState(contextWith(testSpec));
+        final var result = new NoLiveDBSessionMessageProvider().computeState(contextWith(testSpec));
         assertThat("valid DB session should suppress the no-input warning", result, is(Optional.empty()));
     }
 

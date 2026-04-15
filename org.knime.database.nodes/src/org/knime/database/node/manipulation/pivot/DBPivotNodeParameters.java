@@ -51,7 +51,7 @@ package org.knime.database.node.manipulation.pivot;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
+
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -68,7 +68,7 @@ import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.common.ManualAggregatorElement;
 import org.knime.database.node.manipulation.groupby.common.ManualAggregatorsArrayPersistor;
 import org.knime.database.node.util.AllDBColumnsProvider;
-import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.node.manipulation.common.NoLiveDBSessionMessageProvider;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -84,14 +84,14 @@ import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.legacy.widget.choices.filter.LegacyStringFilter;
 import org.knime.node.parameters.legacy.widget.choices.filter.LegacyStringFilter.ColumnBasedExclListProvider;
 import org.knime.node.parameters.updates.ParameterReference;
-import org.knime.node.parameters.updates.StateProvider;
+
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.updates.util.BooleanReference;
 import org.knime.node.parameters.widget.choices.ChoicesStateProvider;
 import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
 import org.knime.node.parameters.widget.choices.TypedStringChoice;
 import org.knime.node.parameters.widget.message.TextMessage;
-import org.knime.node.parameters.widget.message.TextMessage.MessageType;
+
 
 /**
  * WebUI node parameters for the DB Pivot node.
@@ -124,7 +124,7 @@ final class DBPivotNodeParameters implements NodeParameters {
 
     /* ===== DB Session Warning ===== */
 
-    @TextMessage(NoDBSessionMessageProvider.class)
+    @TextMessage(NoLiveDBSessionMessageProvider.class)
     Void m_noDBSessionMessage;
 
     /* ===== Group Columns ===== */
@@ -310,32 +310,4 @@ final class DBPivotNodeParameters implements NodeParameters {
         }
     }
 
-    /**
-     * Shows a warning when no live DB session is available.
-     */
-    private static final class NoDBSessionMessageProvider implements StateProvider<Optional<TextMessage.Message>> {
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeAfterOpenDialog();
-        }
-
-        @Override
-        public Optional<TextMessage.Message> computeState(final NodeParametersInput context) {
-            final var spec = context.getInPortSpec(0).orElse(null);
-            if (spec == null) {
-                return Optional.of(new TextMessage.Message("Live database connection required",
-                    "To configure the node, a live database connection is required."
-                        + " If the input port is not already connected, connect a DB Table port"
-                        + " and execute the upstream nodes to establish a live database connection.",
-                    MessageType.WARNING));
-            }
-            if (spec instanceof DBDataPortObjectSpec dbSpec && !dbSpec.isSessionExists()) {
-                return Optional.of(new TextMessage.Message("No live database session available",
-                    "The connected database session is not available. Execute the upstream nodes.",
-                    MessageType.WARNING));
-            }
-            return Optional.empty();
-        }
-    }
 }

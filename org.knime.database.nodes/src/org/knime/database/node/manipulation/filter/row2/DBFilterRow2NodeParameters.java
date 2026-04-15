@@ -69,6 +69,7 @@ import org.knime.node.parameters.experimental.persistence.booleanhelpers.DoNotPe
 import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
+import org.knime.database.node.manipulation.common.NoLiveDBSessionMessageProvider;
 import org.knime.database.node.manipulation.filter.row2.parameters.DBFilterValueParameters;
 import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.node.util.PortObjectSpecHelper;
@@ -107,7 +108,7 @@ import org.knime.node.parameters.widget.message.TextMessage.MessageType;
 @SuppressWarnings("restriction") // webui
 final class DBFilterRow2NodeParameters implements NodeParameters {
 
-    @TextMessage(NoInputSpecMessageProvider.class)
+    @TextMessage(NoLiveDBSessionMessageProvider.class)
     Void m_noInputSpecMessage;
 
     DBFilterRow2NodeParameters() {
@@ -610,27 +611,4 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
     @ValueReference(PredicatesRef.class)
     FilterCriterion[] m_predicates = new FilterCriterion[0];
 
-    static final class NoInputSpecMessageProvider implements StateProvider<Optional<TextMessage.Message>> {
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeAfterOpenDialog();
-        }
-
-        @Override
-        public Optional<TextMessage.Message> computeState(final NodeParametersInput context) {
-            final var spec = context.getInPortSpec(0).orElse(null);
-            // we cannot distinguish the case that there is no input connection (unconnected port)
-            // and that the upstream node is not propagating a spec (e.g. because it does not know the output table spec
-            // yet)
-            if (spec == null) {
-                return Optional.of(new TextMessage.Message("Live database connection required",
-                    "To configure the node, a live database connection is required. If the input port is not already "
-                        + "connected, connect a DB Table port and execute the upstream nodes to establish a "
-                        + "live database connection.",
-                    MessageType.WARNING));
-            }
-            return Optional.empty();
-        }
-    }
 }

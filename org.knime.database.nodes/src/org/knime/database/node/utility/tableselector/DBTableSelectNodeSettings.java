@@ -50,7 +50,7 @@ package org.knime.database.node.utility.tableselector;
 
 import java.util.Optional;
 
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.node.webui.dbtableselection.DBTableMigration;
 import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.database.node.webui.dbtableselection.DBTableSelectionWidget;
@@ -94,7 +94,7 @@ final class DBTableSelectNodeSettings implements NodeParameters {
 
     static final class DefaultQueryProvider implements OptionalWidget.DefaultValueProvider<String> {
         @Override
-        public String computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
+        public String computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
             return "SELECT * FROM #table#";
         }
     }

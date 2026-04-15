@@ -51,8 +51,8 @@ package org.knime.database.node.io.load.parameters;
 import java.util.List;
 
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.modification.Modification;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;

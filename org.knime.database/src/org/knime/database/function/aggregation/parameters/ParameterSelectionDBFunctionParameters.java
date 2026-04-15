@@ -51,10 +51,10 @@ package org.knime.database.function.aggregation.parameters;
 import java.util.Objects;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
+import org.knime.node.parameters.modification.Modification.Modifier;
+import org.knime.node.parameters.modification.Modification.Reference;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.modification.Modification.WidgetReference;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.persistence.Persist;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;

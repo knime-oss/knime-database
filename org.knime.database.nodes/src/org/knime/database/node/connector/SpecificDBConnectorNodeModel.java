@@ -60,7 +60,7 @@ import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.context.ports.PortsConfiguration;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;

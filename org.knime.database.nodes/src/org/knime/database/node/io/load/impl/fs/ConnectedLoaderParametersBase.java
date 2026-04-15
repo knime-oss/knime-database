@@ -51,13 +51,13 @@ package org.knime.database.node.io.load.impl.fs;
 import java.util.Optional;
 
 import org.knime.base.node.io.filehandling.webui.FileSystemPortConnectionUtil;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSelectionWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSystemOption;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.SingleFileSelectionMode;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSystem;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.widget.file.FileSelectionWidget;
+import org.knime.node.parameters.widget.file.FileSystemOption;
+import org.knime.node.parameters.widget.file.SingleFileSelectionMode;
+import org.knime.node.parameters.widget.file.WithFileSystem;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
 import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersWithEnabledField.TargetFolderEnabledRef;
 import org.knime.database.node.io.load.parameters.DBLoaderParametersBase;
 import org.knime.node.parameters.NodeParametersInput;
@@ -65,7 +65,7 @@ import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Before;
 import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.persistence.legacy.LegacyFileWriterWithCreateMissingFolders;
+import org.knime.node.parameters.legacy.widget.file.LegacyFileWriterWithCreateMissingFolders;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
@@ -129,7 +129,7 @@ public class ConnectedLoaderParametersBase extends DBLoaderParametersBase {
 
         @Override
         public Optional<Message> computeState(final NodeParametersInput parametersInput)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             if (!FileSystemPortConnectionUtil.hasFileSystemPort(parametersInput)) {
                 return Optional.of(
                     new Message(NO_FS_CONNECTION_PORT_TITLE, NO_FS_CONNECTION_PORT_DESC, TextMessage.MessageType.INFO));

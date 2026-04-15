@@ -60,8 +60,8 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ArrayPersistor;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
+import org.knime.node.parameters.experimental.persistence.array.ArrayPersistor;
+import org.knime.node.parameters.experimental.persistence.array.ElementFieldPersistor;
 import org.knime.database.node.manipulation.groupby.common.AggregationFunctionArrayPersistor.AggregationLoadElement;
 import org.knime.database.node.manipulation.groupby.common.AggregationFunctionArrayPersistor.AggregationSaveElement;
 

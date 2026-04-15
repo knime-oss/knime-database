@@ -57,8 +57,8 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataValue;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.node.parameters.NodeParameters;
@@ -300,7 +300,7 @@ public abstract class AbstractDBSamplingNodeSettings implements NodeParameters {
         }
 
         @Override
-        public Boolean computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public Boolean computeState(final NodeParametersInput context) throws StateComputationAbortException {
             final var spec = context.getInPortSpec(0);
             if (spec.isPresent() && spec.get() instanceof DBDataPortObjectSpec dbSpec && dbSpec.isSessionExists()) {
                 return dbSpec.getDBSession().getAttributeValues()
@@ -377,7 +377,7 @@ public abstract class AbstractDBSamplingNodeSettings implements NodeParameters {
 
     static final class SeedDefaultProvider implements DefaultValueProvider<Long> {
         @Override
-        public Long computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public Long computeState(final NodeParametersInput context) throws StateComputationAbortException {
             return DEFAULT_SEED;
         }
     }

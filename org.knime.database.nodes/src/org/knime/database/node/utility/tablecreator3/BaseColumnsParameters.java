@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.utility.tablecreator3;
 
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.ColumnsParameters.AddSQLTypeChoicesProviderModifier;
 import org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeParameters.AlwaysPredicate;
 import org.knime.node.parameters.NodeParameters;

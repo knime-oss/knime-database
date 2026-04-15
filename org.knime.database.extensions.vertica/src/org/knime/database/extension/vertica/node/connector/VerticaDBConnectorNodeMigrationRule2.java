@@ -53,7 +53,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
 import org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule;
 import org.knime.node.parameters.widget.credentials.Credentials;
 import org.knime.workflow.migration.MigrationException;
@@ -107,19 +107,19 @@ public final class VerticaDBConnectorNodeMigrationRule2
         final var authSettings = settings.getAuthenticationModel();
         if (authSettings.getAuthenticationType() == AuthenticationType.CREDENTIALS) {
             newSettings.m_authentication =
-                new AuthenticationSettings(AuthenticationSettings.AuthenticationType.USER_PWD, new Credentials());
+                new AuthenticationParameters(AuthenticationParameters.AuthenticationType.USER_PWD, new Credentials());
             NodeSettingsMigrationVariablesUtilities.addFlowVariable(variablesTree.addConfig("authentication"),
                 "credentials", authSettings.getCredential());
         } else {
             final var credentials = new Credentials(authSettings.getUsername(), authSettings.getPassword());
             final var authType = switch (authSettings.getAuthenticationType()) {
-                case USER_PWD -> AuthenticationSettings.AuthenticationType.USER_PWD;
-                case KERBEROS -> AuthenticationSettings.AuthenticationType.KERBEROS;
+                case USER_PWD -> AuthenticationParameters.AuthenticationType.USER_PWD;
+                case KERBEROS -> AuthenticationParameters.AuthenticationType.KERBEROS;
                 default -> throw new MigrationException(
                     String.format("Cannot migrate settings since authentication type %s is no longer supported",
                         authSettings.getAuthenticationType()));
             };
-            newSettings.m_authentication = new AuthenticationSettings(authType, credentials);
+            newSettings.m_authentication = new AuthenticationParameters(authType, credentials);
         }
     }
 

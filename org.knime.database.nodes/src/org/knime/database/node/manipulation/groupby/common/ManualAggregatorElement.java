@@ -64,11 +64,11 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.ClassUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.PersistArrayElement;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.experimental.dynamic.DynamicParameters;
+import org.knime.node.parameters.experimental.persistence.array.PersistArrayElement;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.node.parameters.NodeParameters;
@@ -188,8 +188,8 @@ public class ManualAggregatorElement implements NodeParameters {
         }
 
         @Override
-        public DataType computeState(final NodeParametersInput input) throws StateComputationFailureException {
-            return m_optionalColumnTypeSupplier.get().orElseThrow(StateComputationFailureException::new);
+        public DataType computeState(final NodeParametersInput input) throws StateComputationAbortException {
+            return m_optionalColumnTypeSupplier.get().orElseThrow(StateComputationAbortException::new);
         }
     }
 
@@ -307,7 +307,7 @@ public class ManualAggregatorElement implements NodeParameters {
 
         @Override
         public ManualAggregatorElement computeState(final NodeParametersInput parametersInput)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             final var choices = m_aggregationColumnChoicesSupplier.get();
             if (choices.isEmpty()) {
                 return new ManualAggregatorElement();

@@ -59,8 +59,8 @@ import java.util.Optional;
 
 import org.apache.commons.io.FilenameUtils;
 import org.knime.core.util.FileUtil;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSelection;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.widget.file.FileSelection;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -115,7 +115,7 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
 
         @Override
         public DBConnectorNodeJDBCParameter[] computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             Optional<DBDriverWrapper> driver;
             if (!getUseLatestDriver()) {
                 driver = DBDriverRegistry.getInstance().getDriver(getDriver());

@@ -53,7 +53,7 @@ import java.util.Optional;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.node.io.load.parameters.DBLoaderParametersBase;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
@@ -168,7 +168,7 @@ class MSSQLLoaderNodeParameters extends DBLoaderParametersBase {
 
             @Override
             public Integer computeState(final NodeParametersInput parametersInput)
-                throws StateComputationFailureException {
+                throws StateComputationAbortException {
                 return DEFAULT_BULK_COPY_TIMEOUT;
             }
 

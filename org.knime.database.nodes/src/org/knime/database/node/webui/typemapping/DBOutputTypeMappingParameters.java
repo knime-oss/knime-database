@@ -55,8 +55,8 @@ import java.util.function.Supplier;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -259,7 +259,7 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
         }
 
         @Override
-        public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public String computeState(final NodeParametersInput context) throws StateComputationAbortException {
             final var optSpec = DBTypeMappingUtils.getFirstDBPortSpec(context.getInPortSpecs());
             if (optSpec.isPresent()) {
                 var dbSpec = optSpec.get();
@@ -306,7 +306,7 @@ public final class DBOutputTypeMappingParameters implements NodeParameters {
         }
 
         @Override
-        public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public String computeState(final NodeParametersInput context) throws StateComputationAbortException {
             final var optSpec = DBTypeMappingUtils.getFirstDBPortSpec(context.getInPortSpecs());
             if (optSpec.isPresent()) {
                 var dbSpec = optSpec.get();

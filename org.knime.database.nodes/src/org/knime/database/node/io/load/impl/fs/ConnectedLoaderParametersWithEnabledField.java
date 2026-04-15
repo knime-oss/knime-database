@@ -51,8 +51,8 @@ package org.knime.database.node.io.load.impl.fs;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersBase.TargetFolderModifier;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.persistence.NodeParametersPersistor;
@@ -90,7 +90,7 @@ public class ConnectedLoaderParametersWithEnabledField extends ConnectedLoaderPa
         }
 
         @Override
-        public Boolean computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
+        public Boolean computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
             return true;
         }
 

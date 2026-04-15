@@ -51,12 +51,6 @@ package org.knime.database.extension.msaccess.node.connector;
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileReaderWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSystemOption;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSystem;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeSettings.ConnectorModification;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
@@ -65,8 +59,14 @@ import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
 import org.knime.node.parameters.widget.credentials.Credentials;
+import org.knime.node.parameters.widget.file.FileReaderWidget;
+import org.knime.node.parameters.widget.file.FileSystemOption;
+import org.knime.node.parameters.widget.file.WithFileSystem;
 
 /**
  *
@@ -129,7 +129,8 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
-    AuthenticationSettings m_authentication = new AuthenticationSettings(AuthenticationType.NONE, new Credentials());
+    AuthenticationParameters m_authentication =
+        new AuthenticationParameters(AuthenticationType.NONE, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override
@@ -140,7 +141,7 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
 
     static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {
         private static final List<AuthenticationType> TYPES =
-            List.of(AuthenticationSettings.AuthenticationType.NONE, AuthenticationSettings.AuthenticationType.PWD);
+            List.of(AuthenticationParameters.AuthenticationType.NONE, AuthenticationParameters.AuthenticationType.PWD);
 
         @Override
         public List<AuthenticationType> choices(final NodeParametersInput context) {

@@ -52,8 +52,8 @@ import static java.util.Collections.emptySet;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
@@ -82,7 +82,7 @@ public class MSAccessConnectorNodeModel2 extends FileDBConnectorNodeModel2<MSAcc
             credentialsProvider);
     }
 
-    private static AuthenticationType getAuthenticationType(final AuthenticationSettings authSettings) {
+    private static AuthenticationType getAuthenticationType(final AuthenticationParameters authSettings) {
         return switch (authSettings.getType()) {
             case NONE -> AuthenticationType.NONE;
             case PWD -> AuthenticationType.PWD;

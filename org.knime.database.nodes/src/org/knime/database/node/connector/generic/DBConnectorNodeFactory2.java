@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.connector.generic;
 
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
-import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeFactory;
 import org.knime.database.port.DBSessionPortObject;
 
 /**

@@ -52,7 +52,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;

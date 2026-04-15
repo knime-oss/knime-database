@@ -70,7 +70,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumberEdit;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
@@ -384,7 +384,7 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
 
             @Override
             public Boolean computeState(final NodeParametersInput parametersInput)
-                    throws StateComputationFailureException {
+                    throws StateComputationAbortException {
                 return m_isWeightEnabledSupplier.get().isPresent();
             }
 

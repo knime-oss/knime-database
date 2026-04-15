@@ -56,8 +56,8 @@ import java.util.stream.IntStream;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettingsSerializer;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.selection.SelectionMode;
+import org.knime.core.webui.node.dialog.defaultdialog.util.serialize.NodeParametersSerializer;
+import org.knime.core.webui.node.view.parameters.selection.SelectionMode;
 import org.knime.core.webui.node.dialog.scripting.OutputTablePreviewUtils.OutputTableInitialDataSupplier;
 import org.knime.core.webui.node.view.table.TableViewViewSettings;
 import org.knime.core.webui.node.view.table.TableViewViewSettings.RowHeightMode;
@@ -91,7 +91,7 @@ public final class DBOutputTablePreview implements OutputTableInitialDataSupplie
         }
 
         try {
-            return new DefaultNodeSettingsSerializer<>().serialize(Map.of("result", createInitialData(m_table)));
+            return new NodeParametersSerializer<>().serialize(Map.of("result", createInitialData(m_table)));
         } catch (IOException e) {
             LOGGER.error("Failed to serialize table preview data", e);
             return null;

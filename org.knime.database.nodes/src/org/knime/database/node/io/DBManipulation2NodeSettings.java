@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.io;
 
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.modification.Modification;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
 import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.node.parameters.Advanced;

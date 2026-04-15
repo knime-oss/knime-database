@@ -421,7 +421,7 @@ class DBFilterRow2NodeParametersProvidersTest {
         final var thrown = assertThrows(Exception.class, () -> provider.computeState(context),
             "missing column aborts data type computation");
         assertThat("missing column should abort data type computation", thrown.getClass().getSimpleName(),
-            is("StateComputationFailureException"));
+            is("StateComputationAbortException"));
     }
 
     @Test

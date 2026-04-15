@@ -54,7 +54,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.ElementFieldPersistor;
+import org.knime.node.parameters.experimental.persistence.array.ElementFieldPersistor;
 
 /**
  * Persistor for legacy data type aggregators array in the GroupBy, Pivot, and Column Aggregator nodes.

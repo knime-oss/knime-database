@@ -55,9 +55,9 @@ import org.knime.base.data.aggregation.AggregationOperatorParameters;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.button.Icon;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.button.SimpleButtonWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.experimental.button.Icon;
+import org.knime.node.parameters.experimental.button.SimpleButtonWidget;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.function.aggregation.parameters.InputColumnsProvider;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -159,7 +159,7 @@ class CustomDBAggregationFunctionParameters implements AggregationOperatorParame
         }
 
         @Override
-        public Boolean computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public Boolean computeState(final NodeParametersInput context) throws StateComputationAbortException {
             return m_secondColumnSupplier.get().isPresent();
         }
     }
@@ -196,7 +196,7 @@ class CustomDBAggregationFunctionParameters implements AggregationOperatorParame
         }
 
         @Override
-        public String computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
+        public String computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
             return CustomDBAggregationFuntionSettingsPanel.appendSecondColumnPlaceholder(m_currentFunction.get());
         }
     }

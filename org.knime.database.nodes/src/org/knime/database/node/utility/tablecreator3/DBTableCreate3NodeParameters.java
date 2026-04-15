@@ -63,8 +63,8 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.booleanhelpers.DoNotPersistBoolean;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.experimental.persistence.booleanhelpers.DoNotPersistBoolean;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.node.DBNodeParameterUtil;
@@ -220,7 +220,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
         @Override
         public DisabledKeysParameters[] computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             if (context.getInPortSpecs().length == 1) {
                 return new DisabledKeysParameters[0];
             }
@@ -307,7 +307,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
         @Override
         public ColumnsParameters computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             return new ColumnsParameters(String.format("Column%d", m_columns.get().length + 1), "varchar(255)", false);
         }
 
@@ -334,7 +334,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
         @Override
         public DisabledColumnsParameters[] computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             final var inputPorts = context.getInPortSpecs();
             final var dbType = Optional.ofNullable(m_dbTypeSupplier).map(Supplier::get).orElse(Optional.empty());
             if (inputPorts.length == 1 || dbType.isEmpty()) {
@@ -371,7 +371,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
         }
 
         @Override
-        public KeysParameters computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public KeysParameters computeState(final NodeParametersInput context) throws StateComputationAbortException {
             Set<String> keys = Arrays.stream(m_keys.get()) //
                 .flatMap(k -> Arrays.stream(k.m_keyColumn)) //
                 .collect(Collectors.toSet());
@@ -399,7 +399,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
         }
 
         @Override
-        public Boolean computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public Boolean computeState(final NodeParametersInput context) throws StateComputationAbortException {
             return context.getInPortSpecs().length == 2;
         }
 
@@ -504,11 +504,11 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
             @Override
             public Boolean computeState(final NodeParametersInput parametersInput)
-                throws StateComputationFailureException {
+                throws StateComputationAbortException {
                 final var newHasPrimaryKey =
                     Arrays.stream(m_keysParametersSupplier.get()).anyMatch(keysSetting -> keysSetting.m_primaryKey);
                 if (m_hasPrimaryKeySupplier.get() == newHasPrimaryKey) {
-                    throw new StateComputationFailureException();
+                    throw new StateComputationAbortException();
                 }
                 return newHasPrimaryKey;
             }
@@ -531,7 +531,7 @@ public final class DBTableCreate3NodeParameters implements NodeParameters {
 
         @Override
         public DynamicKeysParameters computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             return new DynamicKeysParameters("Key" + (m_dynamicKeysParameters.get().length + 1));
         }
 

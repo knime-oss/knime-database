@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.manipulation.groupby.common;
 
-import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
+import org.knime.node.parameters.legacy.widget.choices.filter.LegacyStringFilter;
 import org.knime.node.parameters.updates.ParameterReference;
 
 /**

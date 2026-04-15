@@ -50,7 +50,7 @@ package org.knime.database.node.io.write2;
 
 import java.util.Optional;
 
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.node.io.DBManipulation2NodeSettings;
 import org.knime.database.node.io.write2.DBWrite2NodeSettings.DBUpdateModification;
 import org.knime.database.node.io.write2.DBWrite2NodeSettings.TableSelectionModification;

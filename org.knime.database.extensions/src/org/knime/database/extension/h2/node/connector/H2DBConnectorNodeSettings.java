@@ -48,10 +48,10 @@
  */
 package org.knime.database.extension.h2.node.connector;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileReaderWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSystemOption;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.file.WithFileSystem;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.widget.file.FileReaderWidget;
+import org.knime.node.parameters.widget.file.FileSystemOption;
+import org.knime.node.parameters.widget.file.WithFileSystem;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;

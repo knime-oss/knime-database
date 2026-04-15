@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.database.function.aggregation.parameters.InputColumnsProvider;
 import org.knime.node.parameters.NodeParametersInput;
-import org.knime.node.parameters.persistence.legacy.LegacyStringFilter;
+import org.knime.node.parameters.legacy.widget.choices.filter.LegacyStringFilter;
 import org.knime.node.parameters.widget.choices.ColumnChoicesProvider;
 
 /**

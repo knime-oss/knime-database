@@ -51,9 +51,6 @@ package org.knime.database.extension.oracle.node.connector;
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeSettings.DescriptionModification;
@@ -62,7 +59,10 @@ import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverCh
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
 import org.knime.node.parameters.widget.credentials.Credentials;
 
 /**
@@ -134,8 +134,8 @@ public final class OracleDBConnectorNodeSettings extends UnauthenticatedServerDB
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
-    AuthenticationSettings m_authentication =
-        new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
+    AuthenticationParameters m_authentication =
+        new AuthenticationParameters(AuthenticationType.USER_PWD, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
         @Override
@@ -145,9 +145,11 @@ public final class OracleDBConnectorNodeSettings extends UnauthenticatedServerDB
     }
 
     static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {
-        private static final List<AuthenticationType> TYPES = List.of(AuthenticationSettings.AuthenticationType.NONE, //
-            AuthenticationSettings.AuthenticationType.USER_PWD, //
-            AuthenticationSettings.AuthenticationType.KERBEROS);
+        private static final List<AuthenticationType> TYPES = List.of( //
+            AuthenticationParameters.AuthenticationType.NONE, //
+            AuthenticationParameters.AuthenticationType.USER_PWD, //
+            AuthenticationParameters.AuthenticationType.KERBEROS//
+        );
 
         @Override
         public List<AuthenticationType> choices(final NodeParametersInput context) {

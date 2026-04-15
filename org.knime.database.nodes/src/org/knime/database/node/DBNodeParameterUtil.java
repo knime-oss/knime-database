@@ -51,7 +51,7 @@ package org.knime.database.node;
 import java.util.Optional;
 
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.port.AbstractDBPortObject;
 import org.knime.node.parameters.NodeParametersInput;
@@ -85,7 +85,7 @@ public final class DBNodeParameterUtil {
 
         @Override
         public final Optional<DBType> computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             final var spec = getDBPortObjectSpec(context);
             if (spec.isPresent() && spec.get() instanceof AbstractDBPortObject dbSpec && dbSpec.isSessionExists()) {
                 return Optional.of(dbSpec.getDBSession().getDBType());

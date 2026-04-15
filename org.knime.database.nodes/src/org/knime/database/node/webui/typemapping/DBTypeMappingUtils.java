@@ -56,7 +56,7 @@ import java.util.function.Supplier;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
@@ -278,7 +278,7 @@ public final class DBTypeMappingUtils {
 
         @Override
         public Optional<DBType> computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             final var optSpec = getFirstDBPortSpec(context.getInPortSpecs());
             if (optSpec.isPresent()) {
                 var dbSpec = optSpec.get();

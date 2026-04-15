@@ -51,7 +51,7 @@ package org.knime.database.node.io.delete2;
 import java.sql.SQLType;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
 import org.knime.database.agent.writer.InputData;

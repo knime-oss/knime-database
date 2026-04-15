@@ -49,8 +49,8 @@
 package org.knime.database.node.manipulation.groupby.common;
 
 import org.knime.base.node.preproc.groupby.Sections.Aggregation;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.PersistArray;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.experimental.persistence.array.PersistArray;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;

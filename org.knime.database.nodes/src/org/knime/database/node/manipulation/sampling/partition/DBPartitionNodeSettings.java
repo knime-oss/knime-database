@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.manipulation.sampling.partition;
 
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeSettings;
 import org.knime.database.node.manipulation.sampling.partition.DBPartitionNodeSettings.PartitionModification;
 import org.knime.node.parameters.NodeParametersInput;

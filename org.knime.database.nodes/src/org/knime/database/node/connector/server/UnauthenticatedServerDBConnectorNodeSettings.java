@@ -50,7 +50,7 @@ package org.knime.database.node.connector.server;
 
 import java.util.Locale;
 
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
 import org.knime.node.parameters.Widget;

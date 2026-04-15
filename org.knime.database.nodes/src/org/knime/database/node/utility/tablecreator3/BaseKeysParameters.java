@@ -52,9 +52,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.booleanhelpers.DoNotPersistBoolean;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.experimental.persistence.booleanhelpers.DoNotPersistBoolean;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.ColumnsParameters;
 import org.knime.database.node.utility.tablecreator3.BaseColumnsParameters.DisabledColumnsParameters;
 import org.knime.database.node.utility.tablecreator3.BaseKeysParameters.DisabledKeysParameters.DisabledKeysParametersModifier;
@@ -189,11 +189,11 @@ abstract class BaseKeysParameters implements NodeParameters {
 
             @Override
             public Boolean computeState(final NodeParametersInput parametersInput)
-                throws StateComputationFailureException {
+                throws StateComputationAbortException {
                 final var newHasPrimaryKey =
                     Arrays.stream(m_keysParametersSupplier.get()).anyMatch(keysSetting -> keysSetting.m_primaryKey);
                 if (m_hasPrimaryKeySupplier.get() == newHasPrimaryKey) {
-                    throw new StateComputationFailureException();
+                    throw new StateComputationAbortException();
                 }
                 return newHasPrimaryKey;
             }

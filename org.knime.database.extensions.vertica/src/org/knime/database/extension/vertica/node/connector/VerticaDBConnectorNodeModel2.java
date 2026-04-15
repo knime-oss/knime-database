@@ -50,8 +50,8 @@ package org.knime.database.extension.vertica.node.connector;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.extension.vertica.Vertica;
@@ -78,7 +78,7 @@ final class VerticaDBConnectorNodeModel2
             null, null, modelSettings.m_host);
     }
 
-    private static AuthenticationType getAuthenticationType(final AuthenticationSettings authSettings) {
+    private static AuthenticationType getAuthenticationType(final AuthenticationParameters authSettings) {
         return switch (authSettings.getType()) {
             case KERBEROS -> AuthenticationType.KERBEROS;
             case USER_PWD -> AuthenticationType.USER_PWD;

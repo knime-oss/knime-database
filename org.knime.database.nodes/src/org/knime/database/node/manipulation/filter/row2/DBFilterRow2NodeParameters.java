@@ -60,13 +60,13 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.ClassIdStrategy;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DefaultClassIdStrategy;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicParameters.DynamicParametersProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.EqualsOperator;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.booleanhelpers.DoNotPersistBoolean;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.experimental.dynamic.ClassIdStrategy;
+import org.knime.node.parameters.experimental.dynamic.DefaultClassIdStrategy;
+import org.knime.node.parameters.experimental.dynamic.DynamicParameters;
+import org.knime.node.parameters.experimental.dynamic.DynamicParameters.DynamicParametersProvider;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.EqualsOperator;
+import org.knime.node.parameters.experimental.persistence.booleanhelpers.DoNotPersistBoolean;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.node.manipulation.filter.row2.parameters.DBFilterValueParameters;
@@ -288,13 +288,13 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
             }
 
             @Override
-            public DataType computeState(final NodeParametersInput context) throws StateComputationFailureException {
+            public DataType computeState(final NodeParametersInput context) throws StateComputationAbortException {
                 final var selectedColumn = m_selectedColumn.get();
                 return DataTypeProvider.columnToDataType(context, selectedColumn)
                     // setting `null` would clear the previously known data type
                     // (from the last time the dialog was applied successfully)
                     // by throwing the exception, we abort updating the data type, keeping the previous value
-                    .orElseThrow(StateComputationFailureException::new);
+                    .orElseThrow(StateComputationAbortException::new);
             }
 
             /**
@@ -502,13 +502,13 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
 
             @Override
             public DBFilterValueParameters computeParameters(final NodeParametersInput input)
-                throws StateComputationFailureException {
+                throws StateComputationAbortException {
                 final var dbType = extractDbType(input);
                 if (dbType == null) {
                     // No live DB session: abort computation to preserve the stored parameters.
                     // Without a session we cannot determine dialect-specific parameter class overrides,
                     // so returning a freshly computed result might silently drop dialect-specific configuration.
-                    throw new StateComputationFailureException();
+                    throw new StateComputationAbortException();
                 }
                 // Always prefer the live column type from the input spec so that a type change (e.g. a database
                 // that maps DATE to TIMESTAMP) is reflected immediately when the dialog opens. Fall back to the
@@ -516,7 +516,7 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
                 final var dataType = DataTypeProvider.columnToDataType(input, m_selectedColumn.get())
                     .orElseGet(m_storedOrPreviousType::get);
                 if (dataType == null) {
-                    throw new StateComputationFailureException();
+                    throw new StateComputationAbortException();
                 }
                 final var currentOperatorId = m_currentOperatorId.get();
                 final var currentParameters = m_currentValue.get();
@@ -543,7 +543,7 @@ final class DBFilterRow2NodeParameters implements NodeParameters {
              * @param dbType the database type for dialect-specific parameter class overrides, may be {@code null}
              * @return the computed filter value parameters, or {@code null} if the operator is parameterless,
              *         unsupported for the type, or unknown
-             * @throws StateComputationFailureException if the data type is {@code null} and the operator requires
+             * @throws StateComputationAbortException if the data type is {@code null} and the operator requires
              *             parameters
              */
             static DBFilterValueParameters toNewParameters(final String currentOperatorId, final DataType dataType,

@@ -53,7 +53,7 @@ import java.util.function.Supplier;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersBase;
 import org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersWithEnabledField;

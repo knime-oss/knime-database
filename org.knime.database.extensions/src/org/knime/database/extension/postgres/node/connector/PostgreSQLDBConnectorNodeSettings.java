@@ -51,9 +51,9 @@ package org.knime.database.extension.postgres.node.connector;
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeSettings.DescriptionModification;
@@ -134,8 +134,8 @@ public class PostgreSQLDBConnectorNodeSettings extends UnauthenticatedServerDBCo
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
-    AuthenticationSettings m_authentication =
-        new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
+    AuthenticationParameters m_authentication =
+        new AuthenticationParameters(AuthenticationType.USER_PWD, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends DBAuthenticationTypeModification {
 
@@ -148,8 +148,8 @@ public class PostgreSQLDBConnectorNodeSettings extends UnauthenticatedServerDBCo
     static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {
 
         private static final List<AuthenticationType> TYPES =
-            List.of(AuthenticationSettings.AuthenticationType.USER_PWD, //
-                AuthenticationSettings.AuthenticationType.KERBEROS);
+            List.of(AuthenticationParameters.AuthenticationType.USER_PWD, //
+                AuthenticationParameters.AuthenticationType.KERBEROS);
 
         @Override
         public List<AuthenticationType> choices(final NodeParametersInput context) {

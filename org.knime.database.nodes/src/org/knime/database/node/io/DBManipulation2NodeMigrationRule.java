@@ -58,7 +58,7 @@ import org.knime.database.node.io.DBManipulation2NodeSettings.ActionOnDatabaseEr
 import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils;
-import org.knime.node.parameters.persistence.legacy.LegacyColumnFilterPersistor;
+import org.knime.node.parameters.legacy.widget.choices.filter.LegacyColumnFilterPersistor;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationRule;

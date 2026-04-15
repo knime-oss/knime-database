@@ -49,8 +49,8 @@
 package org.knime.database.node.manipulation.groupby.common;
 
 import org.knime.base.node.preproc.groupby.Sections;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.persistence.PersistArray;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.experimental.persistence.array.PersistArray;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -92,7 +92,7 @@ public final class PatternAggregationParameters implements NodeParameters {
 
         @Override
         public PatternAggregatorElement computeState(final NodeParametersInput parametersInput)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             return new PatternAggregatorElement(parametersInput);
         }
 

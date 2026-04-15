@@ -54,7 +54,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
 import org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule;
 import org.knime.node.parameters.widget.credentials.Credentials;
 import org.knime.workflow.migration.MigrationException;
@@ -104,19 +104,19 @@ public class MSAccessConnectorNodeMigrationRule
         final var authSettings = settings.getAuthenticationModel();
         if (authSettings.getAuthenticationType() == AuthenticationType.CREDENTIALS) {
             newSettings.m_authentication =
-                new AuthenticationSettings(AuthenticationSettings.AuthenticationType.PWD, new Credentials());
+                new AuthenticationParameters(AuthenticationParameters.AuthenticationType.PWD, new Credentials());
             NodeSettingsMigrationVariablesUtilities.addFlowVariable(variablesTree.addConfig("authentication"),
                 "credentials", authSettings.getCredential());
         } else {
             final var credentials = new Credentials(authSettings.getUsername(), authSettings.getPassword());
             final var authType = switch (authSettings.getAuthenticationType()) {
-                case PWD -> AuthenticationSettings.AuthenticationType.PWD;
-                case NONE -> AuthenticationSettings.AuthenticationType.NONE;
+                case PWD -> AuthenticationParameters.AuthenticationType.PWD;
+                case NONE -> AuthenticationParameters.AuthenticationType.NONE;
                 default -> throw new MigrationException(
                     String.format("Cannot migrate settings since authentication type %s is no longer supported",
                         authSettings.getAuthenticationType()));
             };
-            newSettings.m_authentication = new AuthenticationSettings(authType, credentials);
+            newSettings.m_authentication = new AuthenticationParameters(authType, credentials);
         }
     }
 

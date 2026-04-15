@@ -51,8 +51,8 @@ package org.knime.database.node.manipulation.columnrename.regex;
 
 import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerNodeParametersWithLegacyReplacementStrategy2;
 import org.knime.base.node.preproc.columnrenameregex.ColumnRenameRegexNodeFactory;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
-import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeFactory;
 import org.knime.database.port.DBDataPortObject;
 
 /**

@@ -61,8 +61,8 @@ import java.util.stream.Collectors;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.CredentialsProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.DBTypes;
@@ -135,7 +135,7 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
             null, credentialsProvider, null); //TODO
     }
 
-    private static AuthenticationType getAuthenticationType(final AuthenticationSettings authSettings) {
+    private static AuthenticationType getAuthenticationType(final AuthenticationParameters authSettings) {
         return switch (authSettings.getType()) {
             case KERBEROS -> AuthenticationType.KERBEROS;
             case NONE -> AuthenticationType.NONE;

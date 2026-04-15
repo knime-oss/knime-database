@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database.nodes" version="2">
+    <resource path="src/org/knime/database/node/DBDataWebUINodeModel.java" type="org.knime.database.node.DBDataWebUINodeModel">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="DBDataWebUINodeModel(WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="DBDataWebUINodeModel(WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeModel2.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeModel2">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="AbstractDBConnectorNodeModel2(WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="AbstractDBConnectorNodeModel2(WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/SpecificDBConnectorNodeModel.java" type="org.knime.database.node.connector.SpecificDBConnectorNodeModel">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.SpecificDBConnectorNodeModel"/>
+                <message_argument value="SpecificDBConnectorNodeModel(DBType, WebUINodeConfiguration, Class&lt;T&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="SpecificDBConnectorNodeModel(DBType, WebUINodeConfiguration, Class&lt;T&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/SpecificDBConnectorNodeSettings.java" type="org.knime.database.node.connector.SpecificDBConnectorNodeSettings">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.SpecificDBConnectorNodeSettings"/>
+                <message_argument value="validateAuthType(AuthenticationSettings.AuthenticationType, List&lt;AuthenticationSettings.AuthenticationType&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="validateAuthType(AuthenticationParameters.AuthenticationType, List&lt;AuthenticationParameters.AuthenticationType&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/SpecificDBConnectorNodeSettings.java" type="org.knime.database.node.connector.SpecificDBConnectorNodeSettings$ChoicesProviderModification">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.SpecificDBConnectorNodeSettings.ChoicesProviderModification"/>
+                <message_argument value="modify(Modification.WidgetGroupModifier)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/component/DBConnectorNodeAdditionalSettingsUtils.java" type="org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils$AdditionalSettings$AdditionalSettingsModification">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils.AdditionalSettings.AdditionalSettingsModification"/>
+                <message_argument value="modify(Modification.WidgetGroupModifier)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/component/DBConnectorNodeJDBCParameter.java" type="org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter"/>
+                <message_argument value="DBConnectorNodeJDBCParameter(String, FileSelection, DBConnectorNodeJDBCParameter.PropertyType)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="DBConnectorNodeJDBCParameter(String, FileSelection, DBConnectorNodeJDBCParameter.PropertyType)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/file/FileDBConnectorNodeModel2.java" type="org.knime.database.node.connector.file.FileDBConnectorNodeModel2">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.file.FileDBConnectorNodeModel2"/>
+                <message_argument value="FileDBConnectorNodeModel2(DBType, WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="FileDBConnectorNodeModel2(DBType, WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/server/UnauthenticatedServerDBConnectorNodeModel2.java" type="org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeModel2">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeModel2"/>
+                <message_argument value="UnauthenticatedServerDBConnectorNodeModel2(DBType, WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="1143996420">
+            <message_arguments>
+                <message_argument value="UnauthenticatedServerDBConnectorNodeModel2(DBType, WebUINodeConfiguration, Class&lt;S&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/server/UnauthenticatedServerDBConnectorNodeSettings.java" type="org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings$ServerSettingsDescriptionModification">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings.ServerSettingsDescriptionModification"/>
+                <message_argument value="modify(Modification.WidgetGroupModifier)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/io/load/impl/fs/ConnectedLoaderParametersBase.java" type="org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersBase$TargetFolderModifier">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.io.load.impl.fs.ConnectedLoaderParametersBase.TargetFolderModifier"/>
+                <message_argument value="modify(Modification.WidgetGroupModifier)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/io/load/parameters/CSVFormatSettings.java" type="org.knime.database.node.io.load.parameters.CSVFormatSettings$CSVFormatSettingsModifier">
+        <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.io.load.parameters.CSVFormatSettings.CSVFormatSettingsModifier"/>
+                <message_argument value="modify(Modification.WidgetGroupModifier)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

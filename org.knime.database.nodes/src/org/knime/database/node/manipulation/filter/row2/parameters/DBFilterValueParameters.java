@@ -53,7 +53,7 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.java.DataCellToJavaConverterRegistry;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.FilterValueParameters;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.FilterValueParameters;
 
 /**
  * DB Row Filter parameters that can provide filter values as string(s) for SQL code generation.

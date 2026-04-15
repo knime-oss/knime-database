@@ -55,7 +55,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObject;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
 import org.knime.credentials.base.CredentialPortObject;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
@@ -88,7 +88,7 @@ final class MSSQLDBConnectorNodeModel2
             null, null, modelSettings.m_host);
     }
 
-    private static AuthenticationType getAuthenticationType(final AuthenticationSettings authSettings) {
+    private static AuthenticationType getAuthenticationType(final AuthenticationParameters authSettings) {
         return switch (authSettings.getType()) {
             case NONE -> AuthenticationType.NONE;
             case KERBEROS -> AuthenticationType.KERBEROS;

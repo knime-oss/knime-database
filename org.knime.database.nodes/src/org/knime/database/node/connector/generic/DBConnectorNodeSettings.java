@@ -54,11 +54,11 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
+import org.knime.node.parameters.widget.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;
@@ -212,8 +212,8 @@ final class DBConnectorNodeSettings implements NodeParameters {
 
     @Layout(AuthenticationSection.class)
     @Modification(ChangeAvailableAuthenticationModification.class)
-    AuthenticationSettings m_authentication =
-        new AuthenticationSettings(AuthenticationType.USER_PWD, new Credentials());
+    AuthenticationParameters m_authentication =
+        new AuthenticationParameters(AuthenticationType.USER_PWD, new Credentials());
 
     static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
 
@@ -226,10 +226,10 @@ final class DBConnectorNodeSettings implements NodeParameters {
     static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {
 
         private static final List<AuthenticationType> TYPES = List.of(//
-            AuthenticationSettings.AuthenticationType.USER, //
-            AuthenticationSettings.AuthenticationType.USER_PWD, //
-            AuthenticationSettings.AuthenticationType.KERBEROS, //
-            AuthenticationSettings.AuthenticationType.NONE);
+            AuthenticationParameters.AuthenticationType.USER, //
+            AuthenticationParameters.AuthenticationType.USER_PWD, //
+            AuthenticationParameters.AuthenticationType.KERBEROS, //
+            AuthenticationParameters.AuthenticationType.NONE);
 
         @Override
         public List<AuthenticationType> choices(final NodeParametersInput context) {

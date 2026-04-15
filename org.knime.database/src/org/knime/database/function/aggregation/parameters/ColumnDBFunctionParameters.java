@@ -53,11 +53,11 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetReference;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification.Modifier;
+import org.knime.node.parameters.modification.Modification.Reference;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.modification.Modification.WidgetReference;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
@@ -160,14 +160,14 @@ public final class ColumnDBFunctionParameters implements AggregationOperatorPara
         }
 
         @Override
-        public final String computeState(final NodeParametersInput context) throws StateComputationFailureException {
+        public final String computeState(final NodeParametersInput context) throws StateComputationAbortException {
             final var currentValue = m_presentValueSupplier.get();
             if (currentValue != null) {
-                throw new StateComputationFailureException();
+                throw new StateComputationAbortException();
             }
             final var choices = m_columnChoicesSupplier.get();
             if (choices.isEmpty()) {
-                throw new StateComputationFailureException();
+                throw new StateComputationAbortException();
             }
             return choose(choices);
         }

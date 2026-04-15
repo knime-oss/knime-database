@@ -53,7 +53,7 @@ import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.database.node.webui.dbtableselection.DBTableMigration;
 import org.knime.database.node.webui.dbtableselection.DBTableSelection;
 import org.knime.database.node.webui.dbtableselection.DBTableSelection.DBTableSelectionModification;

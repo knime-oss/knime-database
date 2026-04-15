@@ -48,12 +48,12 @@
  */
 package org.knime.database.node.manipulation.filter.row2.operators;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.EqualsOperator;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.GreaterThanOperator;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.GreaterThanOrEqualOperator;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.LessThanOperator;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.LessThanOrEqualOperator;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.extensions.filtervalue.builtin.NotEqualsOperator;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.EqualsOperator;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.GreaterThanOperator;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.GreaterThanOrEqualOperator;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.LessThanOperator;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.LessThanOrEqualOperator;
+import org.knime.node.parameters.experimental.dynamic.extensions.filtervalue.builtin.NotEqualsOperator;
 import org.knime.database.agent.rowfilter.DBOperators;
 
 /**

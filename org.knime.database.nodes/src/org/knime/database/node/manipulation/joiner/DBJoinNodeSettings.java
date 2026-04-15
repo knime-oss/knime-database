@@ -54,7 +54,7 @@ import java.util.stream.IntStream;
 import org.knime.base.node.util.LegacyColumnFilterMigration;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.layout.CheckboxesWithVennDiagram;
+import org.knime.node.parameters.experimental.widget.CheckboxesWithVennDiagram;
 import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.node.util.AllDBColumnsProvider;

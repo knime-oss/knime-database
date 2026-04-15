@@ -49,10 +49,10 @@
 package org.knime.database.function.aggregation.parameters;
 
 import org.knime.base.data.aggregation.AggregationOperatorParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.Modifier;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
+import org.knime.node.parameters.modification.Modification;
+import org.knime.node.parameters.modification.Modification.Modifier;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
 
 /**
  * Parameters class for aggregation functions that have a single boolean parameter determining whether

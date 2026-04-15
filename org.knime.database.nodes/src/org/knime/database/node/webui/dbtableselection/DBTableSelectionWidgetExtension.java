@@ -60,7 +60,7 @@ import java.util.Optional;
 import org.eclipse.core.runtime.FileLocator;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.extension.CustomWidgetRenderer;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.extension.DefaultNodeDialogWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.tree.TreeNode;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.extension.TreeNodeReadOnly;
 import org.knime.database.port.DBPortObject;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
@@ -76,16 +76,15 @@ import org.osgi.framework.FrameworkUtil;
  *
  * @author Paul Baernreuther (KNIME GmbH, Konstanz, Germany)
  */
-@SuppressWarnings("restriction")
 public final class DBTableSelectionWidgetExtension implements DefaultNodeDialogWidget {
 
     @Override
-    public boolean isApplicable(final TreeNode<WidgetGroup> node) {
+    public boolean isApplicable(final TreeNodeReadOnly<WidgetGroup> node) {
         return node.getRawClass().equals(DBTableSelection.class);
     }
 
     @Override
-    public CustomWidgetRenderer createRendererSpec(final TreeNode<WidgetGroup> node,
+    public CustomWidgetRenderer createRendererSpec(final TreeNodeReadOnly<WidgetGroup> node,
         final NodeParametersInput parametersInput) {
         var builder = CustomWidgetRenderer.builder(this.getClass());
         final var session = DBTableSelectionWidgetUtil.getDBSession(parametersInput);

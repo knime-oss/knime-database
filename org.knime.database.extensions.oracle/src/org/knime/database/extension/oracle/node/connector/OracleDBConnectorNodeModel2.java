@@ -50,8 +50,8 @@ package org.knime.database.extension.oracle.node.connector;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeModel2;
@@ -78,7 +78,7 @@ final class OracleDBConnectorNodeModel2
             null, null, modelSettings.m_host);
     }
 
-    private static AuthenticationType getAuthenticationType(final AuthenticationSettings authSettings) {
+    private static AuthenticationType getAuthenticationType(final AuthenticationParameters authSettings) {
         return switch (authSettings.getType()) {
             case NONE -> AuthenticationType.NONE;
             case KERBEROS -> AuthenticationType.KERBEROS;

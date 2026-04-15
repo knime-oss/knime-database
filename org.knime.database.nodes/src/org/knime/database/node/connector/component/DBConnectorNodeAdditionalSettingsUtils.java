@@ -64,8 +64,8 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DotToDashMapKeyConverter;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicSettingsWidget;
+import org.knime.node.parameters.experimental.dynamic.DotToDashMapKeyConverter;
+import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.CheckboxRendererSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.DialogElementRendererSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.IntegerRendererSpec;
@@ -73,9 +73,9 @@ import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.Number
 import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.SectionRendererSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.TextRendererSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.jsonforms.renderers.VerticalLayoutRendererSpec;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.modification.Modification;
+import org.knime.node.parameters.modification.Modification.WidgetGroupModifier;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeGroup;
@@ -100,7 +100,7 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
 
         @Override
         public AdditionalSettings computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             return new AdditionalSettings(
                 getAttributes().stream().collect(Collectors.toMap(Attribute::getId, Attribute::getDefaultValue)));
         }
@@ -122,7 +122,7 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
 
         @Override
         public List<Attribute<? extends Serializable>> computeState(final NodeParametersInput context)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             final var dbType = getDBType();
             return dbType.isPresent() ? DBConnectorNodeSettingsUtils.loadAttributes(dbType.get(), getDialect(),
                 getDriver(), getUseLatestDriver()) : List.of();
@@ -145,7 +145,7 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
 
         @Override
         public Pair<Map<String, Object>, DialogElementRendererSpec<?>>
-            computeSettingsAndDialog(final NodeParametersInput context) throws StateComputationFailureException {
+            computeSettingsAndDialog(final NodeParametersInput context) throws StateComputationAbortException {
             final List<Attribute<? extends Serializable>> attributes = getAttributes();
             final var groupedAttributes = groupAndSortAttributes(attributes);
             final var elements = new ArrayList<DialogElementRendererSpec>(groupedAttributes.size());
@@ -186,7 +186,7 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
     }
 
     private static DialogElementRendererSpec getRendererSpec(final Attribute<?> attr)
-        throws StateComputationFailureException {
+        throws StateComputationAbortException {
         if (attr.getValueType() == Integer.class) {
             return new IntegerRendererSpec() {
 
@@ -241,7 +241,7 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
             };
         } else {
             LOGGER.error("Unsupported attribute type: " + attr.getValueType());
-            throw new StateComputationFailureException();
+            throw new StateComputationAbortException();
         }
     }
 

@@ -58,11 +58,11 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.ClassIdStrategy;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DefaultClassIdStrategy;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.experimental.dynamic.ClassIdStrategy;
+import org.knime.node.parameters.experimental.dynamic.DefaultClassIdStrategy;
+import org.knime.node.parameters.experimental.dynamic.DynamicParameters;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.node.io.load.DBLoaderNode2;
@@ -113,7 +113,7 @@ public class DBLoaderNodeParameters implements NodeParameters {
         }
 
         @Override
-        public String computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
+        public String computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
             return getDBTypeOrPass(parametersInput).getId();
         }
 
@@ -192,7 +192,7 @@ public class DBLoaderNodeParameters implements NodeParameters {
 
         @Override
         public DBLoaderParameters computeParameters(final NodeParametersInput parametersInput)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             final var parameterClass = getLoaderParametersClassOrPass(parametersInput);
             final var currentValue = m_currentValue.get();
             if (currentValue != null && parameterClass.isInstance(currentValue)) {
@@ -237,7 +237,7 @@ public class DBLoaderNodeParameters implements NodeParameters {
 
     interface FallibleInputConsumer {
         void accept(NodeParametersInput input)
-            throws InvalidSettingsException, NotConfigurableException, StateComputationFailureException;
+            throws InvalidSettingsException, NotConfigurableException, StateComputationAbortException;
     }
 
     private abstract static class InitialErrorMessageProvider implements StateProvider<Optional<TextMessage.Message>> {
@@ -258,7 +258,7 @@ public class DBLoaderNodeParameters implements NodeParameters {
 
         @Override
         public Optional<Message> computeState(final NodeParametersInput parametersInput)
-            throws StateComputationFailureException {
+            throws StateComputationAbortException {
             try {
                 m_action.accept(parametersInput);
                 return Optional.empty();
@@ -271,16 +271,16 @@ public class DBLoaderNodeParameters implements NodeParameters {
     }
 
     private static Class<? extends DBLoaderParameters>
-        getLoaderParametersClassOrPass(final NodeParametersInput paramsInput) throws StateComputationFailureException {
+        getLoaderParametersClassOrPass(final NodeParametersInput paramsInput) throws StateComputationAbortException {
         try {
             return getLoaderParametersClass(paramsInput);
         } catch (InvalidSettingsException ex) {
-            throw new StateComputationFailureException();
+            throw new StateComputationAbortException();
         }
     }
 
     private static Class<? extends DBLoaderParameters> getLoaderParametersClass(final NodeParametersInput paramsInput)
-        throws InvalidSettingsException, StateComputationFailureException {
+        throws InvalidSettingsException, StateComputationAbortException {
         final var loaderNode = getLoaderNodeOrPass(paramsInput);
         final var parameterClass = loaderNode.getParametersClass();
         if (parameterClass == null) {
@@ -293,16 +293,16 @@ public class DBLoaderNodeParameters implements NodeParameters {
     }
 
     private static DBLoaderNode2<?, ?> getLoaderNodeOrPass(final NodeParametersInput paramsInput)
-        throws StateComputationFailureException {
+        throws StateComputationAbortException {
         try {
             return getLoaderNode(paramsInput);
         } catch (InvalidSettingsException ex) {
-            throw new StateComputationFailureException();
+            throw new StateComputationAbortException();
         }
     }
 
     private static DBLoaderNode2<?, ?> getLoaderNode(final NodeParametersInput paramsInput)
-        throws InvalidSettingsException, StateComputationFailureException {
+        throws InvalidSettingsException, StateComputationAbortException {
         final DBType dbType = getDBTypeOrPass(paramsInput);
         final var loaderNode =
             REGISTRY.getImplementations().containsKey(dbType) ? REGISTRY.getImplementation(dbType) : null;
@@ -314,25 +314,25 @@ public class DBLoaderNodeParameters implements NodeParameters {
     }
 
     private static DBType getDBTypeOrPass(final NodeParametersInput paramsInput)
-        throws StateComputationFailureException {
+        throws StateComputationAbortException {
         try {
             return getDBType(paramsInput);
         } catch (InvalidSettingsException ex) {
-            throw new StateComputationFailureException();
+            throw new StateComputationAbortException();
         }
     }
 
     private static DBType getDBType(final NodeParametersInput paramsInput)
-        throws InvalidSettingsException, StateComputationFailureException {
+        throws InvalidSettingsException, StateComputationAbortException {
         return getSessionSummaryOrPass(paramsInput).getDBType();
     }
 
     private static DBSessionSummary getSessionSummaryOrPass(final NodeParametersInput paramsInput)
-        throws StateComputationFailureException {
+        throws StateComputationAbortException {
         try {
             return getSessionSummary(paramsInput);
         } catch (InvalidSettingsException | NotConfigurableException ex) {
-            throw new StateComputationFailureException();
+            throw new StateComputationAbortException();
         }
     }
 

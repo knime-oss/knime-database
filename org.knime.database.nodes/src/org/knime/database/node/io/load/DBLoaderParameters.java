@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.io.load;
 
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicParameters.DynamicNodeParameters;
+import org.knime.node.parameters.experimental.dynamic.DynamicParameters.DynamicNodeParameters;
 import org.knime.database.node.io.load.parameters.DBLoaderParametersBase;
 
 /**

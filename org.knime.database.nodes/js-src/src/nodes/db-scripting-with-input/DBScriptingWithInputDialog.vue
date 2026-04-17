@@ -1,12 +1,9 @@
 <script lang="ts">
 /**
- * DBLooper - Main dialog component for the DB Looper node
+ * DBScriptingWithInputDialog - Shared dialog component for DB nodes that provide
+ * a SQL scripting editor with an input pane, database browser, and node parameters panel.
  *
- * Provides a SQL scripting editor with:
- * - SQL code editor with syntax highlighting
- * - Database browser to select database objects
- * - Input/Output pane for displaying inputs
- * - Node parameters panel for configuring additional node settings
+ * Used by: DB Looper, DB Row Manipulator, DB Parameterized Query Reader
  */
 export default {};
 </script>

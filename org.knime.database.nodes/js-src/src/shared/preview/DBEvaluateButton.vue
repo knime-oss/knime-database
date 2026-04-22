@@ -10,19 +10,16 @@ export default {};
 </script>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 
-import { Button, LoadingIcon, Tooltip } from "@knime/components";
+import { KdsButton } from "@knime/kds-components";
 import { editor, getScriptingService } from "@knime/scripting-editor";
-import CancelIcon from "@knime/styles/img/icons/circle-close.svg";
-import PlayIcon from "@knime/styles/img/icons/play.svg";
 
 import {
   previewState,
   setOkayState,
   setRunningState,
 } from "@/shared/preview/preview-state";
-import { getDBInitialData } from "../db-initial-data";
 
 const { showButtonText } = defineProps<{
   /**
@@ -32,43 +29,25 @@ const { showButtonText } = defineProps<{
 }>();
 
 const mainEditorState = editor.useMainCodeEditorStore();
-const initialData = getDBInitialData();
-const mouseOverEvaluate = ref(false);
 
 // Compute if query is currently running
 const isRunning = computed(() => previewState.value.state === "running");
 
-// Compute error message for disabled state
-const disabledErrorReason = initialData.isSessionActive
-  ? ""
-  : "Database connection not available. Execute the DB connector node again.";
-
-// Compute button text with hover-to-cancel logic
+// Compute button text based on running state
 const buttonText = computed(() => {
   if (!showButtonText) {
     return "";
   }
 
-  if (isRunning.value) {
-    return mouseOverEvaluate.value ? "Cancel" : "Running…";
-  } else {
-    return "Evaluate";
-  }
+  return isRunning.value ? "Cancel" : "Evaluate";
 });
-
-const onHoverEvaluateButton = (type: "mouseover" | "mouseleave") => {
-  mouseOverEvaluate.value = type === "mouseover";
-};
 
 /**
  * Evaluates the SQL query for preview
- * Sends the current editor text to the backend service for execution
- * Only executes if database session is active
+ * Sends the current editor text to the backend service for execution.
+ * Even if the database session is inactive, the backend reports a user-facing error.
  */
 const evaluatePreview = () => {
-  if (!initialData.isSessionActive) {
-    return;
-  }
   // Set the preview state to running
   setRunningState();
   // Call the backend service to execute SQL query for preview
@@ -94,35 +73,10 @@ const handleButtonClick = () => {
 </script>
 
 <template>
-  <Tooltip class="tp-message" :text="disabledErrorReason">
-    <Button
-      primary
-      compact
-      :disabled="!initialData.isSessionActive"
-      @click="handleButtonClick"
-      @mouseover="onHoverEvaluateButton('mouseover')"
-      @mouseleave="onHoverEvaluateButton('mouseleave')"
-    >
-      <div class="evaluate-button">
-        <PlayIcon v-if="!isRunning" />
-        <LoadingIcon v-else-if="!mouseOverEvaluate" />
-        <CancelIcon v-else />
-      </div>
-      {{ buttonText }}
-    </Button>
-  </Tooltip>
+  <KdsButton
+    :label="buttonText"
+    :leading-icon="isRunning ? 'x-close' : 'execute'"
+    size="medium"
+    @click="handleButtonClick"
+  />
 </template>
-
-<style lang="postcss" scoped>
-/* css to display button in line with the play icon */
-.evaluate-button {
-  display: inline;
-}
-
-.tp-message :deep(.text) {
-  /**
-   * TODO (AP-21073): :deep() to override Tooltip's nowrap and prevent long error messages from being truncated
-   */
-  white-space: normal;
-}
-</style>

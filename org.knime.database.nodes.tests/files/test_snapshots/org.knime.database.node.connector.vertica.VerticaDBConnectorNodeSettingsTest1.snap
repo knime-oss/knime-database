@@ -218,7 +218,7 @@
               "attributes" : {
                 "type" : "object",
                 "title" : "Additional settings",
-                "description" : "This tab allows you to define KNIME framework properties such as connection handling, advanced SQL dialect settings or logging options. The available properties depend on the selected database type and driver.\nFor more information about the supported parameters see the <a href=\"https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab\">KNIME Database Extension Guide.</a>\n",
+                "description" : "This tab allows you to define KNIME framework properties such as connection handling, advanced SQL dialect settings or logging options. The available properties depend on the selected database type and driver.\nFor more information about the supported parameters see the <a href=\"https://docs.knime.com/latest/db_extension_guide/index.html#advanced-tab\">KNIME Database Extension Guide.</a>\n",
                 "default" : { }
               }
             },

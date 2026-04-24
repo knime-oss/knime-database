@@ -142,7 +142,7 @@
             </description>
             <option name="Advanced Parameters">
                 For more information about the supported parameters see the 
-                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab">KNIME Database Extension Guide.</a>
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced-tab">KNIME Database Extension Guide.</a>
             </option>
         </tab>
         <tab name="Input Type Mapping">

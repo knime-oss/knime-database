@@ -289,7 +289,7 @@ public final class DBConnectorNodeAdditionalSettingsUtils {
                 dialect settings or logging options. The available properties depend on the selected database type \
                 and driver.
                 For more information about the supported parameters see the <a href="https://docs.knime.com/latest/\
-                db_extension_guide/index.html#advanced_tab">KNIME Database Extension Guide.</a>
+                db_extension_guide/index.html#advanced-tab">KNIME Database Extension Guide.</a>
                 """)
         @DotToDashMapKeyConverter
         @Modification.WidgetReference(AttributesRef.class)

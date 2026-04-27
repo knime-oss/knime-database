@@ -100,7 +100,7 @@ public class NoLiveDBSessionMessageProvider
         }
         if (isCheckSessionExists() && spec instanceof DBDataPortObjectSpec dbSpec && !dbSpec.isSessionExists()) {
             return Optional.of(new TextMessage.Message("No live database session available",
-                "The connected database session is not available. Execute the upstream nodes.",
+                "The connected database session is not available. Re-execute the upstream DB connector.",
                 MessageType.WARNING));
         }
         return Optional.empty();

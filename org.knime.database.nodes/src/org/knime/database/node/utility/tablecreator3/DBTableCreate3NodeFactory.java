@@ -161,4 +161,5 @@ public class DBTableCreate3NodeFactory extends ConfigurableNodeFactory<DBTableCr
     protected boolean hasDialog() {
         return true;
     }
+
 }

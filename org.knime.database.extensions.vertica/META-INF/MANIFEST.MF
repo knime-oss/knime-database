@@ -11,7 +11,7 @@ Require-Bundle: org.knime.database;bundle-version="[5.11.0,6.0.0)",
  org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)",
  org.knime.base;bundle-version="[5.11.0,6.0.0)",
  org.knime.workflow.migration;bundle-version="[5.11.0,6.0.0)",
- org.knime.core.ui;bundle-version="[5.11.0,6.0.0)",
+ org.knime.core.ui;bundle-version="[6.0.0,7.0.0)",
  org.knime.filehandling.core;bundle-version="[5.11.0,6.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy

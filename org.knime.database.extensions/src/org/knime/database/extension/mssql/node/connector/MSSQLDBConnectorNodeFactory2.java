@@ -145,4 +145,5 @@ public class MSSQLDBConnectorNodeFactory2 extends ConfigurableNodeFactory<MSSQLD
     public NodeDialog createNodeDialog() {
         return new DefaultNodeDialog(SettingsType.MODEL, MSSQLDBConnectorNodeSettings.class);
     }
+
 }

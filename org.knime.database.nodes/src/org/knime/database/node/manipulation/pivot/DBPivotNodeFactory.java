@@ -152,6 +152,11 @@ public final class DBPivotNodeFactory extends NodeFactory<DBPivotNodeModel> impl
     }
 
     @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
+    }
+
+    @Override
     public NodeDialog createNodeDialog() {
         return new DefaultNodeDialog(SettingsType.MODEL, DBPivotNodeParameters.class);
     }

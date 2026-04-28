@@ -62,10 +62,7 @@ import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
 import org.knime.core.webui.node.dialog.SettingsType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultKaiNodeInterface;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterface;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterfaceFactory;
 import org.knime.database.node.manipulation.binning.auto.DBBinnerAutoNodeFactory;
 import org.knime.database.node.manipulation.binning.numeric.DBBinnerNumericNodeFactory;
 import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
@@ -80,7 +77,7 @@ import org.xml.sax.SAXException;
  * @author Paul Baernreuther
  */
 public class DBBinnerNodeFactory extends NodeFactory<DBBinnerNodeModel>
-    implements NodeDialogFactory, KaiNodeInterfaceFactory {
+    implements NodeDialogFactory {
 
     @Override
     public DBBinnerNodeModel createNodeModel() {
@@ -106,12 +103,6 @@ public class DBBinnerNodeFactory extends NodeFactory<DBBinnerNodeModel>
     public final DefaultNodeDialog createNodeDialog() {
         return new DefaultNodeDialog(SettingsType.MODEL, DBBinnerNodeParameters.class);
     }
-
-    @Override
-    public KaiNodeInterface createKaiNodeInterface() {
-        return new DefaultKaiNodeInterface(Map.of(SettingsType.MODEL, DBBinnerNodeParameters.class));
-    }
-
     @Override
     protected final NodeDialogPane createNodeDialogPane() {
         return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());

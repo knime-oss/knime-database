@@ -72,4 +72,10 @@ public abstract class SQLEditorNodeFactory<T extends NodeModel> extends NodeFact
     public final NodeDialogPane createNodeDialogPane() { // NOSONAR - need to override the deprecated method here
         return NodeDialogManager.createLegacyFlowVariableNodeDialog(createNodeDialog());
     }
+
+    @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
+    }
+
 }

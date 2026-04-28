@@ -267,4 +267,9 @@ public final class DBRowDeleterNodeFactory extends DefaultNodeFactory {
             return container.finish();
         }
     }
+
+    @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
+    }
 }

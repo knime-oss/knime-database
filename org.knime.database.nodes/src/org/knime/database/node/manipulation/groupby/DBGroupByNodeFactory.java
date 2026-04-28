@@ -181,6 +181,11 @@ public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> 
     }
 
     @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
+    }
+
+    @Override
     public NodeDialog createNodeDialog() {
         return new DefaultNodeDialog(SettingsType.MODEL, DBGroupByNodeParameters.class);
     }

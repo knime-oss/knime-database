@@ -111,4 +111,10 @@ public class DBLoaderNodeFactory2 extends ConfigurableNodeFactory<DBLoaderNodeMo
     public NodeDialog createNodeDialog() {
         return new DefaultNodeDialog(SettingsType.MODEL, DBLoaderNodeParameters.class);
     }
+
+    @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
+    }
+
 }

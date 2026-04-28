@@ -63,11 +63,11 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.rowfilter.DBRowFilter;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionSummary;
-import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.DefaultModel.ConfigureInput;
 import org.knime.node.DefaultModel.ConfigureOutput;
@@ -255,5 +255,10 @@ public final class DBFilterRow2NodeFactory extends DefaultNodeFactory {
         CheckUtils.checkArgument(settings.m_predicates != null && settings.m_predicates.length > 0,
             "No filter criteria specified"); // already checked by execute earlier
         return DBRowFilterUtil.convertToLegacyNode(settings.m_predicates, settings.m_matchCriteria.isAnd());
+    }
+
+    @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
     }
 }

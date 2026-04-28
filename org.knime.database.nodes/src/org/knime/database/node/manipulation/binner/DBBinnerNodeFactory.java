@@ -52,7 +52,6 @@ import static org.knime.node.impl.description.PortDescription.fixedPort;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.xmlbeans.XmlException;
 import org.knime.core.node.NodeDescription;

@@ -134,19 +134,6 @@ public abstract class SQLEditorPreviewScriptingService extends SQLEditorScriptin
         }
 
         /**
-         * @return the DBPortObject from the DB input port
-         * @throws IllegalStateException if no valid DB connection is available (this should be prevented by disabling
-         *             the preview evaluation in this case)
-         */
-        private DBPortObject getDBPortObject() {
-            if (m_dbPortObject.isPresent()) {
-                return m_dbPortObject.get();
-            }
-            // this should never happen because the preview evaluation is disabled if the input is not usable
-            throw new IllegalStateException("No valid database connection available.");
-        }
-
-        /**
          * Runs the preview query and updates the status. This method handles all execution logic including setup and
          * cleanup of the execution monitor.
          *
@@ -155,11 +142,24 @@ public abstract class SQLEditorPreviewScriptingService extends SQLEditorScriptin
         private void runPreviewAndUpdateStatus(final String configuredQuery) {
             final var execMonitor = new ExecutionMonitor();
 
+            if (m_dbPortObject.isEmpty()) {
+                m_tablePreview.updateTable(null);
+                updatePreviewStatus(PreviewResult
+                    .error("No database connection available. Connect and execute the predecessor node first."));
+                return;
+            }
+            var dbPort = m_dbPortObject.get();
+
+            if (!dbPort.isSessionExists()) {
+                m_tablePreview.updateTable(null);
+                updatePreviewStatus(PreviewResult
+                    .error("The database session is no longer available. Re-execute the predecessor node."));
+                return;
+            }
+            var session = dbPort.getDBSession();
+
             // Register this execution monitor for cancellation support
             m_currentExecutionMonitor.set(execMonitor);
-
-            var dbPort = getDBPortObject();
-            var session = dbPort.getDBSession();
 
             // Create a limited version of the query
             var resolvedQuery = resolveQuery(configuredQuery);

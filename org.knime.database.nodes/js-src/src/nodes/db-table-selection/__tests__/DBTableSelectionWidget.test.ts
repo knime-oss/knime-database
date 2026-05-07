@@ -96,8 +96,8 @@ const createMockControl = (
   changeValue: vi.fn(),
   handleChange: vi.fn(),
   disabled: false,
-  isValid: true,
-  messages: { errors: [] },
+  error: false,
+  subText: undefined,
   onRegisterValidation: vi.fn(),
 });
 

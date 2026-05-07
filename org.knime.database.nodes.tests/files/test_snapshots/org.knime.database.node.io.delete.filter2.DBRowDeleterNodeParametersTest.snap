@@ -5,6 +5,7 @@
         "catalogName" : "",
         "tableName" : ""
       },
+      "deleteMode" : "MATCHING_ROWS",
       "matchCriteria" : "AND",
       "predicates" : [ ],
       "appendStatus" : true,
@@ -19,6 +20,9 @@
       "model" : {
         "type" : "object",
         "properties" : {
+          "allRowsWarningMessage" : {
+            "type" : "object"
+          },
           "appendError" : {
             "type" : "boolean",
             "title" : "Append error column (to KNIME table)",
@@ -30,6 +34,18 @@
             "title" : "Append status column (to KNIME table)",
             "description" : "If selected, it adds an extra column to the output table. The status column is the number of rows affected by the SQL statement. A number greater than or equal to zero indicates that the command was processed successfully and is an update count giving the number of rows in the database that were affected by the command's execution. A value of -2 indicates that the command was processed successfully but that the number of rows affected is unknown.\n",
             "default" : true
+          },
+          "deleteMode" : {
+            "oneOf" : [ {
+              "const" : "MATCHING_ROWS",
+              "title" : "Matching rows"
+            }, {
+              "const" : "ALL_ROWS",
+              "title" : "All rows"
+            } ],
+            "title" : "Mode",
+            "description" : "Controls the scope of the delete operation. Switch to \"All rows\" to truncate the entire table without configuring filter criteria.\n<ul>\n<li><b>Matching rows</b>: Delete only rows that match the configured filter criteria.</li>\n<li><b>All rows</b>: Delete all rows in the table.</li>\n</ul>",
+            "default" : "MATCHING_ROWS"
           },
           "errorColumn" : {
             "type" : "string",
@@ -162,6 +178,30 @@
       "type" : "Section",
       "elements" : [ {
         "type" : "Control",
+        "scope" : "#/properties/model/properties/deleteMode",
+        "options" : {
+          "format" : "valueSwitch"
+        }
+      }, {
+        "type" : "Control",
+        "id" : "#/properties/model/properties/allRowsWarningMessage",
+        "options" : {
+          "format" : "textMessage"
+        },
+        "providedOptions" : [ "message" ],
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/deleteMode",
+            "schema" : {
+              "oneOf" : [ {
+                "const" : "ALL_ROWS"
+              } ]
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
         "scope" : "#/properties/model/properties/matchCriteria",
         "options" : {
           "format" : "valueSwitch"
@@ -169,10 +209,20 @@
         "rule" : {
           "effect" : "SHOW",
           "condition" : {
-            "scope" : "#/properties/model/properties/predicates",
-            "schema" : {
-              "minItems" : 2
-            }
+            "type" : "AND",
+            "conditions" : [ {
+              "scope" : "#/properties/model/properties/deleteMode",
+              "schema" : {
+                "oneOf" : [ {
+                  "const" : "MATCHING_ROWS"
+                } ]
+              }
+            }, {
+              "scope" : "#/properties/model/properties/predicates",
+              "schema" : {
+                "minItems" : 2
+              }
+            } ]
           }
         }
       }, {
@@ -231,7 +281,18 @@
           "arrayElementTitle" : "Criterion",
           "showSortButtons" : true
         },
-        "providedOptions" : [ "elementDefaultValue" ]
+        "providedOptions" : [ "elementDefaultValue" ],
+        "rule" : {
+          "effect" : "HIDE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/deleteMode",
+            "schema" : {
+              "oneOf" : [ {
+                "const" : "ALL_ROWS"
+              } ]
+            }
+          }
+        }
       } ]
     }, {
       "label" : "Output",
@@ -293,6 +354,8 @@
               "tableName" : { }
             }
           },
+          "deleteMode" : { },
+          "allRowsWarningMessage" : { },
           "matchCriteria" : { },
           "predicates" : {
             "type" : "array",
@@ -344,6 +407,13 @@
         },
         "operator" : "EQ"
       }
+    } ]
+  }, {
+    "id" : "#/properties/model/properties/allRowsWarningMessage",
+    "providedOptionName" : "message",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : null
     } ]
   } ],
   "globalUpdates" : [ {

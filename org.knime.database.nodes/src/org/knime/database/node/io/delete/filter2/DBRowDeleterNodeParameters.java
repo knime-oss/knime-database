@@ -61,6 +61,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
+import org.knime.database.node.manipulation.filter.operators.FilterOperators;
 import org.knime.database.node.manipulation.filter.parameters.DBFilterValueParameters;
 import org.knime.database.node.manipulation.filter.row2.DBRowFilterUtil;
 import org.knime.database.node.util.DBTableColumnsProvider;
@@ -74,7 +75,6 @@ import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
 import org.knime.node.parameters.experimental.dynamic.DynamicParameters;
-import org.knime.database.node.manipulation.filter.operators.FilterOperators;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.HorizontalLayout;
 import org.knime.node.parameters.layout.Layout;
@@ -130,21 +130,76 @@ final class DBRowDeleterNodeParameters implements NodeParameters {
         }
     }
 
+    enum DeleteMode {
+            @Label(value = "Matching rows", description = "Delete only rows that match the configured filter criteria.")
+            MATCHING_ROWS, //
+            @Label(value = "All rows", description = "Delete all rows in the table.")
+            ALL_ROWS;
+    }
+
+    interface DeleteModeRef extends ParameterReference<DeleteMode> {
+    }
+
+    static final class IsAllRowsMode implements EffectPredicateProvider {
+        @Override
+        public EffectPredicate init(final EffectPredicateProvider.PredicateInitializer i) {
+            return i.getEnum(DeleteModeRef.class).isOneOf(DeleteMode.ALL_ROWS);
+        }
+    }
+
+    static final class AllRowsWarningProvider implements StateProvider<Optional<TextMessage.Message>> {
+
+        private Supplier<String> m_tableName;
+
+        @Override
+        public void init(final StateProvider.StateProviderInitializer initializer) {
+            initializer.computeBeforeOpenDialog();
+            m_tableName = initializer.computeFromValueSupplier(TableNameValueRef.class);
+        }
+
+        @Override
+        public Optional<TextMessage.Message> computeState(final NodeParametersInput context) {
+            final var tableName = m_tableName.get();
+            if (tableName == null || tableName.isBlank()) {
+                return Optional.empty();
+            }
+            return Optional.of(new TextMessage.Message(
+                String.format("All rows in table \"%s\" will be permanently deleted on execute", tableName),
+                "To delete only specific rows, switch to Matching rows", TextMessage.MessageType.WARNING));
+        }
+    }
+
     // The DBTableSelectionWidgetExtension renders the "no session" warning inside the widget itself.
     @Layout(TableSection.class)
     DBTableSelection m_tableSelection = new DBTableSelection();
 
-    DBRowDeleterNodeParameters() {
-        m_predicates = new FilterCriterion[0];
-    }
-
     @Override
     public void validate() throws InvalidSettingsException {
         m_tableSelection.validateSchemaAndTable();
-        for (final var criterion : m_predicates) {
-            criterion.validate();
+        if (m_deleteMode == DeleteMode.MATCHING_ROWS) {
+            if (m_predicates == null || m_predicates.length == 0) {
+                throw new InvalidSettingsException(
+                    "At least one filter criterion is required in \"Matching rows\" mode.");
+            }
+            for (final var criterion : m_predicates) {
+                criterion.validate();
+            }
         }
     }
+
+    @Widget(title = "Mode", description = """
+            Controls the scope of the delete operation. \
+            Switch to "All rows" to truncate the entire table without configuring filter criteria.\
+            """)
+    @ValueSwitchWidget
+    @Layout(DeleteSection.class)
+    @ValueReference(DeleteModeRef.class)
+    DeleteMode m_deleteMode = DeleteMode.MATCHING_ROWS;
+
+    @TextMessage(AllRowsWarningProvider.class)
+    @Effect(predicate = IsAllRowsMode.class, type = EffectType.SHOW)
+    @Layout(DeleteSection.class)
+    Void m_allRowsWarningMessage;
 
     @Widget(title = "Match row if matched by", description = """
             Match the row if all or any criteria match:
@@ -155,7 +210,7 @@ final class DBRowDeleterNodeParameters implements NodeParameters {
                 criteria matches (union of matches)</li>
             </ul>
             """)
-    @Effect(predicate = HasMultipleFilterConditions.class, type = EffectType.SHOW)
+    @Effect(predicate = ShowMatchCriteriaMode.class, type = EffectType.SHOW)
     @ValueSwitchWidget
     @Layout(DeleteSection.class)
     Criteria m_matchCriteria = Criteria.AND;
@@ -218,10 +273,6 @@ final class DBRowDeleterNodeParameters implements NodeParameters {
                 return DataTypeProvider.columnToDataType(context, column, m_tableName.get(), m_schemaName.get());
             }
         }
-
-
-
-
 
         /**
          * Issues the single DB metadata query for the selected column+table+schema and stores the combined result so
@@ -384,7 +435,7 @@ final class DBRowDeleterNodeParameters implements NodeParameters {
 
             @Override
             protected void initTableSource(final StateProvider.StateProviderInitializer initializer) {
-                m_tableName = initializer.computeFromValueSupplier(TableNameValueRef.class);
+                m_tableName = initializer.getValueSupplier(TableNameValueRef.class);
                 m_schemaName = initializer.computeFromValueSupplier(SchemaNameValueRef.class);
             }
 
@@ -500,10 +551,11 @@ final class DBRowDeleterNodeParameters implements NodeParameters {
     interface PredicatesRef extends ParameterReference<FilterCriterion[]> {
     }
 
-    static final class HasMultipleFilterConditions implements EffectPredicateProvider {
+    static final class ShowMatchCriteriaMode implements EffectPredicateProvider {
         @Override
         public EffectPredicate init(final EffectPredicateProvider.PredicateInitializer i) {
-            return i.getArray(PredicatesRef.class).hasMultipleItems();
+            return i.getEnum(DeleteModeRef.class).isOneOf(DeleteMode.MATCHING_ROWS)
+                .and(i.getArray(PredicatesRef.class).hasMultipleItems());
         }
     }
 
@@ -531,6 +583,7 @@ final class DBRowDeleterNodeParameters implements NodeParameters {
         elementDefaultValueProvider = DefaultFilterCriterionProvider.class)
     @ValueReference(PredicatesRef.class)
     @Layout(DeleteSection.class)
+    @Effect(predicate = IsAllRowsMode.class, type = EffectType.HIDE)
     FilterCriterion[] m_predicates = new FilterCriterion[0];
 
     interface AppendStatusReference extends BooleanReference {

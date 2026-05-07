@@ -50,11 +50,12 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
@@ -83,6 +84,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.node.TestConstants;
 import org.knime.database.node.io.delete.filter2.DBRowDeleterNodeParameters.Criteria;
+import org.knime.database.node.io.delete.filter2.DBRowDeleterNodeParameters.DeleteMode;
 import org.knime.database.node.io.delete.filter2.DBRowDeleterNodeParameters.FilterCriterion;
 import org.knime.database.node.manipulation.filter.DBFilterOperatorRegistry;
 import org.knime.database.node.manipulation.filter.parameters.DBFilterValueParameters;
@@ -173,8 +175,8 @@ class DBRowDeleterNodeFactoryTest {
     }
 
     @Test
-    void configureWithNoPredicatesSetsWarning() throws InvalidSettingsException {
-        // Warning is set regardless of whether a live session is present
+    void configureWithNoPredicatesSkipsMetadataValidation() throws InvalidSettingsException {
+        // No-predicates + MATCHING_ROWS: configure completes without warning (validation catches this at apply-time)
         final var spec = buildUnconnectedSessionPortObjectSpec();
         final var settings = settingsFor(TABLE);
         final var input = configureInputWith(spec, settings);
@@ -182,7 +184,20 @@ class DBRowDeleterNodeFactoryTest {
 
         DBRowDeleterNodeFactory.configure(input, output);
 
-        verify(output).setWarningMessage(argThat(msg -> msg.contains("All rows")));
+        verify(output, never()).setWarningMessage(anyString());
+    }
+
+    @Test
+    void configureWithAllRowsModeSetsNoWarning() throws InvalidSettingsException {
+        final var spec = buildUnconnectedSessionPortObjectSpec();
+        final var settings = settingsFor(TABLE);
+        settings.m_deleteMode = DeleteMode.ALL_ROWS;
+        final var input = configureInputWith(spec, settings);
+        final var output = mock(ConfigureOutput.class);
+
+        DBRowDeleterNodeFactory.configure(input, output);
+
+        verify(output, never()).setWarningMessage(anyString());
     }
 
     @Test
@@ -225,20 +240,27 @@ class DBRowDeleterNodeFactoryTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void executeWithNoPredicatesDeletesAllRowsAndWarns()
+    void executeWithNoPredicatesInMatchingRowsModeThrows() throws KNIMEException, CanceledExecutionException {
+        assertThrows(IllegalStateException.class,
+            () -> DBRowDeleterNodeFactory.execute(executeInputWith(buildSessionPortObject(), settingsFor(TABLE)),
+                executeOutputIgnoring()),
+            "Expected IllegalStateException when MATCHING_ROWS has no criteria");
+    }
+
+    @Test
+    void executeWithAllRowsModeDeletesAllRowsWithoutWarning()
         throws KNIMEException, CanceledExecutionException, SQLException {
         DBHelper.execute("INSERT INTO " + TABLE + " VALUES (1, 'alice'), (2, 'bob')");
 
         final var warningRef = new AtomicReference<String>();
-        final var statusRef = new AtomicReference<BufferedDataTable>();
+        final var settings = settingsFor(TABLE);
+        settings.m_deleteMode = DeleteMode.ALL_ROWS;
 
-        DBRowDeleterNodeFactory.execute(executeInputWith(buildSessionPortObject(), settingsFor(TABLE)),
-            executeOutputCapturing(statusRef, warningRef));
+        DBRowDeleterNodeFactory.execute(executeInputWith(buildSessionPortObject(), settings),
+            executeOutputCapturing(new AtomicReference<>(), warningRef));
 
-        assertThat(warningRef.get(), containsString("all rows"));
+        assertThat(warningRef.get(), is(nullValue()));
         assertThat(DBHelper.executeQuery("SELECT * FROM PUBLIC." + TABLE), arrayWithSize(0));
-        assertThat(statusRef.get().getSpec().getNumColumns(), equalTo(2));
-        assertThat(statusRef.get().size(), equalTo(1L));
     }
 
     @Test
@@ -293,7 +315,7 @@ class DBRowDeleterNodeFactoryTest {
     void executeStatusTableHasDefaultColumnNames() throws KNIMEException, CanceledExecutionException {
         final var statusRef = new AtomicReference<BufferedDataTable>();
 
-        DBRowDeleterNodeFactory.execute(executeInputWith(buildSessionPortObject(), settingsFor(TABLE)),
+        DBRowDeleterNodeFactory.execute(executeInputWith(buildSessionPortObject(), settingsForAllRows(TABLE)),
             executeOutputCapturing(statusRef, new AtomicReference<>()));
 
         final var spec = statusRef.get().getSpec();
@@ -304,7 +326,7 @@ class DBRowDeleterNodeFactoryTest {
 
     @Test
     void executeStatusTableUsesConfiguredColumnNames() throws KNIMEException, CanceledExecutionException {
-        final var settings = settingsFor(TABLE);
+        final var settings = settingsForAllRows(TABLE);
         settings.m_statusColumn = "MyStatus";
         settings.m_errorColumn = "MyError";
 
@@ -319,7 +341,7 @@ class DBRowDeleterNodeFactoryTest {
 
     @Test
     void executeStatusTableOmitsDisabledColumns() throws KNIMEException, CanceledExecutionException {
-        final var settings = settingsFor(TABLE);
+        final var settings = settingsForAllRows(TABLE);
         settings.m_appendStatus = false;
         settings.m_appendError = false;
 
@@ -423,6 +445,13 @@ class DBRowDeleterNodeFactoryTest {
         final var settings = new DBRowDeleterNodeParameters();
         settings.m_tableSelection = new DBTableSelection(tableName);
         settings.m_predicates = criteria;
+        return settings;
+    }
+
+    private static DBRowDeleterNodeParameters settingsForAllRows(final String tableName) {
+        final var settings = new DBRowDeleterNodeParameters();
+        settings.m_tableSelection = new DBTableSelection(tableName);
+        settings.m_deleteMode = DeleteMode.ALL_ROWS;
         return settings;
     }
 

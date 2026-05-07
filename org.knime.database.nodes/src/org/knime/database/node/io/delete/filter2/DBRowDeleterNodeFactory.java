@@ -147,10 +147,7 @@ public final class DBRowDeleterNodeFactory extends DefaultNodeFactory {
         output.setOutSpec(0, createStatusTableSpec(settings));
         output.setOutSpec(1, inSpec);
 
-        if (settings.m_predicates == null || settings.m_predicates.length == 0) {
-            output
-                .setWarningMessage("No filter criteria specified. All rows in table \"%s\" will be deleted on execute."
-                    .formatted(settings.m_tableSelection.getTableName()));
+        if (settings.m_deleteMode == DBRowDeleterNodeParameters.DeleteMode.ALL_ROWS) {
             return;
         }
 
@@ -216,10 +213,11 @@ public final class DBRowDeleterNodeFactory extends DefaultNodeFactory {
         final var tableSelection = settings.m_tableSelection;
         try {
             final Node conditionRoot;
-            if (settings.m_predicates == null || settings.m_predicates.length == 0) {
-                output.setWarningMessage("No filter criteria specified. Deleting all rows in table \"%s\"."
-                    .formatted(tableSelection.getTableName()));
+            if (settings.m_deleteMode == DBRowDeleterNodeParameters.DeleteMode.ALL_ROWS) {
                 conditionRoot = null;
+            } else if (settings.m_predicates == null || settings.m_predicates.length == 0) {
+                throw new IllegalStateException("No filter criteria configured in \"Matching rows\" mode. "
+                    + "This should have been caught by validation.");
             } else {
                 conditionRoot =
                     DBRowFilterUtil.convertToLegacyNode(settings.m_predicates, settings.m_matchCriteria.isAnd());

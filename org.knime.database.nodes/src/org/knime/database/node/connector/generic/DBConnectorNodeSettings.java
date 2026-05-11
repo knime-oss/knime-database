@@ -54,11 +54,6 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
-import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
-import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
-import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationTypeModification;
-import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;
@@ -81,9 +76,11 @@ import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.ParameterReference;
@@ -95,6 +92,9 @@ import org.knime.node.parameters.widget.choices.ChoicesProvider;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationTypeModification;
 import org.knime.node.parameters.widget.credentials.Credentials;
 
 /**
@@ -132,7 +132,8 @@ final class DBConnectorNodeSettings implements NodeParameters {
     interface AuthenticationSection {
     }
 
-    @Section(title = "JDBC Parameters")
+    @Section(title = "JDBC Parameters", sideDrawer = true)
+    @Advanced
     @After(AuthenticationSection.class)
     interface JDBCSection {
     }

@@ -56,10 +56,6 @@ import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
-import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
-import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationTypeModification;
-import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;
@@ -81,9 +77,11 @@ import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
+import org.knime.node.parameters.experimental.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.ParameterReference;
@@ -91,6 +89,8 @@ import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.updates.util.BooleanReference;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationType;
+import org.knime.node.parameters.widget.credentials.AuthenticationParameters.AuthenticationTypeModification;
 
 /**
  *
@@ -119,21 +119,11 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     }
 
     /**
-     * Database settings like driver, dialect, etc.
-     *
-     * @author Martin Sillye, TNG Technology Consulting GmbH
-     */
-    @Section(title = "Configuration")
-    protected interface DBSettingsSection {
-    }
-
-    /**
      * Connection settings like host, port, etc.
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
     @Section(title = "Connection")
-    @After(DBSettingsSection.class)
     protected interface ConnectionSection {
     }
 
@@ -158,12 +148,24 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     }
 
     /**
+     * Database settings like driver, dialect, etc.
+     *
+     * @author Martin Sillye, TNG Technology Consulting GmbH
+     */
+    @Section(title = "Dialect and Driver")
+    @Advanced
+    @After(AuthenticationSection.class)
+    protected interface DBSettingsSection {
+    }
+
+    /**
      * JDBC parameters.
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    @Section(title = "JDBC Parameters")
-    @After(AuthenticationSection.class)
+    @Section(title = "JDBC Parameters", sideDrawer = true)
+    @Advanced
+    @After(DBSettingsSection.class)
     protected interface JDBCSection {
     }
 

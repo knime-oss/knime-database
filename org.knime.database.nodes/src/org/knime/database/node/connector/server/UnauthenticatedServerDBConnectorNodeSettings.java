@@ -50,11 +50,12 @@ package org.knime.database.node.connector.server;
 
 import java.util.Locale;
 
-import org.knime.node.parameters.modification.Modification;
 import org.knime.database.DBType;
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
+import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
 import org.knime.node.parameters.widget.number.NumberInputWidgetValidation;
 import org.knime.node.parameters.widget.text.TextInputWidget;
@@ -158,6 +159,7 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
             driver URL template variable is port.
             """)
     @Layout(LocationSection.class)
+    @Advanced
     @NumberInputWidget(minValidation = NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation.class,
         maxValidation = MaxPortValidation.class)
     @Modification.WidgetReference(PortRef.class)

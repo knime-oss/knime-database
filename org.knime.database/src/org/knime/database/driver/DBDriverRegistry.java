@@ -56,6 +56,7 @@ import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.eclipse.core.runtime.FileLocator.find;
+import static org.eclipse.core.runtime.FileLocator.resolve;
 import static org.eclipse.core.runtime.FileLocator.toFileURL;
 
 import java.io.IOException;
@@ -542,7 +543,19 @@ public final class DBDriverRegistry {
         }
         final List<Path> paths = new ArrayList<>(urls.length);
         for (final URL url : urls) {
-            final URL fileUrl = toFileURL(url);
+            // Use resolve() instead of toFileURL(): for exploded bundles, resolve() returns the actual
+            // file:// URL directly without any filesystem extraction. toFileURL() would extract
+            // JAR-embedded resources to /tmp/jar_cache*.tmp files, which keeps those fds open and
+            // blocks CRaC checkpointing with the warp engine (see AP-25900).
+            URL fileUrl = resolve(url);
+            if (!"file".equals(fileUrl.getProtocol())) {
+                LOGGER.errorWithFormat("""
+                        Driver resource "%s" resolved to "%s" (not a file:// URL). The contributing bundle is still \
+                        packaged as a JAR rather than an exploded directory. Falling back to JAR extraction, which \
+                        creates temporary files and may block CRaC checkpointing. Ensure the bundle declares \
+                        'Eclipse-BundleShape: dir' in its MANIFEST.MF (see AP-25900).""", url, fileUrl);
+                fileUrl = toFileURL(url);
+            }
             LOGGER.debugWithFormat("Driver file URL: \"%s\"", fileUrl);
             String urlFile = fileUrl.getFile();
             if (urlFile.startsWith("//")) {
@@ -559,7 +572,26 @@ public final class DBDriverRegistry {
     private static URL[] createURLs(final Collection<String> paths, final IConfigurationElement configuration) {
         final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
         return paths == null || paths.isEmpty() ? EMPTY_URL_ARRAY : paths.stream()
-            .map(path -> find(bundle, new org.eclipse.core.runtime.Path(path), null)).toArray(URL[]::new);
+            .map(path -> find(bundle, new org.eclipse.core.runtime.Path(path), null))
+            // FileLocator.find() returns a bundleentry:// URL even when the bundle is deployed as an
+            // exploded directory. Try to resolve it to a file:// URL eagerly so the DriverClassLoader
+            // receives real filesystem URLs and avoids any implicit JAR extraction by the OSGi runtime.
+            .map(url -> {
+                if (url == null) {
+                    return url;
+                }
+                try {
+                    final URL resolved = resolve(url);
+                    if ("file".equals(resolved.getProtocol())) {
+                        return resolved;
+                    }
+                } catch (final IOException e) {
+                    LOGGER.debugWithFormat("Could not resolve bundle URL \"%s\" to a file:// URL: %s", url,
+                        e.getMessage());
+                }
+                return url;
+            })
+            .toArray(URL[]::new);
     }
 
     private static URL[] createURLs(final List<Path> paths) throws MalformedURLException {

@@ -68,6 +68,7 @@ import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.DBView;
 import org.knime.database.node.webui.sql.SQLEditorDialogUtils;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
@@ -439,7 +440,7 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
     // ================================================================================================================
 
     /** Converts a {@link DBColumnContainer} to a {@link Table} object. */
-    private Table toTable(final DBColumnContainer container) throws DBMetadataBrowserException {
+    private Table toTable(final DBColumnContainer container) {
         return new Table( //
             container.getName(), //
             container.getSchemaName(), //
@@ -464,22 +465,12 @@ public final class DBBrowserTreeService implements DBBrowserTreeAPI {
         );
     }
 
-    /** Find the {@link TableType} from the container's type name. */
-    private static TableType toTableType(final DBColumnContainer container) throws DBMetadataBrowserException {
-        var typeNameOpt = container.getTypeName();
-        if (typeNameOpt.isPresent()) {
-            var typeName = typeNameOpt.get();
-            switch (typeName) {
-                case "TABLE":
-                    return TableType.TABLE;
-                case "VIEW":
-                    return TableType.VIEW;
-                default:
-                    throw new DBMetadataBrowserException(
-                        "Unknown type name '" + typeName + "' for '" + container.getName() + "'");
-            }
+    /** Find the {@link TableType} based on the runtime type of the given container. */
+    private static TableType toTableType(final DBColumnContainer container) {
+        if (container instanceof DBView) {
+            return TableType.VIEW;
         }
-        throw new DBMetadataBrowserException("Type name is not available for '" + container.getName() + "'");
+        return TableType.TABLE;
     }
 
     /** Get the insertion text for the given DBColumnContainer. */

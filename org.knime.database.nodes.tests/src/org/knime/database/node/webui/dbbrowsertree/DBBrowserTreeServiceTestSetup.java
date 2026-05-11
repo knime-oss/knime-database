@@ -67,6 +67,7 @@ import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.DBView;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -230,11 +231,16 @@ final class DBBrowserTreeServiceTestSetup {
      * @param viewName view name
      * @return mocked view container
      */
-    static DBColumnContainer mockView(final String schemaName, final String viewName) {
-        return mockContainer(schemaName, viewName, "VIEW");
+    static DBView mockView(final String schemaName, final String viewName) {
+        var view = mock(DBView.class);
+        when(view.getName()).thenReturn(viewName);
+        when(view.getSchemaName()).thenReturn(schemaName);
+        when(view.getCatalogName()).thenReturn("");
+        when(view.getFetchTime()).thenReturn(Instant.EPOCH);
+        return view;
     }
 
-    private static DBColumnContainer mockContainer(final String schemaName, final String name, final String typeName) {
+    static DBColumnContainer mockContainer(final String schemaName, final String name, final String typeName) {
         var container = mock(DBColumnContainer.class);
         when(container.getName()).thenReturn(name);
         when(container.getSchemaName()).thenReturn(schemaName);

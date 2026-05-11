@@ -53,6 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeServiceTestSetup.mockContainer;
 import static org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeServiceTestSetup.mockTable;
 import static org.knime.database.node.webui.dbbrowsertree.DBBrowserTreeServiceTestSetup.mockView;
 
@@ -233,6 +234,23 @@ class DBBrowserTreeServiceTest {
         schema.joinJobThread();
 
         assertEquals(2, m_service.pollFetchAllTables().schemas().data().get(0).tables().size());
+    }
+
+    @Test
+    void startFetchAllTables_whenContainerIsNotDBView_thenTreatedAsTable() throws Exception {
+        // Some databases return type names other than TABLE/VIEW (e.g. "MATERIALIZED VIEW").
+        // Such containers are not DBView instances and must be treated as tables.
+        var schema = PendingSchema.of(PUBLIC, 100L,
+            List.of(mockTable(PUBLIC, "T1"), mockContainer(PUBLIC, "M1", "MATERIALIZED VIEW")));
+        m_setup.withNoCatalogMetadata(100L, List.of(schema.getMock()));
+
+        m_service.startFetchAllTables(false);
+        schema.resolve();
+        schema.joinJobThread();
+
+        var tableNames = m_service.pollFetchAllTables().schemas().data().get(0).tables().stream()
+            .map(DBBrowserTreeAPI.Table::name).toList();
+        assertEquals(List.of("T1", "M1"), tableNames);
     }
 
     // -----------------------------------------------------------------------

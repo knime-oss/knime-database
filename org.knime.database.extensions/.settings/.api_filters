@@ -103,6 +103,14 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/extension/mysql/driver/v829/MySQLDriverLocator.java" type="org.knime.database.extension.mysql.driver.v829.MySQLDriverLocator">
+        <filter id="336658481">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mysql.driver.v829.MySQLDriverLocator"/>
+                <message_argument value="DRIVER_ID"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/extension/postgres/node/connector/PostgreSQLDBConnectorNodeModel2.java" type="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeModel2">
         <filter comment="Errors due to reexposed instable org.knime.core.ui API. Not a problem since depending plugins depend on org.knime.core.ui as well and it has a major version bump." id="338722907">
             <message_arguments>

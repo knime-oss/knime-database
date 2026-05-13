@@ -60,12 +60,16 @@ import org.knime.database.extension.mysql.driver.MySQLAbstractDriverLocator;
  */
 public class MySQLDriverLocator extends MySQLAbstractDriverLocator {
 
+    /** Driver ID for the MySQL 8.0.29 built-in driver.
+     * @since 5.12 */
+    public static final String DRIVER_ID = "built-in-mysql-8.0.29";
+
     /**
      * Default Constructor.
      */
     public MySQLDriverLocator() {
-        super("8.0.29", Set.of("lib/mysql8/8.0.29/jdbc/mysql-connector-java-8.0.29.jar",
-            "lib/mysql8/8.0.29/jdbc/protobuf-java-3.25.8.jar"));
+        super("8.0.29", Set.of("lib/mysql/8.0.29/jdbc/mysql-connector-java-8.0.29.jar",
+            "lib/mysql/8.0.29/jdbc/protobuf-java-3.25.8.jar"));
     }
 
     @Override

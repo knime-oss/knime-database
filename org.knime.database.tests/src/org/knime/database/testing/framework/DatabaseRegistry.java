@@ -152,10 +152,14 @@ public final class DatabaseRegistry {
             if (Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.5.").orElse("false"))) {
                 addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL5DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
+            final boolean mysql9Enabled = Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.9.").orElse("false"));
+            final String mysql9DriverId = DBDriverRegistry.getInstance().getLatestDriver(MySQL.DB_TYPE).getDriverDefinition().getId();
+            if (mysql9Enabled) {
+                addDatabaseIfEnabled(MySQL.DB_TYPE, mysql9DriverId, builderRegistry, databases, errorDescriptions);
+            }
             final boolean mysql8Enabled = Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.").orElse("false"));
-            final String mysql8DriverId = DBDriverRegistry.getInstance().getLatestDriver(MySQL.DB_TYPE).getDriverDefinition().getId();
             if (mysql8Enabled) {
-                addDatabaseIfEnabled(MySQL.DB_TYPE, mysql8DriverId, builderRegistry, databases, errorDescriptions);
+                addDatabaseIfEnabled(MySQL.DB_TYPE, "built-in-mysql-8.0.29", builderRegistry, databases, errorDescriptions);
             }
             final boolean mysql8DeprecatedEnabled = Boolean.parseBoolean(
                 DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.deprecated.").orElse("false"));

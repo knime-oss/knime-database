@@ -25,7 +25,7 @@
                 <module>org.knime.database.extensions/lib/h2/fetch_v22_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars2</module>
-                <module>org.knime.database.extensions/lib/mysql8/fetch_jars</module>
+                <module>org.knime.database.extensions/lib/mysql/8.0.29/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/mysql/9.7.0/fetch_jars</module>
                 <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v14_jars</module>
                 <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v21_jars</module>
@@ -77,7 +77,7 @@
                 <module>org.knime.database.extensions/lib/h2/fetch_v22_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars2</module>
-                <module>org.knime.database.extensions/lib/mysql8/fetch_jars</module>
+                <module>org.knime.database.extensions/lib/mysql/8.0.29/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/mysql/9.7.0/fetch_jars</module>
                 <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v14_jars</module>
                 <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v21_jars</module>

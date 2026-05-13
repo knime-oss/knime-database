@@ -77,7 +77,7 @@
                         <id>copy-dependencies</id>
                         <configuration>
                             <includeScope>runtime</includeScope>
-                            <outputDirectory>../8.0.29/jdbc</outputDirectory>
+                            <outputDirectory>../jdbc</outputDirectory>
                         </configuration>
                         <phase>package</phase>
                         <goals>

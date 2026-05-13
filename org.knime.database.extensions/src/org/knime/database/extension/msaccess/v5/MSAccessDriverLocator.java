@@ -56,7 +56,9 @@ import org.knime.database.extension.msaccess.MSAccessAbstractDriverLocator;
  *
  * @author Zkriya Rakhimberdiyev
  * @since 4.6
+ * @deprecated Use the UCanAccess 5.1.5 driver instead.
  */
+@Deprecated
 public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
 
     private static final String BASE_PATH = "lib/msaccess/5.0.1/";
@@ -84,7 +86,14 @@ public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
     /**
      * Default Constructor.
      */
+    @Deprecated
     public MSAccessDriverLocator() {
         super("5.0.1", DRIVER_PATHS);
+    }
+
+    @Deprecated
+    @Override
+    public boolean isDeprecated() {
+        return true;
     }
 }

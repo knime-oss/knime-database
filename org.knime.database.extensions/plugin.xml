@@ -177,6 +177,7 @@
       <!-- H2 -->
       <Driver locator="org.knime.database.extension.h2.v22.H2DriverLocator"/>
       <!-- MS Access -->
+      <Driver locator="org.knime.database.extension.msaccess.v5_1.MSAccessDriverLocator"/>
       <Driver locator="org.knime.database.extension.msaccess.v5.MSAccessDriverLocator"/>
       <!-- MySQL -->
       <Driver locator="org.knime.database.extension.mysql.driver.v970.MySQLDriverLocator"/>

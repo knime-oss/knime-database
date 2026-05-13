@@ -24,6 +24,7 @@
                 <module>org.knime.database.connectors/lib/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v22_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
+                <module>org.knime.database.extensions/lib/msaccess/fetch_v51_jars</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/mysql/8.0.29/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/mysql/9.7.0/fetch_jars</module>
@@ -38,6 +39,7 @@
                 <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v323_jars</module>
                 <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v36_jars</module>
                 <module>org.knime.database.extensions.msaccess.codec</module>
+                <module>org.knime.database.extensions.msaccess.codec2</module>
                 <!-- Plugin modules below — all driver JARs are guaranteed to exist by this point. -->
                 <module>org.knime.database</module>
                 <module>org.knime.database.connectors</module>
@@ -76,6 +78,7 @@
                 <module>org.knime.database.connectors/lib/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v22_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
+                <module>org.knime.database.extensions/lib/msaccess/fetch_v51_jars</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/mysql/8.0.29/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/mysql/9.7.0/fetch_jars</module>
@@ -90,6 +93,7 @@
                 <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v323_jars</module>
                 <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v36_jars</module>
                 <module>org.knime.database.extensions.msaccess.codec</module>
+                <module>org.knime.database.extensions.msaccess.codec2</module>
                 <!-- Plugin modules below — all driver JARs are guaranteed to exist by this point. -->
                 <module>org.knime.database</module>
                 <module>org.knime.database.nodes/js-src</module>

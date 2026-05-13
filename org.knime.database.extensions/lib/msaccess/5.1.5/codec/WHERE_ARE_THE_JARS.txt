@@ -1,0 +1,9 @@
+The jars for the Microsoft Access Codec (encrypted database support) need to be built
+from the codec2 maven module. This can be done with:
+
+cd org.knime.database.extensions.msaccess.codec2
+mvn clean package
+
+IMPORTANT: If you run maven from Eclipse, make sure to set the working directory
+to "org.knime.database.extensions.msaccess.codec2". Otherwise maven will not put
+them into the right location.

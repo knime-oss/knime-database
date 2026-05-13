@@ -97,4 +97,24 @@ public class MySqlDriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getDescription(), notNullValue());
     }
 
+    @Test
+    public void canLoadMySQL9Driver() {
+        // when
+        final DBDriverWrapper driverWrapper =
+            DBDriverRegistry.getInstance().getDriver("built-in-mysql-9.7.0").get();
+
+        // then
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getDBType(), is(MySQL.DB_TYPE));
+        assertThat(driverDefinition.getId(), containsString("mysql"));
+        assertThat(driverDefinition.getId(), containsString("9.7.0"));
+        assertThat(driverDefinition.getName(), containsString("MySQL v.9"));
+        assertThat(driverDefinition.getVersion(), greaterThanOrEqualTo(new Version(9, 7, 0)));
+        assertThat(driverDefinition.getVersion(), lessThan(new Version(10, 0, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("com.mysql.cj.jdbc.Driver"));
+        assertThat(driverDefinition.getDescription(), notNullValue());
+    }
+
 }

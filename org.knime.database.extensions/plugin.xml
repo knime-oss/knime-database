@@ -178,6 +178,8 @@
       <Driver locator="org.knime.database.extension.h2.v22.H2DriverLocator"/>
       <!-- MS Access -->
       <Driver locator="org.knime.database.extension.msaccess.v5.MSAccessDriverLocator"/>
+      <!-- MySQL -->
+      <Driver locator="org.knime.database.extension.mysql.driver.v970.MySQLDriverLocator"/>
       <Driver locator="org.knime.database.extension.mysql.driver.v829.MySQLDriverLocator"/>
       <!-- Postgres -->
       <Driver locator="org.knime.database.extension.postgres.v73.PostgresDriverLocator"/>

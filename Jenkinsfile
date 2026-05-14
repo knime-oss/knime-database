@@ -44,9 +44,9 @@ buildConfigurations = [
     dbTest(
       dbName: 'mysql.9',
       genericName: 'mysql',
-      containerImage: ecrPrefix + 'knime/mysql8',
+      containerImage: ecrPrefix + 'knime/mysql9',
       envArgs: [ 'MYSQL_ROOT_PASSWORD=root', 'MYSQL_DATABASE=knime01', 'MYSQL_USER=knime01', 'MYSQL_PASSWORD=password' ],
-      port: [3306],
+      ports: [3306],
     )
   },
   Mysql8: {
@@ -55,7 +55,7 @@ buildConfigurations = [
       genericName: 'mysql',
       containerImage: ecrPrefix + 'knime/mysql8',
       envArgs: [ 'MYSQL_ROOT_PASSWORD=root', 'MYSQL_DATABASE=knime01', 'MYSQL_USER=knime01', 'MYSQL_PASSWORD=password' ],
-      port: [3306],
+      ports: [3306],
     )
   },
   Mysql8Deprecated: {
@@ -64,7 +64,7 @@ buildConfigurations = [
       genericName: 'mysql',
       containerImage: ecrPrefix + 'knime/mysql8',
       envArgs: [ 'MYSQL_ROOT_PASSWORD=root', 'MYSQL_DATABASE=knime01', 'MYSQL_USER=knime01', 'MYSQL_PASSWORD=password' ],
-      port: [3306],
+      ports: [3306],
     )
   },
 ]

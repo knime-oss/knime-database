@@ -8,7 +8,7 @@ export const leftPaneTabsNoInput: KdsTabBarItem[] = [
     label: "Database",
     accessory: {
       type: "icon",
-      name: "db-table",
+      name: "db-database",
     },
   },
   {

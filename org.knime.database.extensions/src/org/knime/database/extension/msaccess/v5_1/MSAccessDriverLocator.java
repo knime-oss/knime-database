@@ -84,6 +84,6 @@ public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
      * Default Constructor.
      */
     public MSAccessDriverLocator() {
-        super("5.1.5", DRIVER_PATHS);
+        super("5.1.5", DRIVER_PATHS, "org.knime.database.extensions.msaccess.codec2.CryptCodecOpener");
     }
 }

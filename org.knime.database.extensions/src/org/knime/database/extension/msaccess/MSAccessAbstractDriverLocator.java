@@ -53,6 +53,7 @@ import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverLocator;
@@ -82,6 +83,11 @@ public abstract class MSAccessAbstractDriverLocator extends AbstractDriverLocato
      */
     public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
 
+    private static final Attribute<String> ATTRIBUTE_JACKCESS_OPENER;
+
+    private static final String JACKCESS_OPENER_CLASS_V5 =
+        "org.knime.database.extensions.msaccess.codec.CryptCodecOpener";
+
     private final String m_version;
 
     private final Set<String> m_driverPaths;
@@ -102,7 +108,36 @@ public abstract class MSAccessAbstractDriverLocator extends AbstractDriverLocato
             DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
         builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
         builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
+        ATTRIBUTE_JACKCESS_OPENER = builder.add(Accessibility.HIDDEN, "jackcess.opener",
+            JACKCESS_OPENER_CLASS_V5, "Jackcess Opener Class",
+            "FQN of the jackcessOpener implementation used by UCanAccess for password-protected Access databases.");
         ATTRIBUTES = builder.build();
+    }
+
+    /**
+     * Returns the FQN of the {@code jackcessOpener} implementation for the given driver's attribute values,
+     * or the default v5 opener class if the attribute is not present (e.g. legacy workflows).
+     *
+     * @param attributeValues the driver's attribute value repository
+     * @return the FQN of the jackcess opener implementation, never {@code null}
+     * @since 5.12
+     */
+    public static String getJackcessOpenerClass(final AttributeValueRepository attributeValues) {
+        try {
+            return attributeValues.get(ATTRIBUTE_JACKCESS_OPENER);
+        } catch (final IllegalArgumentException e) {
+            return JACKCESS_OPENER_CLASS_V5;
+        }
+    }
+
+    /**
+     * Constructor for the driver locator. Uses the pre-5.1 jackcessOpener implementation.
+     *
+     * @param version the version of the driver
+     * @param driverPaths the path to the driver jars
+     */
+    public MSAccessAbstractDriverLocator(final String version, final Set<String> driverPaths) {
+        this(version, driverPaths, JACKCESS_OPENER_CLASS_V5);
     }
 
     /**
@@ -110,11 +145,23 @@ public abstract class MSAccessAbstractDriverLocator extends AbstractDriverLocato
      *
      * @param version the version of the driver
      * @param driverPaths the path to the driver jars
+     * @param jackcessOpenerClass FQN of the {@code jackcessOpener} implementation for this driver
+     * @since 5.12
      */
-    public MSAccessAbstractDriverLocator(final String version, final Set<String> driverPaths) {
-        super(ATTRIBUTES);
+    protected MSAccessAbstractDriverLocator(final String version, final Set<String> driverPaths,
+        final String jackcessOpenerClass) {
+        super(buildAttributes(jackcessOpenerClass));
         m_version = version;
         m_driverPaths = driverPaths;
+    }
+
+    private static AttributeCollection buildAttributes(final String jackcessOpenerClass) {
+        if (JACKCESS_OPENER_CLASS_V5.equals(jackcessOpenerClass)) {
+            return ATTRIBUTES;
+        }
+        final var builder = AttributeCollection.builder(ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, ATTRIBUTE_JACKCESS_OPENER, jackcessOpenerClass);
+        return builder.build();
     }
 
     /**

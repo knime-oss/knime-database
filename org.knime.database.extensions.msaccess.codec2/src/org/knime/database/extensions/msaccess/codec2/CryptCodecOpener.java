@@ -37,7 +37,7 @@
  *  covered works.  Notwithstanding anything to the contrary in the
  *  License, the License does not apply to Nodes, you are not required to
  *  license Nodes under the License, and you are granted a license to
- *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  prepare and propagate Nodes, in each case even if such Node is
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
@@ -46,7 +46,7 @@
  * History
  *   May 13, 2026 (manuelhotz): created
  */
-package org.knime.database.extensions.msaccess.codec;
+package org.knime.database.extensions.msaccess.codec2;
 
 import java.io.File;
 import java.io.IOException;
@@ -58,13 +58,11 @@ import io.github.spannm.jackcess.encrypt.CryptCodecProvider;
 import net.ucanaccess.jdbc.IJackcessOpenerInterface;
 
 /**
- * Helper to connect UCanAccess to an Access database encrypted with a database
- * password. Compatible with UCanAccess 5.1.x
- * ({@code io.github.spannm:ucanaccess}) and
- * {@code io.github.spannm:jackcess-encrypt}.
+ * Helper to connect UCanAccess to an Access database encrypted with a database password. Compatible with UCanAccess
+ * 5.1.x ({@code io.github.spannm:ucanaccess}) and {@code io.github.spannm:jackcess-encrypt}.
  *
  * @author Manuel Hotz, KNIME GmbH, Konstanz, Germany
- * 
+ *
  * @since 5.12
  */
 public class CryptCodecOpener implements IJackcessOpenerInterface {

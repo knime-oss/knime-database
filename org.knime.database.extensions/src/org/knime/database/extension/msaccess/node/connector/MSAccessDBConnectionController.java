@@ -59,6 +59,7 @@ import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.UserDBConnectionController;
+import org.knime.database.extension.msaccess.MSAccessAbstractDriverLocator;
 
 /**
  * Subclass of {@link UserDBConnectionController} to access encrypted files.
@@ -82,7 +83,7 @@ public class MSAccessDBConnectionController extends UserDBConnectionController {
     }
 
     /**
-     * Constructs a {@link UserDBConnectionController} object.
+     * Constructs a {@link MSAccessDBConnectionController} object.
      *
      * @param jdbcUrl the database connection URL as a {@link String}.
      * @param authenticationType the {@linkplain AuthenticationType authentication type}.
@@ -104,7 +105,7 @@ public class MSAccessDBConnectionController extends UserDBConnectionController {
         final var jdbcProperties = super.prepareJdbcProperties(attributeValues, variableContext, monitor);
         if (StringUtils.isNotBlank(getPassword())) {
             jdbcProperties.setProperty("jackcessOpener",
-                "org.knime.database.extensions.msaccess.codec.CryptCodecOpener");
+                MSAccessAbstractDriverLocator.getJackcessOpenerClass(attributeValues));
         }
         return jdbcProperties;
     }

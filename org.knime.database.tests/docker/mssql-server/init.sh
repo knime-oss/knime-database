@@ -35,7 +35,7 @@ fi
 
 echo =============== CREATING INIT DATA ==========================
 
-cd /opt/mssql/
+cd /tmp/
 
 cat <<-EOSQL > init.sql
 CREATE DATABASE $MSSQL_DB;
@@ -55,8 +55,8 @@ GO
 
 EOSQL
 
-cd /opt/mssql-tools/bin/
-./sqlcmd -S localhost -U sa -P $SA_PASSWORD -t 30 -i"/opt/mssql/init.sql" -o"/opt/mssql/initout.log"
+cd /opt/mssql-tools18/bin/
+./sqlcmd -S localhost -U sa -P $SA_PASSWORD -C -t 30 -i"/tmp/init.sql" -o"/tmp/initout.log"
 
 echo =============== INIT DATA CREATED ==========================
 echo =============== MSSQL SERVER SUCCESSFULLY STARTED ==========================

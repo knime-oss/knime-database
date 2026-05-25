@@ -55,6 +55,8 @@ import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverLocator;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 
 /**
  * Abstract class for shared code of different PostgreSQL driver locators.
@@ -72,6 +74,11 @@ public class PostgresAbstractDriverLocator extends AbstractDriverLocator {
     static {
         final AttributeCollection.Builder builder =
                 AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
+        // Enable TCP keepalive so the OS detects dead connections instead of JDBC calls
+        // blocking indefinitely in sun.nio.ch.Net.poll (AP-25904 / AP-25895).
+        final DerivableProperties jdbcProperties = new DerivableProperties();
+        jdbcProperties.setDerivableProperty("tcpKeepAlive", ValueType.LITERAL, "true");
+        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
         builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
         //change only visibility but keep the default values
         builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);

@@ -49,6 +49,7 @@ package org.knime.database.driver;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
 
@@ -78,6 +79,27 @@ public class PostgresDriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getVersion(), greaterThanOrEqualTo(new Version(42, 2, 0)));
         assertThat(driverDefinition.getDriverClass(), is("org.postgresql.Driver"));
         assertThat(driverDefinition.getDBType(), is(Postgres.DB_TYPE));
+        assertThat(driverDefinition.getDescription(), notNullValue());
+    }
+
+    @Test
+    public void canLoadPostgreSQL42711Driver() {
+        // when
+        final DBDriverWrapper driverWrapper =
+            DBDriverRegistry.getInstance().getDriver("built-in-postgres-42.7.11").get();
+
+        // then
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getDBType(), is(Postgres.DB_TYPE));
+        assertThat(driverDefinition.getId(), containsString("postgres"));
+        assertThat(driverDefinition.getId(), containsString("42.7.11"));
+        // PostgreSQL's JDBC driver only exposes major.minor via Driver.getMajorVersion()/getMinorVersion();
+        // patch level is not available, so a 42.7.x build reports as 42.7.0.
+        assertThat(driverDefinition.getVersion(), greaterThanOrEqualTo(new Version(42, 7, 0)));
+        assertThat(driverDefinition.getVersion(), lessThan(new Version(43, 0, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("org.postgresql.Driver"));
         assertThat(driverDefinition.getDescription(), notNullValue());
     }
 

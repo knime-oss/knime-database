@@ -167,7 +167,12 @@ public final class DatabaseRegistry {
                 addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL8DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
             addDatabaseIfEnabled(Oracle.DB_TYPE, builderRegistry, databases, errorDescriptions);
-            addDatabaseIfEnabled(Postgres.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            // Pin postgres tests to the latest (non-deprecated) registered driver, otherwise the suite
+            // would run once per driver registered for Postgres.DB_TYPE (e.g. 42.7.3 + 42.7.11).
+            final String postgresLatestDriverId =
+                DBDriverRegistry.getInstance().getLatestDriver(Postgres.DB_TYPE).getDriverDefinition().getId();
+            addDatabaseIfEnabled(Postgres.DB_TYPE, postgresLatestDriverId, builderRegistry, databases,
+                errorDescriptions);
             final Optional<DBType> optinalSnowflake =
                     DBTypeRegistry.getInstance().getRegisteredDBType(TestResources.SNOWFLAKE_DB_TYPE);
             if (optinalSnowflake.isPresent()) {

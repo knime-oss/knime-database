@@ -183,6 +183,7 @@
       <Driver locator="org.knime.database.extension.mysql.driver.v970.MySQLDriverLocator"/>
       <Driver locator="org.knime.database.extension.mysql.driver.v829.MySQLDriverLocator"/>
       <!-- Postgres -->
+      <Driver locator="org.knime.database.extension.postgres.v42711.PostgresDriverLocator"/>
       <Driver locator="org.knime.database.extension.postgres.v73.PostgresDriverLocator"/>
       <!-- SQLite -->
       <Driver locator="org.knime.database.extension.sqlite.v45.SQLiteDriverLocator"/>

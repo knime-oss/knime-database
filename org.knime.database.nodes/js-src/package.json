@@ -33,7 +33,7 @@
     "@knime/jsonforms": "1.21.19",
     "@knime/kds-components": "0.28.1",
     "@knime/kds-styles": "0.28.1",
-    "@knime/scripting-editor": "0.0.128",
+    "@knime/scripting-editor": "0.0.132",
     "@knime/styles": "1.15.1",
     "@knime/ui-extension-service": "2.8.1",
     "@knime/virtual-tree": "1.7.23",

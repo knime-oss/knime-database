@@ -50,7 +50,7 @@ xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
         </tab>
         <tab name="Input Type Mapping">
             <description>
-                This tab allows you to define rules to map from database types to KNIME types.
+                This option allows you to define rules to map from database types to KNIME types.
             </description>
             <option name="Mapping by Name">
                 Columns that match the given name (or regular expression) and database type will be mapped

@@ -93,7 +93,7 @@
         </tab>
         <tab name="Input Type Mapping">
             <description>
-                This tab allows you to define rules to map from database types to KNIME types.
+                This option allows you to define rules to map from database types to KNIME types.
             </description>
             <option name="Mapping by Name">
                 Columns that match the given name (or regular expression) and database type will be mapped to
@@ -105,7 +105,7 @@
         </tab>
         <tab name="Output Type Mapping">
             <description>
-                This tab allows you to define rules to map from KNIME types to database types.
+                This option allows you to define rules to map from KNIME types to database types.
             </description>
             <option name="Mapping by Name">
                 Columns that match the given name (or regular expression) and KNIME type will be mapped

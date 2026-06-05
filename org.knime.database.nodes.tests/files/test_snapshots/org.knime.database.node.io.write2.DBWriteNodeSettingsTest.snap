@@ -576,7 +576,7 @@
         "isAdvanced" : true
       },
       "elements" : [ {
-        "label" : "Output mapping by name (Excluding Defaults)",
+        "label" : "Output Mapping by Name (Excluding Defaults)",
         "type" : "Section",
         "elements" : [ {
           "type" : "Control",
@@ -611,7 +611,7 @@
           }
         } ]
       }, {
-        "label" : "Output mapping by type (Excluding Defaults)",
+        "label" : "Output Mapping by Type (Excluding Defaults)",
         "type" : "Section",
         "elements" : [ {
           "type" : "Control",

@@ -94,11 +94,11 @@ import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 @SuppressWarnings("javadoc")
 public final class DBOutputTypeMappingParameters implements NodeParameters {
 
-    @Section(title = "Output mapping by name (Excluding Defaults)")
+    @Section(title = "Output Mapping by Name (Excluding Defaults)")
     interface MappingByName {
     }
 
-    @Section(title = "Output mapping by type (Excluding Defaults)")
+    @Section(title = "Output Mapping by Type (Excluding Defaults)")
     @After(DBOutputTypeMappingParameters.MappingByName.class)
     interface MappingByType {
     }

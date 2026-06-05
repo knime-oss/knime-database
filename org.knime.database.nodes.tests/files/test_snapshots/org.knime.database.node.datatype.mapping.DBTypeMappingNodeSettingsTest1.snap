@@ -85,7 +85,7 @@
   },
   "ui_schema" : {
     "elements" : [ {
-      "label" : "Input mapping by name (Excluding Defaults)",
+      "label" : "Input Mapping by Name (Excluding Defaults)",
       "type" : "Section",
       "elements" : [ {
         "type" : "Control",
@@ -120,7 +120,7 @@
         }
       } ]
     }, {
-      "label" : "Input mapping by type (Excluding Defaults)",
+      "label" : "Input Mapping by Type (Excluding Defaults)",
       "type" : "Section",
       "elements" : [ {
         "type" : "Control",

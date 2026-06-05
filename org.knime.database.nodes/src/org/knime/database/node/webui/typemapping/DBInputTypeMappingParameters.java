@@ -93,11 +93,11 @@ import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 @SuppressWarnings({"restriction", "javadoc"})
 public class DBInputTypeMappingParameters implements NodeParameters {
 
-    @Section(title = "Input mapping by name (Excluding Defaults)")
+    @Section(title = "Input Mapping by Name (Excluding Defaults)")
     interface MappingByName {
     }
 
-    @Section(title = "Input mapping by type (Excluding Defaults)")
+    @Section(title = "Input Mapping by Type (Excluding Defaults)")
     @After(MappingByName.class)
     interface MappingByType {
     }

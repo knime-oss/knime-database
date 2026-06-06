@@ -650,7 +650,10 @@
       } ]
     }, {
       "label" : "JDBC Parameters",
-      "type" : "Section",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
       "elements" : [ {
         "type" : "Control",
         "scope" : "#/properties/model/properties/jdbcParameters",

@@ -583,39 +583,6 @@
   },
   "ui_schema" : {
     "elements" : [ {
-      "label" : "Configuration",
-      "type" : "Section",
-      "elements" : [ {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/dbDialect",
-        "options" : {
-          "format" : "dropDown"
-        },
-        "providedOptions" : [ "possibleValues" ]
-      }, {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/useLatestDriver",
-        "options" : {
-          "format" : "checkbox"
-        }
-      }, {
-        "type" : "Control",
-        "scope" : "#/properties/model/properties/dbDriver",
-        "options" : {
-          "format" : "dropDown"
-        },
-        "providedOptions" : [ "possibleValues" ],
-        "rule" : {
-          "effect" : "HIDE",
-          "condition" : {
-            "scope" : "#/properties/model/properties/useLatestDriver",
-            "schema" : {
-              "const" : true
-            }
-          }
-        }
-      } ]
-    }, {
       "label" : "Location",
       "type" : "Section",
       "elements" : [ {
@@ -650,7 +617,8 @@
                 "min" : 1.0
               }
             }
-          }
+          },
+          "isAdvanced" : true
         }
       }, {
         "type" : "Control",
@@ -677,8 +645,47 @@
         }
       } ]
     }, {
-      "label" : "JDBC Parameters",
+      "label" : "Dialect and Driver",
       "type" : "Section",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbDialect",
+        "options" : {
+          "format" : "dropDown"
+        },
+        "providedOptions" : [ "possibleValues" ]
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/useLatestDriver",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbDriver",
+        "options" : {
+          "format" : "dropDown"
+        },
+        "providedOptions" : [ "possibleValues" ],
+        "rule" : {
+          "effect" : "HIDE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/useLatestDriver",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "JDBC Parameters",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
       "elements" : [ {
         "type" : "Control",
         "scope" : "#/properties/model/properties/jdbcParameters",

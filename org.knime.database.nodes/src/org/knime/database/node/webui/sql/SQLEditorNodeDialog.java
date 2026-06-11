@@ -119,7 +119,7 @@ public abstract class SQLEditorNodeDialog<T extends ScriptingService> extends Ab
     @Override
     protected GenericInitialDataBuilder getInitialData(final NodeContext context) {
         var workflowControl = new WorkflowControl(context.getNodeContainer());
-        return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext()) //
+        return GenericInitialDataBuilder.createDefaultInitialDataBuilder(NodeContext.getContext(), false) //
             .addDataSupplier("mainScriptConfigKey", () -> m_scriptConfigKey) //
             .addDataSupplier("inputObjects",
                 () -> SQLEditorDialogUtils.createInputModels(workflowControl.getInputInfo())) //

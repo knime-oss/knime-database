@@ -54,6 +54,7 @@ useAutoCompletion();
         bottom: 300,
       }"
       :to-settings="toSettings"
+      :show-control-bar="false"
     >
       <template #left-pane>
         <LeftPaneWithTabs

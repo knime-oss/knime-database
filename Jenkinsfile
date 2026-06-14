@@ -80,6 +80,7 @@ try {
       dependencies: [
         repositories: [
           'knime-cef',
+          'knime-executor-browser-service',
           'knime-credentials-base',
           'knime-database',
           'knime-kerberos',

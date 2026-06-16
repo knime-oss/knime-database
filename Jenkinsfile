@@ -156,6 +156,13 @@ void collectCoverageData(String dbName) {
 }
 
 void inMemoryDbTest() {
+  if (params.SKIP_TESTS) {
+    /* groovylint-disable-next-line DuplicateStringLiteral */
+    echo '===================\n' + //
+         '| Skipping tests. |\n' + //
+         '==================='
+    return
+  }
   node('maven && java21 && medium') {
     try {
       // Run verification
@@ -188,6 +195,13 @@ void inMemoryDbTest() {
 }
 
 def dbTest(Map args = [:]) {
+  if (params.SKIP_TESTS) {
+    /* groovylint-disable-next-line DuplicateStringLiteral */
+    echo '===================\n' + //
+         '| Skipping tests. |\n' + //
+         '==================='
+    return
+  }
   node('maven && java21 && medium') {
     def sidecars = dockerTools.createSideCarFactory()
 
